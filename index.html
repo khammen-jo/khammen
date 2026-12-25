@@ -19,6 +19,13 @@ button:disabled{opacity:.5}
 .code{font-size:44px;font-weight:800;letter-spacing:8px;direction:ltr}
 .pic{font-size:100px;line-height:1.25}
 .pic img{max-width:100%;max-height:240px;border-radius:12px}
+.pic{min-height:200px;display:flex;align-items:center;justify-content:center;margin:12px 0}
+.pic img{height:240px;object-fit:contain}
+#mute{position:fixed;top:10px;left:10px;width:auto;margin:0;padding:8px 12px;font-size:14px;background:#17706e;z-index:5}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+.price{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.2)}}
+@media(prefers-reduced-motion:reduce){.price{animation:none}}
 .price{font-size:36px;font-weight:800;color:#c23f19}
 .row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #e5dfd0}
 .row:last-child{border:0}
@@ -29,27 +36,158 @@ button:disabled{opacity:.5}
 </head>
 <body>
 <div id="app"><h1>خمّن السعر</h1><div id="view"></div><p id="msg"></p></div>
+<button id="mute" type="button"></button><canvas id="fx"></canvas>
 <script>
-// ====== السلع: عدّل عليها كما تريد ======
-// n الاسم، d الوصف، p السعر بالدولار (تقديري)، e رمز، img رابط صورة (اختياري)
+// ====== السلع: n الاسم، d الوصف، p السعر التقديري بالدولار، img الصورة ======
 const ITEMS = [
-  {n:"دراجة هوائية للكبار", d:"مستعملة، 21 سرعة، حالة جيدة", p:100, e:"🚲", img:""},
-  {n:"غسالة أوتوماتيك 8 كيلو", d:"مستعملة سنتين، تعمل جيداً", p:180, e:"🧺", img:""},
-  {n:"كنبة ثلاثة مقاعد", d:"قماش، مستعملة ونظيفة", p:130, e:"🛋️", img:""},
-  {n:"شاشة ذكية 55 بوصة", d:"4K، مستعملة سنة", p:250, e:"📺", img:""},
-  {n:"جيتار أكوستيك", d:"للمبتدئين، مع حقيبة", p:70, e:"🎸", img:""},
-  {n:"حاسوب محمول للدراسة", d:"ذاكرة 8 جيجا، قرص SSD 256، مستعمل", p:280, e:"💻", img:""},
-  {n:"كاميرا احترافية", d:"مستعملة، مع عدسة وشاحن", p:370, e:"📷", img:""},
-  {n:"طاولة طعام", d:"خشب، مع 6 كراسي، مستعملة", p:240, e:"🪑", img:""},
-  {n:"مكيف هواء 1 طن", d:"مستعمل سنتين، تبريد فقط", p:200, e:"❄️", img:""},
-  {n:"سماعات بلوتوث", d:"عازلة للضجيج، جديدة", p:65, e:"🎧", img:""},
-  {n:"ثلاجة ببابين", d:"مستعملة 3 سنوات", p:310, e:"🧊", img:""},
-  {n:"سكوتر كهربائي", d:"مستعمل، بطارية جيدة", p:210, e:"🛴", img:""},
-  {n:"ساعة ذكية", d:"مستعملة، مع الشاحن", p:85, e:"⌚", img:""},
-  {n:"عربة أطفال", d:"قابلة للطي، مستعملة ونظيفة", p:55, e:"👶", img:""},
-  {n:"جهاز ألعاب مع يدي تحكم", d:"مستعمل، سعة 1 تيرا", p:350, e:"🎮", img:""}
+  {"n": "تويوتا كورولا 2015", "d": "مستعملة، أوتوماتيك، 120 ألف كم", "p": 10500, "img": "img/corolla.jpg"},
+  {"n": "هيونداي إلنترا 2016", "d": "مستعملة، أوتوماتيك، 110 ألف كم", "p": 8500, "img": "img/elantra.jpg"},
+  {"n": "مرسيدس C200 موديل 2015", "d": "مستعملة، فحص جيد", "p": 17000, "img": "img/cclass.jpg"},
+  {"n": "بي إم دبليو 320 موديل 2014", "d": "مستعملة، 130 ألف كم", "p": 13500, "img": "img/bmw3.jpg"},
+  {"n": "تويوتا لاندكروزر 2016", "d": "دفع رباعي، مستعملة", "p": 42000, "img": "img/landcruiser.jpg"},
+  {"n": "تويوتا هايلوكس 2017", "d": "بيك أب غمارتين، مستعملة", "p": 20000, "img": "img/hilux.jpg"},
+  {"n": "كيا بيكانتو 2016", "d": "سيارة صغيرة موفرة للوقود", "p": 6500, "img": "img/picanto.jpg"},
+  {"n": "فولكس فاجن بيتل كلاسيك", "d": "موديل السبعينات، مجددة", "p": 9000, "img": "img/beetle.jpg"},
+  {"n": "تسلا موديل 3 سنة 2020", "d": "كهربائية، مستعملة", "p": 21000, "img": "img/tesla.jpg"},
+  {"n": "دراجة نارية ياماها R6", "d": "600cc، مستعملة", "p": 5800, "img": "img/motorcycle.jpg"},
+  {"n": "دراجة سكوتر فيسبا", "d": "مستعملة، 125cc", "p": 2200, "img": "img/vespa.jpg"},
+  {"n": "دراجة رباعية ياماها", "d": "للبر والرمال، مستعملة", "p": 2800, "img": "img/atv.jpg"},
+  {"n": "كنبة قماش بلون برتقالي", "d": "حديثة، مستعملة ونظيفة", "p": 320, "img": "img/sofa.jpg"},
+  {"n": "كنبة جلد تشسترفيلد", "d": "ثلاثة مقاعد، مستعملة", "p": 650, "img": "img/lsofa.jpg"},
+  {"n": "كرسي مريح بذراعين", "d": "كلاسيكي، مستعمل", "p": 90, "img": "img/armchair.jpg"},
+  {"n": "طاولة مطبخ مع 4 كراسي", "d": "طراز قديم، مستعملة", "p": 160, "img": "img/dining.jpg"},
+  {"n": "سرير مزدوج مع فرشة", "d": "حالة ممتازة", "p": 350, "img": "img/bed.jpg"},
+  {"n": "خزانة ملابس كلاسيكية", "d": "خشب محفور، قطعة قديمة", "p": 380, "img": "img/wardrobe.jpg"},
+  {"n": "مكتب خشبي مع أدراج", "d": "للعمل أو الدراسة، بدون الكرسي والأجهزة", "p": 150, "img": "img/desk.jpg"},
+  {"n": "كرسي مكتب أزرق", "d": "دوّار، مستعمل", "p": 50, "img": "img/officechair.jpg"},
+  {"n": "مكتبة كتب بيضاء", "d": "خشب، بدون الكتب", "p": 75, "img": "img/bookshelf.jpg"},
+  {"n": "سجادة يدوية", "d": "صوف، 2×3 متر", "p": 450, "img": "img/rug.jpg"},
+  {"n": "ثريا كريستال", "d": "كبيرة، حالة ممتازة", "p": 400, "img": "img/chandelier.jpg"},
+  {"n": "كرسي هزاز", "d": "خشب، مستعمل", "p": 85, "img": "img/rocking.jpg"},
+  {"n": "آيفون 13", "d": "مستعمل، 128 جيجا، بطارية 85%", "p": 330, "img": "img/iphone.jpg"},
+  {"n": "سامسونج جالاكسي S22", "d": "مستعمل، 128 جيجا", "p": 270, "img": "img/galaxy.jpg"},
+  {"n": "نوكيا 3310 الأصلي", "d": "قطعة تراثية، يعمل", "p": 35, "img": "img/nokia.jpg"},
+  {"n": "ماك بوك برو 13 بوصة", "d": "موديل 2020، مستعمل", "p": 550, "img": "img/macbook.jpg"},
+  {"n": "لابتوب ثينك باد", "d": "موديل قديم، مستعمل", "p": 130, "img": "img/laptop.jpg"},
+  {"n": "آيباد", "d": "مستعمل، 64 جيجا", "p": 210, "img": "img/ipad.jpg"},
+  {"n": "بلايستيشن 5", "d": "مستعمل، مع يد تحكم", "p": 380, "img": "img/ps5.jpg"},
+  {"n": "نينتندو سويتش أحمر", "d": "مستعمل، مع يدي التحكم", "p": 200, "img": "img/switch.jpg"},
+  {"n": "إكس بوكس سيريس X", "d": "مستعمل، مع يد تحكم", "p": 330, "img": "img/xbox.jpg"},
+  {"n": "تلفاز LCD قديم", "d": "حوالي 32 بوصة، يعمل", "p": 45, "img": "img/tv.jpg"},
+  {"n": "سماعات بوز عازلة للضجيج", "d": "مستعملة، حالة جيدة", "p": 95, "img": "img/headphones.jpg"},
+  {"n": "كاميرا كانون 80D", "d": "مع عدسة، مستعملة", "p": 480, "img": "img/camera.jpg"},
+  {"n": "طائرة درون مافيك 3", "d": "تصوير احترافي، مستعملة", "p": 1100, "img": "img/drone.jpg"},
+  {"n": "ساعة أبل الجيل الأول", "d": "سوار معدني، مستعملة", "p": 60, "img": "img/smartwatch.jpg"},
+  {"n": "سماعة بلوتوث", "d": "محمولة، مقاومة للماء", "p": 75, "img": "img/speaker.jpg"},
+  {"n": "طابعة منزلية", "d": "حبر، مستعملة", "p": 60, "img": "img/printer.jpg"},
+  {"n": "غسالة أمامية", "d": "8 كيلو، مستعملة", "p": 210, "img": "img/washer.jpg"},
+  {"n": "ثلاجة ببابين", "d": "مستعملة، تعمل جيداً", "p": 140, "img": "img/fridge.jpg"},
+  {"n": "ميكروويف", "d": "مستعمل، يعمل جيداً", "p": 35, "img": "img/microwave.jpg"},
+  {"n": "ماكينة إسبريسو", "d": "منزلية، مستعملة", "p": 140, "img": "img/espresso.jpg"},
+  {"n": "مكنسة روبوت رومبا", "d": "ذكية، مستعملة", "p": 70, "img": "img/vacuum.jpg"},
+  {"n": "عجانة كهربائية", "d": "مع وعاء، مستعملة", "p": 160, "img": "img/mixer.jpg"},
+  {"n": "محمصة خبز", "d": "جديدة", "p": 28, "img": "img/toaster.jpg"},
+  {"n": "مكيف هواء هاير", "d": "وحدة داخلية وخارجية، مستعمل", "p": 280, "img": "img/ac.jpg"},
+  {"n": "مروحة عمودية كبيرة", "d": "صناعية، مستعملة", "p": 55, "img": "img/fan.jpg"},
+  {"n": "ماكينة خياطة سنجر أثرية", "d": "مع الطاولة الحديدية", "p": 190, "img": "img/sewing.jpg"},
+  {"n": "دراجة جبلية تريك", "d": "بنظام تعليق كامل، مستعملة", "p": 650, "img": "img/bicycle.jpg"},
+  {"n": "جهاز مشي", "d": "كهربائي، مستعمل", "p": 350, "img": "img/treadmill.jpg"},
+  {"n": "أثقال دمبل", "d": "زوج، مستعملة", "p": 45, "img": "img/dumbbells.jpg"},
+  {"n": "جيتار أكوستيك", "d": "خشب، مستعمل", "p": 120, "img": "img/guitar.jpg"},
+  {"n": "بيانو عمودي ياماها", "d": "مع المقعد، مستعمل", "p": 2800, "img": "img/piano.jpg"},
+  {"n": "إكس بوكس الأصلي", "d": "جهاز 2001 القديم، مع يد تحكم", "p": 70, "img": "img/xbox1.jpg"},
+  {"n": "ساعة رولكس صبمارينر", "d": "ستيل، أصلية، مستعملة", "p": 9500, "img": "img/watch.jpg"},
+  {"n": "حذاء نايكي إير فورس 1", "d": "أبيض، جديد", "p": 115, "img": "img/sneakers.jpg"},
+  {"n": "حقيبة يد بيربري", "d": "أصلية، مستعملة", "p": 190, "img": "img/handbag.jpg"},
+  {"n": "عربة أطفال كلاسيكية", "d": "قطعة قديمة مجدولة", "p": 150, "img": "img/stroller.jpg"}
 ];
 const ROUNDS = 10, SECONDS = 30;
+
+// ====== الأصوات: كلها مولّدة هنا، بدون مقاطع لأحد ======
+const Snd = (() => {
+  let c, out, muted = false, rolls = [];
+  try { muted = localStorage.getItem("mute") === "1"; } catch (e) {}
+  function on() {
+    if (!c) {
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) return false;
+      c = new A(); out = c.createGain(); out.gain.value = muted ? 0 : .5; out.connect(c.destination);
+    }
+    if (c.state !== "running") c.resume().catch(() => {});
+    return true;
+  }
+  const ok = () => c && !muted;
+  // نغمة: من تردد إلى تردد
+  function tone(t, d, f, f2, type, vol, cut) {
+    const o = c.createOscillator(), g = c.createGain(), l = c.createBiquadFilter(), T = c.currentTime + t;
+    o.type = type; o.frequency.setValueAtTime(f, T); o.frequency.exponentialRampToValueAtTime(f2 || f, T + d);
+    l.type = "lowpass"; l.frequency.value = cut || 8000;
+    g.gain.setValueAtTime(.0001, T); g.gain.linearRampToValueAtTime(vol, T + .015); g.gain.setValueAtTime(vol, T + d * .7); g.gain.linearRampToValueAtTime(.0001, T + d);
+    o.connect(l).connect(g).connect(out); o.start(T); o.stop(T + d + .02); return o;
+  }
+  function noise(t, d, f, vol) {
+    const n = Math.ceil(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0), T = c.currentTime + t;
+    for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+    const s = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = b; l.type = "bandpass"; l.frequency.value = f; g.gain.value = vol; s.connect(l).connect(g).connect(out); s.start(T);
+  }
+  const chord = (t, d, a, v) => a.forEach(f => tone(t, d, f, f, "sawtooth", v, 2600));
+  const P = {
+    pop() { tone(0, .09, 320, 1050, "sine", .5); },
+    boing() { tone(0, .12, 180, 620, "triangle", .5); tone(.12, .22, 620, 240, "triangle", .4); },
+    tick(n) { tone(0, .06, 500 + (5 - n) * 130, 0, "square", .16); },
+    reveal() { for (let i = 0; i < 16; i++) noise(i * .045, .05, 260, .3 + i * .05); chord(.76, .12, [392, 494, 587], .13); chord(.92, .6, [523, 659, 784], .14); noise(.92, .5, 6000, .3); },
+    // زغرودة
+    zaghrouta(t = 0) {
+      const o = c.createOscillator(), g = c.createGain(), l = c.createBiquadFilter(), T = c.currentTime + t, D = 1.7;
+      o.type = "sawtooth"; l.type = "bandpass"; l.frequency.value = 1700; l.Q.value = 1.4;
+      for (let i = 0, x = 0; x < D; i++, x += .055) { o.frequency.setValueAtTime((i % 2 ? 1180 : 900) * (1 + .12 * Math.sin(Math.PI * x / D)), T + x); g.gain.setValueAtTime(i % 2 ? .75 : .4, T + x); }
+      g.gain.linearRampToValueAtTime(.0001, T + D + .1); o.connect(l).connect(g).connect(out); o.start(T); o.stop(T + D + .15);
+    },
+    claps(t, n) { for (let i = 0; i < n; i++) noise(t + i * .07 + Math.random() * .05, .06, 1200 + Math.random() * 900, .7); },
+    // واه واه واااه
+    lose(t = 0) {
+      [[0, .3, 294, 285], [.36, .3, 277, 268], [.72, .3, 262, 252]].forEach(n => tone(t + n[0], n[1], n[2], n[3], "sawtooth", .34, 1100));
+      const o = tone(t + 1.08, 1.2, 247, 175, "sawtooth", .36, 1000), v = c.createOscillator(), g = c.createGain();
+      v.frequency.value = 6; g.gain.value = 9; v.connect(g).connect(o.frequency); v.start(c.currentTime + t + 1.08); v.stop(c.currentTime + t + 2.3);
+    },
+    champion() { [523, 523, 523, 659].forEach((f, i) => chord(i * .15, .13, [f, f * 1.25], .15)); chord(.62, .9, [784, 988, 1175], .13); P.zaghrouta(.8); P.claps(.7, 30); }
+  };
+  const play = (k, ...a) => { try { if (ok()) P[k](...a); } catch (e) {} };
+  const label = () => { document.getElementById("mute").textContent = muted ? "شغّل الصوت" : "اكتم الصوت"; };
+  label();
+  document.getElementById("mute").onclick = () => {
+    muted = !muted; try { localStorage.setItem("mute", muted ? "1" : "0"); } catch (e) {}
+    on(); if (out) out.gain.value = muted ? 0 : .5; label();
+  };
+  document.addEventListener("click", e => { on(); if (e.target.closest("button")) play(e.target.id === "send" ? "boing" : "pop"); }, true);
+  return {play};
+})();
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const v = document.getElementById("fx"), x = v.getContext("2d"), W = v.width = innerWidth, H = v.height = innerHeight, C = ["#ffd166", "#e4572e", "#2ec4b6", "#fffaf0", "#ff6b9d"];
+  const p = Array.from({length: 130}, () => ({x: Math.random() * W, y: -Math.random() * H * .6, v: 2 + Math.random() * 4, w: 6 + Math.random() * 7, a: Math.random() * 6, c: C[Math.floor(Math.random() * 5)]}));
+  const t0 = performance.now();
+  requestAnimationFrame(function f(t) {
+    x.clearRect(0, 0, W, H); if (t - t0 > 4500) return;
+    p.forEach(q => { q.y += q.v; q.a += .1; x.save(); x.translate(q.x + Math.sin(q.a) * 12, q.y); x.rotate(q.a); x.fillStyle = q.c; x.fillRect(-q.w / 2, -q.w / 4, q.w, q.w / 2); x.restore(); });
+    requestAnimationFrame(f);
+  });
+}
+function sounds(s, me) {
+  if (s.phase === "reveal") {
+    Snd.play("reveal");
+    const g = s.players.filter(p => p.guess != null), e = p => Math.abs(p.guess - s.price), all = g.map(e), best = Math.min(...all), worst = Math.max(...all);
+    if (me.guess == null) { if (s.players.length > 1) Snd.play("lose", 1.5); }
+    else if (e(me) === best) Snd.play("zaghrouta", 1.5);
+    else if (e(me) === worst) Snd.play("lose", 1.5);
+  }
+  if (s.phase === "end") {
+    const top = Math.max(...s.players.map(p => p.score)), low = Math.min(...s.players.map(p => p.score));
+    if (me.score === top) { Snd.play("champion"); confetti(); }
+    else if (me.score === low) Snd.play("lose");
+    else Snd.play("reveal");
+  }
+}
 
 // ====== اللعبة ======
 const $ = id => document.getElementById(id);
@@ -59,7 +197,8 @@ const store = (k, v) => { try { return v === undefined ? sessionStorage.getItem(
 const myId = store("id") || Math.random().toString(36).slice(2);
 store("id", myId);
 const PRE = "khammen-jo-";
-let peer, isHost = false, code = "", myName = "", S = null, lastKey = "", endAt = 0;
+let peer, isHost = false, code = "", myName = "", S = null, lastKey = "", lastPhase = "", lastTick = 0, endAt = 0;
+const used = new Set();
 let conn = null, retry = null;                         // للضيف
 let conns = new Map(), players = [], deck = [], G = {phase: "lobby", round: 0}; // لصاحب الغرفة
 
@@ -69,7 +208,7 @@ function home() {
     <input id="name" maxlength="15" placeholder="اسمك">
     <input id="code" maxlength="5" placeholder="كود الغرفة" value="${esc(c)}">
     <button id="join">ادخل الغرفة</button>
-    <button id="make" class="alt">أنشئ غرفة جديدة</button></div><p style="color:#cfe3de;text-align:center;font-size:14px">الأسعار تقديرية وللتسلية فقط</p>`;
+    <button id="make" class="alt">أنشئ غرفة جديدة</button></div><p style="color:#cfe3de;text-align:center;font-size:14px">الأسعار تقديرية والصور توضيحية وللتسلية فقط<br><a href="credits.html" style="color:#ffd166">حقوق الصور</a></p>`;
   const go = f => () => {
     myName = $("name").value.trim();
     if (!myName) return msg("اكتب اسمك أولاً");
@@ -134,9 +273,10 @@ function takeGuess(id, v) {
   if (players.every(p => !p.on || p.guess != null)) reveal(); else push();
 }
 function start() {
-  deck = ITEMS.slice();
+  deck = ITEMS.filter(i => !used.has(i.img));        // لا نكرر سلعة حتى تنتهي القائمة
+  if (deck.length < ROUNDS) { used.clear(); deck = ITEMS.slice(); }
   for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
-  deck = deck.slice(0, ROUNDS);
+  deck = deck.slice(0, ROUNDS); deck.forEach(i => used.add(i.img));
   players = players.filter(p => p.on);
   players.forEach(p => p.score = 0);
   G.round = 0; next();
@@ -165,6 +305,7 @@ function push() {
     phase: G.phase, round: G.round, total: deck.length,
     left: G.phase === "guess" ? Math.max(0, G.end - Date.now()) : 0,
     item: it && {n: it.n, d: it.d, e: it.e, img: it.img},
+    next: show && deck[G.round] ? deck[G.round].img : "",
     price: show ? it.p : null,
     players: players.map(p => ({id: p.id, name: p.name, score: p.score, on: p.on, done: p.guess != null, guess: show ? p.guess : null, pts: show ? p.pts : 0}))
   };
@@ -219,9 +360,12 @@ function render(s) {
   endAt = Date.now() + s.left;
   const key = s.phase + s.round + !!me.done;
   if (key === lastKey && $("list")) { $("list").innerHTML = list(s); return; }
+  const fresh = lastKey !== "" && s.phase + s.round !== lastPhase; lastPhase = s.phase + s.round;
   lastKey = key; msg("");
+  if (s.next) new Image().src = s.next;
+  if (fresh) sounds(s, me);
   const wait = t => `<p class="muted">${t}</p>`;
-  const pic = s.item ? `<div class="pic">${s.item.img ? `<img src="${esc(s.item.img)}" alt="">` : esc(s.item.e)}</div><h2>${esc(s.item.n)}</h2><p>${esc(s.item.d)}</p>` : "";
+  const pic = s.item ? `<div class="pic">${s.item.img ? `<img src="${esc(s.item.img)}" alt="">` : ""}</div><h2>${esc(s.item.n)}</h2><p>${esc(s.item.d)}</p>` : "";
   let h = "";
   if (s.phase === "lobby") h = `<p>كود الغرفة</p><div class="code">${esc(code)}</div>
     <button id="share" class="alt">أرسل الرابط عبر واتساب</button>` + (isHost ? `<button id="go">ابدأ اللعب</button>` + wait("أبقِ صفحتك مفتوحة طوال اللعبة، لأن الغرفة تعمل من هاتفك") : wait("ننتظر صاحب الغرفة ليبدأ"));
@@ -238,7 +382,13 @@ function render(s) {
     window.open("https://wa.me/?text=" + encodeURIComponent("تعال وخمّن السعر معنا! الكود " + code + "\n" + link), "_blank");
   };
 }
-setInterval(() => { if ($("clock")) $("clock").textContent = "⏱ " + Math.max(0, Math.ceil((endAt - Date.now()) / 1000)); }, 250);
+setInterval(() => {
+  if (!$("clock")) return;
+  const l = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+  $("clock").textContent = "⏱ " + l;
+  if (l !== lastTick && l > 0 && l <= 5 && $("g")) Snd.play("tick", l);
+  lastTick = l;
+}, 250);
 home();
 </script>
 </body>
