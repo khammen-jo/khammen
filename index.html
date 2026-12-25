@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمّن السعر</title>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="qrcode.js"></script>
 <style>
 *{box-sizing:border-box;margin:0}
 body{font-family:system-ui,Tahoma,sans-serif;background:#0f3d3e;color:#17302f;min-height:100vh;padding:16px;display:flex;justify-content:center}
@@ -31,6 +32,8 @@ button:disabled{opacity:.5}
 .row:last-child{border:0}
 .top{display:flex;justify-content:space-between;font-weight:700}
 .muted{color:#5c706d;font-size:14px;margin-top:6px}
+#qr{background:#fff;border-radius:12px;margin:12px auto 0;padding:14px;max-width:270px}
+#qr svg{width:100%;height:auto;display:block}
 #msg{color:#ffd166;text-align:center;min-height:24px}
 </style>
 </head>
@@ -275,7 +278,7 @@ function takeGuess(id, v) {
 // إشعار لصاحب اللعبة: عدد اللاعبين فقط، بدون أسماء أو معلومات
 function notifyOwner() {
   if (location.hostname !== "khammen-jo.github.io") return;
-  fetch("https://ntfy.sh/", {method: "POST", body: JSON.stringify({topic: "khammen-t39ndw2v", title: "خمّن السعر", message: "🎮 بدأت لعبة جديدة، عدد اللاعبين: " + players.length})}).catch(() => {});
+  fetch("https://ntfy.sh/khammen-t39ndw2v", {method: "POST", body: "🎮 بدأت لعبة جديدة، عدد اللاعبين: " + players.length}).catch(() => {});
 }
 function start() {
   deck = ITEMS.filter(i => !used.has(i.img));        // لا نكرر سلعة حتى تنتهي القائمة
@@ -373,7 +376,9 @@ function render(s) {
   const pic = s.item ? `<div class="pic">${s.item.img ? `<img src="${esc(s.item.img)}" alt="">` : ""}</div><h2>${esc(s.item.n)}</h2><p>${esc(s.item.d)}</p>` : "";
   let h = "";
   if (s.phase === "lobby") h = `<p>كود الغرفة</p><div class="code">${esc(code)}</div>
-    <button id="share" class="alt">أرسل الرابط عبر واتساب</button>` + (isHost ? `<button id="go">ابدأ اللعب</button>` + wait("أبقِ صفحتك مفتوحة طوال اللعبة، لأن الغرفة تعمل من هاتفك") : wait("ننتظر صاحب الغرفة ليبدأ"));
+    <button id="share" class="alt">أرسل الرابط عبر واتساب</button>
+    <button id="more" class="alt">انستغرام، سناب، وتطبيقات أخرى</button>
+    <button id="qrb" class="alt">اعرض الباركود</button><div id="qr" hidden></div>` + (isHost ? `<button id="go">ابدأ اللعب</button>` + wait("أبقِ صفحتك مفتوحة طوال اللعبة، لأن الغرفة تعمل من هاتفك") : wait("ننتظر صاحب الغرفة ليبدأ"));
   if (s.phase === "guess") h = `<div class="top"><span>جولة ${s.round} من ${s.total}</span><span id="clock"></span></div>${pic}` +
     (me.done ? wait("وصل تخمينك، ننتظر الباقين") : `<input id="g" inputmode="decimal" placeholder="كم السعر بالدولار؟"><button id="send">ثبّت التخمين</button>`);
   if (s.phase === "reveal") h = `<div class="top"><span>جولة ${s.round} من ${s.total}</span><span>مجموعك ${me.score || 0}</span></div>${pic}<div class="price">${jd(s.price)}</div>` +
@@ -382,10 +387,21 @@ function render(s) {
   $("view").innerHTML = `<div class="card center">${h}</div><div class="card" id="list">${list(s)}</div>`;
   if ($("go")) $("go").onclick = s.phase === "reveal" ? next : start;
   if ($("send")) { $("send").onclick = sendGuess; $("g").onkeydown = e => { if (e.key === "Enter") sendGuess(); }; }
-  if ($("share")) $("share").onclick = () => {
-    const link = location.href.split("#")[0] + "#" + code;
-    window.open("https://wa.me/?text=" + encodeURIComponent("تعال وخمّن السعر معنا! الكود " + code + "\n" + link), "_blank");
-  };
+  if ($("share")) {
+    const link = location.origin + location.pathname + "#" + code, text = "تعال وخمّن السعر معنا! الكود " + code;
+    const copy = async () => { try { await navigator.clipboard.writeText(link); msg("تم نسخ الرابط، الصقه في أي تطبيق"); } catch (e) { msg(link); } };
+    $("share").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(text + "\n" + link), "_blank");
+    $("more").onclick = async () => {
+      if (!navigator.share) return copy();
+      try { await navigator.share({title: "خمّن السعر", text, url: link}); } catch (e) { if (e.name !== "AbortError") copy(); }
+    };
+    $("qrb").onclick = () => {
+      const box = $("qr");
+      if (!box.innerHTML && window.qrcode) { const q = qrcode(0, "M"); q.addData(link); q.make(); box.innerHTML = q.createSvgTag({cellSize: 6, margin: 0, scalable: true}); }
+      box.hidden = !box.hidden;
+      $("qrb").textContent = box.hidden ? "اعرض الباركود" : "أخفِ الباركود";
+    };
+  }
 }
 setInterval(() => {
   if (!$("clock")) return;
