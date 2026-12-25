@@ -48,11 +48,11 @@ const Snd = (() => {
     champion() { [523, 523, 523, 659].forEach((f, i) => chord(i * .15, .13, [f, f * 1.25], .15)); chord(.62, .9, [784, 988, 1175], .13); P.zaghrouta(.8); P.claps(.7, 30); }
   };
   // ====== موسيقى الخلفية: تُعزف مباشرة وتتغير مع اللعب ======
-  let bus, bufs, mood = "", step = 0, nextT = 0, left = 99, quiet = 0;
+  let base = .55, bus, bufs, mood = "", step = 0, nextT = 0, left = 99, quiet = 0;
   const MEL = [74, 0, 75, 74, 78, 0, 79, 78, 81, 0, 79, 78, 75, 0, 74, 0, 74, 78, 79, 81, 82, 0, 81, 79, 78, 79, 78, 75, 74, 0, 74, 0];
   const BASS = [38, 38, 43, 38], hz = m => 440 * 2 ** ((m - 69) / 12);
   function setup() {
-    bus = c.createGain(); bus.gain.value = .55; bus.connect(out);
+    bus = c.createGain(); bus.gain.value = base; bus.connect(out);
     const mk = (d, fn) => { const n = Math.ceil(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0); let ph = 0; for (let i = 0; i < n; i++) { const t = i / c.sampleRate; x[i] = fn(t, f => (ph += 2 * Math.PI * f / c.sampleRate, Math.sin(ph))); } return b; };
     const N = () => Math.random() * 2 - 1;
     bufs = {
@@ -92,13 +92,14 @@ const Snd = (() => {
       step++; nextT += d;
     }
   }, 50);
-  P.duck = d => { if (!bus) return; const T = c.currentTime; bus.gain.cancelScheduledValues(T); bus.gain.setTargetAtTime(.16, T, .05); bus.gain.setTargetAtTime(.55, T + d, .3); };
+  P.duck = d => { if (!bus) return; const T = c.currentTime; bus.gain.cancelScheduledValues(T); bus.gain.setTargetAtTime(Math.min(.16, base), T, .05); bus.gain.setTargetAtTime(base, T + d, .3); };
+  P.talk = on => { const v = on ? .12 : .55; if (v === base) return; base = v; if (bus) bus.gain.setTargetAtTime(v, c.currentTime, .2); };   // الموسيقى تهدأ عندما نتكلم
   P.guess = n => { [0, 4, 7].forEach((k, i) => tone(i * .06, .16, hz(74 + k + n * 2), 0, "triangle", .3)); };   // كل تخمين يصل يعلو النغم
   P.key = () => tone(0, .035, 900 + Math.random() * 500, 500, "triangle", .22);
   P.stop = d => { if (c) { quiet = c.currentTime + d; step = 0; } };
   document.addEventListener("visibilitychange", () => { if (c) document.hidden ? c.suspend() : c.resume().catch(() => {}); });
   document.addEventListener("input", () => play("key"));
-  const play = (k, ...a) => { try { if (ok()) P[k](...a); } catch (e) {} };
+  const play = (k, ...a) => { try { if (k === "talk" ? c : ok()) P[k](...a); } catch (e) {} };
   const label = () => { document.getElementById("mute").textContent = muted ? "شغّل الصوت" : "اكتم الصوت"; };
   label();
   document.getElementById("mute").onclick = () => {

@@ -413,7 +413,15 @@ const I18N = {
 "لبان عُماني": "Omani frankincense",
 "عقد لؤلؤ": "Pearl necklace",
 "مرطبان عسل سدر": "Jar of sidr honey",
-"كل الألعاب": "All games"
+"كل الألعاب": "All games",
+"🎙️ تكلّم": "🎙️ Talk",
+"🎙️ أغلق المايك": "🎙️ Mic off",
+"اضغط على الشاشة لتسمع أصحابك": "Tap the screen to hear your friends",
+"أغلقت المايك": "Mic is off",
+"المتصفح لا يسمح بالمايك. افتح الرابط من كروم أو سفاري": "This browser can't use the mic. Open the link in Chrome or Safari",
+"المايك مفتوح، أصحابك يسمعونك": "Mic is on, your friends can hear you",
+"اسمح للموقع باستخدام المايك ثم جرّب مرة أخرى": "Allow the site to use the mic, then try again",
+"لم نجد مايكاً يعمل على هذا الجهاز": "No working mic found on this device"
 },
 "fr": {
 "تويوتا كورولا 2015": "Toyota Corolla 2015",
@@ -828,7 +836,15 @@ const I18N = {
 "لبان عُماني": "Encens d'Oman",
 "عقد لؤلؤ": "Collier de perles",
 "مرطبان عسل سدر": "Pot de miel de sidr",
-"كل الألعاب": "Tous les jeux"
+"كل الألعاب": "Tous les jeux",
+"🎙️ تكلّم": "🎙️ Parler",
+"🎙️ أغلق المايك": "🎙️ Couper le micro",
+"اضغط على الشاشة لتسمع أصحابك": "Touche l'écran pour entendre tes amis",
+"أغلقت المايك": "Micro coupé",
+"المتصفح لا يسمح بالمايك. افتح الرابط من كروم أو سفاري": "Ce navigateur bloque le micro. Ouvre le lien dans Chrome ou Safari",
+"المايك مفتوح، أصحابك يسمعونك": "Micro activé, tes amis t'entendent",
+"اسمح للموقع باستخدام المايك ثم جرّب مرة أخرى": "Autorise le micro pour ce site, puis réessaie",
+"لم نجد مايكاً يعمل على هذا الجهاز": "Aucun micro trouvé sur cet appareil"
 },
 "es": {
 "تويوتا كورولا 2015": "Toyota Corolla 2015",
@@ -1243,7 +1259,15 @@ const I18N = {
 "لبان عُماني": "Incienso de Omán",
 "عقد لؤلؤ": "Collar de perlas",
 "مرطبان عسل سدر": "Tarro de miel de sidr",
-"كل الألعاب": "Todos los juegos"
+"كل الألعاب": "Todos los juegos",
+"🎙️ تكلّم": "🎙️ Hablar",
+"🎙️ أغلق المايك": "🎙️ Apagar micro",
+"اضغط على الشاشة لتسمع أصحابك": "Toca la pantalla para oír a tus amigos",
+"أغلقت المايك": "Micro apagado",
+"المتصفح لا يسمح بالمايك. افتح الرابط من كروم أو سفاري": "Este navegador no permite el micro. Abre el enlace en Chrome o Safari",
+"المايك مفتوح، أصحابك يسمعونك": "Micro encendido, tus amigos te oyen",
+"اسمح للموقع باستخدام المايك ثم جرّب مرة أخرى": "Permite el micro en este sitio e inténtalo otra vez",
+"لم نجد مايكاً يعمل على هذا الجهاز": "No encontramos un micro en este dispositivo"
 },
 "tr": {
 "تويوتا كورولا 2015": "Toyota Corolla 2015",
@@ -1658,7 +1682,15 @@ const I18N = {
 "لبان عُماني": "Umman günlüğü",
 "عقد لؤلؤ": "İnci kolye",
 "مرطبان عسل سدر": "Bir kavanoz sidr balı",
-"كل الألعاب": "Tüm oyunlar"
+"كل الألعاب": "Tüm oyunlar",
+"🎙️ تكلّم": "🎙️ Konuş",
+"🎙️ أغلق المايك": "🎙️ Mikrofonu kapat",
+"اضغط على الشاشة لتسمع أصحابك": "Arkadaşlarını duymak için ekrana dokun",
+"أغلقت المايك": "Mikrofon kapalı",
+"المتصفح لا يسمح بالمايك. افتح الرابط من كروم أو سفاري": "Bu tarayıcı mikrofonu desteklemiyor. Bağlantıyı Chrome veya Safari'de aç",
+"المايك مفتوح، أصحابك يسمعونك": "Mikrofon açık, arkadaşların seni duyuyor",
+"اسمح للموقع باستخدام المايك ثم جرّب مرة أخرى": "Siteye mikrofon izni ver, sonra tekrar dene",
+"لم نجد مايكاً يعمل على هذا الجهاز": "Bu cihazda çalışan mikrofon bulunamadı"
 }
 };
 const I18P = [["^جولة (\\d+) من (\\d+)$", ["Round $1 of $2", "Manche $1 sur $2", "Ronda $1 de $2", "Tur $1 / $2"]], ["^مجموعك (\\d+)$", ["Your total $1", "Ton total $1", "Tu total $1", "Toplamın $1"]], ["^(\\d+) نقطة$", ["$1 pts", "$1 pts", "$1 pts", "$1 puan"]], ["^(\\d+) ثانية$", ["$1 seconds", "$1 secondes", "$1 segundos", "$1 saniye"]], ["^(\\d+) جولات$", ["$1 rounds", "$1 manches", "$1 rondas", "$1 tur"]], ["^(\\d+) \\((\\d+) جولات\\)$", ["$1 ($2 rounds)", "$1 ($2 manches)", "$1 ($2 rondas)", "$1 ($2 tur)"]], ["^أفضل نتيجة لك: (\\d+) \\((\\d+) جولات\\)$", ["Your best: $1 ($2 rounds)", "Ton record : $1 ($2 manches)", "Tu récord: $1 ($2 rondas)", "En iyi skorun: $1 ($2 tur)"]], ["^تحدي اليوم (.+)$", ["Daily challenge $1", "Défi du jour $1", "Reto del día $1", "Günün mücadelesi $1"]], ["^(\\d+) أيام متتالية$", ["$1-day streak", "$1 jours d'affilée", "$1 días seguidos", "$1 gün üst üste"]], ["^لعبت تحدي اليوم وجمعت (\\d+) نقطة\\. عد غداً!$", ["You played today's challenge and scored $1. Come back tomorrow!", "Défi du jour joué : $1 points. Reviens demain !", "Ya jugaste el reto de hoy: $1 puntos. ¡Vuelve mañana!", "Bugünün mücadelesinde $1 puan topladın. Yarın gel!"]], ["^تعال وخمّن السعر معنا! الكود (\\w+)$", ["Come guess the price with us! Code $1", "Viens deviner le prix avec nous ! Code $1", "¡Ven a adivinar el precio con nosotros! Código $1", "Gel fiyatı birlikte tahmin edelim! Kod $1"]], ["^مشكلة في الاتصال: (.+)$", ["Connection problem: $1", "Problème de connexion : $1", "Problema de conexión: $1", "Bağlantı sorunu: $1"]]];

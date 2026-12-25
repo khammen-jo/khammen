@@ -86,3 +86,6 @@ select{width:100%;min-height:48px;font:inherit;font-weight:400;font-size:16px;bo
 .head .t{text-align:center;font-size:26px;font-weight:700;padding-top:54px}
 .head .b{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 10px 24px}.head .b button{min-height:110px;font-size:26px;margin:0}
 .how{text-align:start;padding-inline-start:20px;line-height:1.7;margin:10px 0}
+#mic{position:fixed;top:10px;right:10px;width:auto;margin:0;padding:8px 12px;min-height:40px;font-size:14px;background:#ffd166;color:#17302f;z-index:5}
+#mic[aria-pressed=true]{background:#c23f19;color:#fff}
+#mic[hidden]{display:none}

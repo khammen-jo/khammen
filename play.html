@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمّن | ألعاب مع أصحابك</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="qrcode.js"></script>
 </head>
 <body>
 <div id="app"><h1 id="ttl">خمّن</h1><div id="view"></div><p id="msg" role="status"></p></div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="snd.js"></script>
-<script src="games.js"></script>
-<script src="data.js"></script>
-<script src="places.js"></script>
+<script src="snd.js?v=3"></script>
+<script src="voice.js?v=3"></script>
+<script src="games.js?v=3"></script>
+<script src="data.js?v=3"></script>
+<script src="places.js?v=3"></script>
 <script>
 const $ = id => document.getElementById(id), V = $("view");
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -62,7 +63,7 @@ function home() {
   };
   if ($("make")) $("make").onclick = go(host);
   if ($("join")) $("join").onclick = go(() => { code = c; guest(); });
-  if ($("solo")) $("solo").onclick = () => { isHost = solo = true; players = [{id: myId, name: "أنت", score: 0, on: true}]; setInterval(tick, 300); start(); };
+  if ($("solo")) $("solo").onclick = () => { isHost = solo = true; players = [{id: myId, name: "أنت", score: 0, pts: 0, on: true}]; setInterval(tick, 300); start(); };
   if ($("num")) $("num").onclick = num;
   V.querySelectorAll("[data-p]").forEach(b => b.onclick = () => heads(b.dataset.p));
 }
@@ -71,11 +72,11 @@ function home() {
 function host() {
   msg("لحظة من فضلك..."); const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   code = Array.from({length: 4}, () => one(abc)).join("");
-  peer = new Peer(PRE + code);
-  peer.on("open", () => { msg(""); if (isHost) return; isHost = true; players = [{id: myId, name: myName, score: 0, on: true}]; setInterval(tick, 300); push(); });
+  peer = new Peer(PRE + code); Voice.hook(peer);
+  peer.on("open", () => { msg(""); if (isHost) return; isHost = true; players = [{id: myId, name: myName, score: 0, pts: 0, on: true}]; setInterval(tick, 300); push(); Voice.sync(); });
   peer.on("connection", c => {
     c.on("data", m => fromGuest(c, m));
-    c.on("close", () => { const id = conns.get(c); conns.delete(c); if ([...conns.values()].includes(id)) return; const p = players.find(p => p.id === id); if (p) p.on = false; check(); });
+    c.on("close", () => { const id = conns.get(c); conns.delete(c); if ([...conns.values()].includes(id)) return; const p = players.find(p => p.id === id); if (p) p.on = false; check(); Voice.sync(); });
   });
   peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
   peer.on("error", e => {
@@ -89,10 +90,11 @@ function fromGuest(c, m) {
     const id = String(m.id).slice(0, 30); conns.set(c, id);
     const p = players.find(p => p.id === id);
     if (p) p.on = true;
-    else { if (players.length >= 20) return; players.push({id, name: String(m.name).slice(0, 15), score: 0, on: true}); }
-    push(); if (strokes.length && G.phase === "play") c.send({st: strokes, all: 1}); return;
+    else { if (players.length >= 20) return; players.push({id, name: String(m.name).slice(0, 15), score: 0, pts: 0, on: true}); }
+    push(); Voice.sync(); if (strokes.length && G.phase === "play") c.send({st: strokes, all: 1}); return;
   }
   const id = conns.get(c); if (!id) return;
+  if (m.t === "vo") return Voice.set(id, m.on === true);
   if (m.t === "a") answer(id, m.v, m.r); if (m.t === "d") draft(id, m.v, m.r); if (m.t === "st") stroke(id, m.s);
 }
 const who = id => players.find(p => p.id === id);
@@ -212,7 +214,7 @@ function stroke(id, s) {
 
 // ====== الضيف ======
 function guest() {
-  msg("جارٍ دخول الغرفة..."); peer = new Peer();
+  msg("جارٍ دخول الغرفة..."); peer = new Peer(); Voice.hook(peer);
   peer.on("open", connect);
   peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
   peer.on("error", e => {
@@ -224,9 +226,10 @@ function guest() {
 function connect() {
   if (conn && conn.open) return; if (conn) conn.close();
   const c = conn = peer.connect(PRE + code, {reliable: true});
-  c.on("open", () => { msg(""); c.send({t: "join", id: myId, name: myName}); });
+  c.on("open", () => { msg(""); c.send({t: "join", id: myId, name: myName}); Voice.tell(); });
   c.on("data", m => {
     if (c !== conn) return;
+    if (m.vo) return Voice.got(m.vo);
     if (m.st) { if (m.all) { strokes = []; paint([[0]]); } m.st.forEach(s => { if (s.length === 1) strokes = []; else strokes.push(s); }); return paint(m.st); }
     render(m);
   });
@@ -248,7 +251,7 @@ function list(s) {
     if (s.phase === "lobby") r = p.on ? "جاهز" : "غادر";
     if (s.phase === "play" || s.phase === "vote") r = !p.on ? "غادر" : !inn ? "ينتظر الجولة القادمة" : s.r.drawer === p.id ? "يرسم 🎨" : s.game === "odd" && s.phase === "play" ? "" : p.done ? "✓" : s.game === "stop" ? "يكتب..." : "يفكر...";
     if (s.phase === "reveal") r = "+" + p.pts + " | " + p.score;
-    return `<div class="row"><b>${s.phase === "end" ? (["🥇", "🥈", "🥉"][i] || i + 1) + " " : ""}${esc(p.name)}</b><span>${r}</span></div>`;
+    return `<div class="row"><b>${s.phase === "end" ? (["🥇", "🥈", "🥉"][i] || i + 1) + " " : ""}${esc(p.name)}${Voice.has(p.id) ? " 🎙️" : ""}</b><span>${r}</span></div>`;
   }).join("");
 }
 const wait = t => `<p class="muted">${t}</p>`;

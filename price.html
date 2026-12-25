@@ -6,7 +6,7 @@
 <title>خمّن السعر</title>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="i18n.js"></script>
+<script src="i18n.js?v=3"></script>
 <style>
 *{box-sizing:border-box;margin:0}
 body{font-family:system-ui,Tahoma,sans-serif;background:#0f3d3e;color:#17302f;min-height:100vh;padding:16px;display:flex;justify-content:center}
@@ -56,12 +56,16 @@ select{width:100%;min-height:48px;font:inherit;font-weight:400;font-size:16px;bo
 #qr{background:#fff;border-radius:12px;margin:12px auto 0;padding:14px;max-width:270px}
 #qr svg{width:100%;height:auto;display:block}
 #msg{color:#ffd166;text-align:center;min-height:24px}
+#mic{position:fixed;top:10px;right:10px;width:auto;margin:0;padding:8px 12px;min-height:40px;font-size:14px;background:#ffd166;color:#17302f;z-index:5}
+#mic[aria-pressed=true]{background:#c23f19;color:#fff}
+#mic[hidden]{display:none}
 </style>
 </head>
 <body>
 <div id="app"><h1>خمّن السعر</h1><div id="view"></div><p id="msg"></p></div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="snd.js"></script>
+<script src="snd.js?v=3"></script>
+<script src="voice.js?v=3"></script>
 <script>
 // ====== السلع: n الاسم، d الوصف، p السعر التقديري بالدولار، img الصورة ======
 const ITEMS = [
@@ -361,7 +365,7 @@ function seeded(list, key) {
 }
 // --- لعب فردي ---
 function alone() {
-  isHost = true; players = [{id: myId, name: tr("أنت"), score: 0, on: true}];
+  isHost = true; players = [{id: myId, name: tr("أنت"), score: 0, pts: 0, on: true}];
   setInterval(tick, 300); push();
 }
 function saveResult() {
@@ -377,13 +381,13 @@ function host() {
   lock(); msg("لحظة من فضلك...");
   const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   code = Array.from({length: 5}, () => abc[Math.floor(Math.random() * abc.length)]).join("");
-  peer = new Peer(PRE + code);
+  peer = new Peer(PRE + code); Voice.hook(peer);
   peer.on("open", () => {
     if (isHost) return msg("");
     isHost = true; msg("");
-    players = [{id: myId, name: myName, score: 0, on: true}];
+    players = [{id: myId, name: myName, score: 0, pts: 0, on: true}];
     setInterval(tick, 300);
-    push();
+    push(); Voice.sync();
   });
   peer.on("connection", c => {
     c.on("data", m => onGuest(c, m));
@@ -392,7 +396,7 @@ function host() {
       if ([...conns.values()].includes(id)) return;
       const p = players.find(p => p.id === id);
       if (p) p.on = false;
-      push();
+      push(); Voice.sync();
     });
   });
   peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
@@ -409,9 +413,10 @@ function onGuest(c, m) {
     conns.set(c, id);
     const p = players.find(p => p.id === id);
     if (p) p.on = true;
-    else players.push({id, name: String(m.name).slice(0, 15), score: 0, on: true});
-    push();
+    else players.push({id, name: String(m.name).slice(0, 15), score: 0, pts: 0, on: true});
+    push(); Voice.sync();
   }
+  if (m.t === "vo" && conns.get(c)) Voice.set(conns.get(c), m.on === true);
   if (m.t === "guess") takeGuess(conns.get(c), Number(m.v));
 }
 function takeGuess(id, v) {
@@ -483,7 +488,7 @@ function push() {
 // --- الضيف ---
 function guest() {
   lock(); msg("جارٍ دخول الغرفة...");
-  peer = new Peer();
+  peer = new Peer(); Voice.hook(peer);
   peer.on("open", connect);
   peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
   peer.on("error", e => {
@@ -496,8 +501,8 @@ function connect() {
   if (conn && conn.open) return;
   if (conn) conn.close();
   const c = conn = peer.connect(PRE + code, {reliable: true});
-  c.on("open", () => { msg(""); c.send({t: "join", id: myId, name: myName}); });
-  c.on("data", s => { if (c === conn) render(s); });
+  c.on("open", () => { msg(""); c.send({t: "join", id: myId, name: myName}); Voice.tell(); });
+  c.on("data", s => { if (c !== conn) return; if (s.vo) Voice.got(s.vo); else render(s); });
   c.on("close", () => { if (c === conn) msg("انقطع الاتصال، نحاول العودة..."); });
 }
 function sendGuess() {
@@ -566,7 +571,7 @@ function list(s) {
     if (s.phase === "lobby") r = p.on ? "جاهز" : "غادر";
     if (s.phase === "guess") r = p.done ? "خمّن" : p.on ? "يفكر..." : "غادر";
     if (s.phase === "reveal") r = (p.guess == null ? "لم يخمّن" : jd(p.guess)) + " | +" + p.pts;
-    return `<div class="row"><b>${s.phase === "end" ? (["🥇", "🥈", "🥉"][i] || i + 1) + " " : ""}<span class="nm">${esc(p.name)}</span>${s.titles ? `<span class="ttl">${esc(s.titles[p.id] || "")}</span>` : ""}</b><span>${r}</span></div>`;
+    return `<div class="row"><b>${s.phase === "end" ? (["🥇", "🥈", "🥉"][i] || i + 1) + " " : ""}<span class="nm">${esc(p.name)}</span>${Voice.has(p.id) ? " 🎙️" : ""}${s.titles ? `<span class="ttl">${esc(s.titles[p.id] || "")}</span>` : ""}</b><span>${r}</span></div>`;
   }).join("");
 }
 function render(s) {
