@@ -32,6 +32,13 @@ button:disabled{opacity:.5}
 .row:last-child{border:0}
 .top{display:flex;justify-content:space-between;font-weight:700}
 .muted{color:#5c706d;font-size:14px;margin-top:6px}
+@font-face{font-family:Lalezar;src:url(lalezar-ar.woff2);unicode-range:U+0600-06FF;font-display:swap}
+@font-face{font-family:Lalezar;src:url(lalezar-la.woff2);font-display:swap}
+h1{font-family:Lalezar,system-ui;font-weight:400;font-size:44px;line-height:1.1}
+.say{font-size:19px;font-weight:700;color:#17706e;margin:8px 0 2px}
+.dbl{background:#e4572e;color:#fff;border-radius:10px;padding:8px;font-weight:800;margin-top:10px}
+.ttl{display:block;font-size:14px;font-weight:400;color:#5c706d}
+#card{width:170px;border-radius:12px;display:block;margin:12px auto 4px}
 #qr{background:#fff;border-radius:12px;margin:12px auto 0;padding:14px;max-width:270px}
 #qr svg{width:100%;height:auto;display:block}
 #msg{color:#ffd166;text-align:center;min-height:24px}
@@ -281,7 +288,7 @@ function start() {
   for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
   deck = deck.slice(0, ROUNDS); deck.forEach(i => used.add(i.img));
   players = players.filter(p => p.on);
-  players.forEach(p => p.score = 0);
+  players.forEach(p => { p.score = 0; p.bias = 0; p.n = 0; });
   G.round = 0; next();
 }
 function next() {
@@ -298,9 +305,20 @@ function reveal() {
   players.forEach(p => {
     if (p.guess == null) return;
     p.pts = Math.max(0, Math.round(100 * (1 - err(p) / price))) + (err(p) === best ? 50 : 0);
+    if (G.round === deck.length) p.pts *= 2;           // الجولة الأخيرة مضاعفة
     p.score += p.pts;
+    p.bias = (p.bias || 0) + Math.max(-1, Math.min(1, (p.guess - price) / price)); p.n = (p.n || 0) + 1;
   });
   G.phase = "reveal"; push();
+}
+// ألقاب النهاية حسب طريقة لعب كل واحد
+function titles() {
+  const t = {}, top = Math.max(...players.map(p => p.score));
+  players.forEach(p => {
+    const b = p.n ? p.bias / p.n : 0;
+    t[p.id] = p.score === top && top > 0 ? "ملك السوق 👑" : (p.n || 0) < deck.length / 2 ? "النائم 😴" : b > .15 ? "المبذّر 💸" : b < -.15 ? "البخيل 🤏" : "الزبون المحترم 🎩";
+  });
+  return t;
 }
 function push() {
   const show = G.phase === "reveal", it = deck[G.round - 1];
@@ -310,6 +328,7 @@ function push() {
     item: it && {n: it.n, d: it.d, e: it.e, img: it.img},
     next: show && deck[G.round] ? deck[G.round].img : "",
     price: show ? it.p : null,
+    titles: G.phase === "end" ? titles() : null,
     players: players.map(p => ({id: p.id, name: p.name, score: p.score, on: p.on, done: p.guess != null, guess: show ? p.guess : null, pts: show ? p.pts : 0}))
   };
   conns.forEach((id, c) => { if (c.open) c.send(s); });
@@ -345,6 +364,54 @@ function sendGuess() {
   if (isHost) takeGuess(myId, v); else conn.send({t: "guess", v});
 }
 
+// --- تعليق مضحك على التخمين ---
+const SAY = {
+  none: ["نمت؟ 😴", "الوقت لا ينتظر أحداً ⏰", "السكوت ليس سعراً 🤐"],
+  hit: ["أنت من وضع السعر؟ 🤯", "شكلك تاجر! 👑", "هذا ليس تخميناً، هذا سحر 🪄"],
+  near: ["قريب جداً، عينك خبيرة 😎", "لو زدت تركيزك قليلاً... 🔥", "البائع خائف منك 😅"],
+  mid: ["ليس سيئاً، وليس جيداً 😐", "في الطريق الصحيح... تقريباً 🧭", "جدتي تخمّن أفضل 👵"],
+  high: ["البائع يحبك كثيراً ❤️", "معك فلوس زيادة؟ أعطنا 💸", "اشتريت السلعة والمحل معها 🏪"],
+  low: ["بهذا السعر تشتري صورتها فقط 🖼️", "البائع أغلق الخط في وجهك 📵", "أين تعيش؟ خذنا معك 😂"]
+};
+function say(g, p) {
+  const e = g == null ? 0 : (g - p) / p, a = Math.abs(e);
+  const k = g == null ? "none" : a <= .03 ? "hit" : a <= .15 ? "near" : a <= .4 ? "mid" : e > 0 ? "high" : "low";
+  return SAY[k][Math.floor(Math.random() * SAY[k].length)];
+}
+// --- صورة النتيجة للستوري ---
+let story = null;
+async function makeStory(score, title) {
+  story = null;
+  try { await Promise.all([document.fonts.load("80px Lalezar", "خمّن"), document.fonts.load("80px Lalezar", "123")]); } catch (e) {}
+  const v = document.createElement("canvas"), x = v.getContext("2d"); v.width = 1080; v.height = 1920;
+  const box = (a, b, w, h, q, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(a + q, b); x.arcTo(a + w, b, a + w, b + h, q); x.arcTo(a + w, b + h, a, b + h, q); x.arcTo(a, b + h, a, b, q); x.arcTo(a, b, a + w, b, q); x.fill(); };
+  const txt = (t, y, z, c, w) => { x.font = z + "px Lalezar, sans-serif"; x.fillStyle = c; x.fillText(t, 540, y, w || 960); };
+  x.fillStyle = "#0f3d3e"; x.fillRect(0, 0, 1080, 1920); x.textAlign = "center"; x.direction = "rtl";
+  txt("خمّن السعر", 330, 150, "#ffd166");
+  x.save(); x.translate(540, 830); x.rotate(-.05); x.translate(-540, -830);
+  x.fillStyle = "#ffd166"; x.beginPath(); x.moveTo(170, 590); x.lineTo(330, 450); x.lineTo(750, 450); x.lineTo(910, 590); x.lineTo(910, 1180); x.lineTo(170, 1180); x.fill();
+  x.fillStyle = "#0f3d3e"; x.beginPath(); x.arc(540, 535, 36, 0, 7); x.fill();
+  txt("جمعت", 700, 90, "#0f3d3e"); txt(String(score), 925, 260, "#e4572e", 660); txt("نقطة", 1030, 90, "#0f3d3e"); txt(title, 1135, 74, "#0f3d3e", 660);
+  x.restore();
+  txt("من يغلبني؟", 1370, 130, "#fffaf0");
+  const url = "https://khammen-jo.github.io/khammen/";
+  if (window.qrcode) {
+    const q = qrcode(0, "M"); q.addData(url); q.make(); const n = q.getModuleCount(), z = Math.floor(240 / n), w = n * z;
+    box(540 - w / 2 - 24, 1420, w + 48, w + 48, 20, "#fff"); x.fillStyle = "#000";
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (q.isDark(i, j)) x.fillRect(540 - w / 2 + j * z, 1444 + i * z, z, z);
+  }
+  x.direction = "ltr"; txt("khammen-jo.github.io/khammen", 1780, 46, "#ffd166");
+  const b = await new Promise(k => v.toBlob(k, "image/png")); if (!b) return;
+  story = new File([b], "khammen.png", {type: "image/png"});
+  if ($("card")) { const u = URL.createObjectURL(b); $("card").onload = () => URL.revokeObjectURL(u); $("card").src = u; $("card").hidden = false; $("sto").disabled = false; }
+}
+async function shareStory() {
+  if (!story) return;
+  const save = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(story); a.download = "khammen.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); msg("حُفظت الصورة، انشرها في الستوري"); };
+  if (!(navigator.canShare && navigator.canShare({files: [story]}))) return save();
+  try { await navigator.share({files: [story]}); } catch (e) { if (e.name !== "AbortError") save(); }
+}
+
 // --- العرض ---
 const jd = n => Number(n).toLocaleString("en") + " دولار";
 function list(s) {
@@ -354,7 +421,7 @@ function list(s) {
     if (s.phase === "lobby") r = p.on ? "جاهز" : "غادر";
     if (s.phase === "guess") r = p.done ? "خمّن" : p.on ? "يفكر..." : "غادر";
     if (s.phase === "reveal") r = (p.guess == null ? "لم يخمّن" : jd(p.guess)) + " | +" + p.pts;
-    return `<div class="row"><b>${s.phase === "end" ? (["🥇", "🥈", "🥉"][i] || i + 1) + " " : ""}${esc(p.name)}</b><span>${r}</span></div>`;
+    return `<div class="row"><b>${s.phase === "end" ? (["🥇", "🥈", "🥉"][i] || i + 1) + " " : ""}${esc(p.name)}${s.titles ? `<span class="ttl">${esc(s.titles[p.id] || "")}</span>` : ""}</b><span>${r}</span></div>`;
   }).join("");
 }
 function render(s) {
@@ -374,12 +441,14 @@ function render(s) {
     <button id="share" class="alt">أرسل الرابط عبر واتساب</button>
     <button id="more" class="alt">انستغرام، سناب، وتطبيقات أخرى</button>
     <button id="qrb" class="alt">اعرض الباركود</button><div id="qr" hidden></div>` + (isHost ? `<button id="go">ابدأ اللعب</button>` + wait("أبقِ صفحتك مفتوحة طوال اللعبة، لأن الغرفة تعمل من هاتفك") : wait("ننتظر صاحب الغرفة ليبدأ"));
-  if (s.phase === "guess") h = `<div class="top"><span>جولة ${s.round} من ${s.total}</span><span id="clock"></span></div>${pic}` +
+  const dbl = s.round === s.total && s.phase === "guess" ? `<p class="dbl">الجولة الأخيرة: النقاط مضاعفة! 🔥</p>` : "";
+  if (s.phase === "guess") h = `<div class="top"><span>جولة ${s.round} من ${s.total}</span><span id="clock"></span></div>${dbl}${pic}` +
     (me.done ? wait("وصل تخمينك، ننتظر الباقين") : `<input id="g" inputmode="decimal" placeholder="كم السعر بالدولار؟"><button id="send">ثبّت التخمين</button>`);
-  if (s.phase === "reveal") h = `<div class="top"><span>جولة ${s.round} من ${s.total}</span><span>مجموعك ${me.score || 0}</span></div>${pic}<div class="price">${jd(s.price)}</div>` +
+  if (s.phase === "reveal") h = `<div class="top"><span>جولة ${s.round} من ${s.total}</span><span>مجموعك ${me.score || 0}</span></div>${pic}<div class="price">${jd(s.price)}</div><p class="say">${say(me.guess, s.price)}</p>` +
     (isHost ? `<button id="go">${s.round < s.total ? "السلعة التالية" : "النتيجة النهائية"}</button>` : wait("ننتظر صاحب الغرفة ليكمل"));
-  if (s.phase === "end") h = `<h2>النتيجة النهائية</h2>` + (isHost ? `<button id="go">لعبة جديدة</button>` : "");
+  if (s.phase === "end") h = `<h2>النتيجة النهائية</h2><p class="say">${esc(s.titles[myId] || "")}</p><img id="card" alt="صورة نتيجتك" hidden><button id="sto" class="alt" disabled>شارك نتيجتك في الستوري</button>` + (isHost ? `<button id="go">لعبة جديدة</button>` : "");
   $("view").innerHTML = `<div class="card center">${h}</div><div class="card" id="list">${list(s)}</div>`;
+  if ($("sto")) { $("sto").onclick = shareStory; makeStory(me.score || 0, s.titles[myId] || ""); }
   if ($("go")) $("go").onclick = s.phase === "reveal" ? next : start;
   if ($("send")) { $("send").onclick = sendGuess; $("g").onkeydown = e => { if (e.key === "Enter") sendGuess(); }; }
   if ($("share")) {
