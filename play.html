@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمّن | ألعاب مع أصحابك</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="qrcode.js"></script>
 </head>
 <body>
 <div id="app"><h1 id="ttl">خمّن</h1><div id="view"></div><p id="msg" role="status"></p></div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="snd.js?v=3"></script>
-<script src="voice.js?v=3"></script>
-<script src="games.js?v=3"></script>
-<script src="data.js?v=3"></script>
-<script src="places.js?v=3"></script>
+<script src="snd.js?v=4"></script>
+<script src="voice.js?v=4"></script>
+<script src="games.js?v=4"></script>
+<script src="data.js?v=4"></script>
+<script src="places.js?v=4"></script>
 <script>
 const $ = id => document.getElementById(id), V = $("view");
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -33,6 +33,7 @@ let myId; try { myId = sessionStorage.getItem("id") || Math.random().toString(36
 const PRE = "khammen-g-";
 let gid = new URLSearchParams(location.search).get("g"); if (!Object.prototype.hasOwnProperty.call(GAMES, gid || "")) gid = "";
 let peer, isHost = false, solo = false, code = "", myName = "", conn = null, retry = null, S = null, endAt = 0;
+let pub = false, gen = 0, slot = 0, lastMsg = 0, ticking = 0, order = []; const skip = new Map();   // اللعب العام
 let conns = new Map(), players = [], G = {phase: "lobby", round: 0, total: 0}, R = null, seen = {}, best = "";
 let strokes = [], lastKey = "", lastPh = "", lastT = 0, lastDone = 0;
 
@@ -41,6 +42,7 @@ const how = g => `<ol class="how">${g.how.map(h => `<li>${h}</li>`).join("")}</o
 const title = k => { $("ttl").textContent = k ? GAMES[k].n : "خمّن"; };
 const back = `<p class="links"><a href="./">كل الألعاب</a></p>`;
 function home() {
+  if (new URLSearchParams(location.search).has("pub") && !location.hash) return pubHome();
   const c = location.hash.slice(1).toUpperCase(), inv = /^\w{4}$/.test(c), g = GAMES[gid];
   if (!g && !inv) return location.replace("./");
   title(inv ? "" : gid); Snd.mood("");
@@ -74,23 +76,26 @@ function host() {
   code = Array.from({length: 4}, () => one(abc)).join("");
   peer = new Peer(PRE + code); Voice.hook(peer);
   peer.on("open", () => { msg(""); if (isHost) return; isHost = true; players = [{id: myId, name: myName, score: 0, pts: 0, on: true}]; setInterval(tick, 300); push(); Voice.sync(); });
-  peer.on("connection", c => {
-    c.on("data", m => fromGuest(c, m));
-    c.on("close", () => { const id = conns.get(c); conns.delete(c); if ([...conns.values()].includes(id)) return; const p = players.find(p => p.id === id); if (p) p.on = false; check(); Voice.sync(); });
-  });
+  peer.on("connection", accept);
   peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
   peer.on("error", e => {
     if (e.type === "unavailable-id" && !isHost) { peer.destroy(); return host(); }
     msg("مشكلة في الاتصال: " + e.type); if (!isHost) V.querySelectorAll("button").forEach(b => b.disabled = false);
   });
 }
+function accept(c) {
+    c.on("data", m => fromGuest(c, m));
+    c.on("close", () => { const id = conns.get(c); conns.delete(c); if ([...conns.values()].includes(id)) return; const p = players.find(p => p.id === id); if (p) p.on = false; check(); Voice.sync(); });
+  }
 function fromGuest(c, m) {
   if (!m || typeof m !== "object") return;
+  if (m.t === "ping") return pub && c.send({n: players.filter(p => p.on).length});
   if (m.t === "join") {
-    const id = String(m.id).slice(0, 30); conns.set(c, id);
-    const p = players.find(p => p.id === id);
+    const id = String(m.id).slice(0, 30), p = players.find(p => p.id === id);
+    if (pub && !(p && p.on) && players.filter(p => p.on).length >= 8) return c.send({full: 1});
+    conns.set(c, id);
     if (p) p.on = true;
-    else { if (players.length >= 20) return; players.push({id, name: String(m.name).slice(0, 15), score: 0, pts: 0, on: true}); }
+    else { if (players.length >= 20) return; players.push({id, name: pub ? nick(id) : String(m.name).slice(0, 15), score: 0, pts: 0, on: true}); }
     push(); Voice.sync(); if (strokes.length && G.phase === "play") c.send({st: strokes, all: 1}); return;
   }
   const id = conns.get(c); if (!id) return;
@@ -98,7 +103,7 @@ function fromGuest(c, m) {
   if (m.t === "a") answer(id, m.v, m.r); if (m.t === "d") draft(id, m.v, m.r); if (m.t === "st") stroke(id, m.s);
 }
 const who = id => players.find(p => p.id === id);
-const inR = () => players.filter(p => p.on && R.ids.includes(p.id) && p.id !== R.drawer);
+const inR = () => players.filter(p => p.on && !(pub && p.miss > 1) && R.ids.includes(p.id) && p.id !== R.drawer);
 function draft(id, v, r) { const p = who(id); if (p && r === G.round && G.phase === "play" && Array.isArray(v)) p.draft = v.slice(0, 5).map(x => String(x).slice(0, 30)); }
 function answer(id, v, r) {
   const p = who(id); if (!p || r !== G.round || !R || !R.ids.includes(id)) return;
@@ -120,7 +125,10 @@ function check() {
   if ((G.phase === "play" && G.game !== "stop" && G.game !== "odd") || G.phase === "vote") { const a = inR(); if (a.length && a.every(p => p.a != null)) return reveal(); }
   push();
 }
-function tick() { if (G.phase === "play" && G.end && Date.now() >= G.end) reveal(); }
+function tick() {
+  if (pub && isHost && (G.phase === "reveal" || G.phase === "end")) { if (!G.nx) G.nx = Date.now() + (G.phase === "end" ? 8000 : 4500); else if (Date.now() >= G.nx) return G.phase === "end" ? pubStart() : next(); }
+  if (G.phase === "play" && G.end && Date.now() >= G.end) reveal();
+}
 // اختيار بدون تكرار حتى تنتهي القائمة
 function fresh(k, list) {
   const u = seen[k] = seen[k] || new Set(); if (u.size >= list.length) u.clear();
@@ -128,19 +136,20 @@ function fresh(k, list) {
 }
 function start() {
   const g = GAMES[gid]; players = players.filter(p => p.on);
-  if (!solo && players.length < g.min) { push(); return msg("تحتاج هذه اللعبة إلى " + (g.min === 2 ? "لاعبَين" : g.min + " لاعبين") + " على الأقل"); }
+  if (!solo && !pub && players.length < g.min) { push(); return msg("تحتاج هذه اللعبة إلى " + (g.min === 2 ? "لاعبَين" : g.min + " لاعبين") + " على الأقل"); }
   players.forEach(p => { p.score = 0; });
-  G = {game: gid, phase: "", round: 0, secs: g.secs, total: gid === "draw" ? Math.min(12, players.length * (players.length < 5 ? 2 : 1)) : solo && gid === "hilo" ? 999 : g.rounds};
+  G = {game: gid, phase: "", round: 0, secs: g.secs, total: gid === "draw" ? Math.min(12, players.length * (players.length < 5 ? 2 : 1)) : solo && gid === "hilo" ? 999 : pub ? 5 : g.rounds};
   G.order = mix(players.map(p => p.id)); best = ""; next();
 }
 function next() {
+  G.nx = 0; if (pub) players = players.filter(p => p.on);
   if (G.round >= G.total || G.over) {
     G.phase = "end"; R = null;
     if (solo) { const sc = players[0].score, o = load("top-" + gid) || 0; if (sc > o) { keep("top-" + gid, sc); best = o ? "رقم قياسي جديد! 🎉" : ""; } }
     return push();
   }
   const on = players.filter(p => p.on);
-  if (!solo && on.length < GAMES[gid].min) { G.phase = "end"; R = null; push(); return msg("خرج بعض اللاعبين، فانتهت اللعبة"); }
+  if (!solo && !pub && on.length < GAMES[gid].min) { G.phase = "end"; R = null; push(); return msg("خرج بعض اللاعبين، فانتهت اللعبة"); }
   G.round++; G.phase = "play"; G.first = ""; G.feed = []; strokes = [];
   players.forEach(p => { p.a = null; p.draft = null; p.pts = 0; });
   const k = gid; R = {ids: on.map(p => p.id)};
@@ -179,7 +188,7 @@ function reveal() {
     const o = who(R.odd); if (o) o.pts = miss * 50 + (o.a === R.w ? 100 : 0);
   }
   if (k === "stop") { R.bad = R.bad || {}; stopScore(); }
-  players.forEach(p => { p.score += p.pts; });
+  players.forEach(p => { p.score += p.pts; p.miss = p.a == null ? (p.miss || 0) + 1 : 0; });
   G.phase = "reveal"; push();
 }
 function stopScore() {
@@ -192,7 +201,7 @@ function strike(id, i) { const o = players.map(p => p.pts); if (R.bad[id + i]) d
 // ما يراه كل لاعب
 function view(id) {
   const show = G.phase === "reveal", k = G.game, p = who(id) || {};
-  const s = {game: gid, phase: G.phase, round: G.round, total: G.total, left: G.phase === "play" && G.end ? Math.max(0, G.end - Date.now()) : 0, timed: !!G.end, over: !!G.over, best,
+  const s = {pub, game: gid, phase: G.phase, round: G.round, total: G.total, left: G.phase === "play" && G.end ? Math.max(0, G.end - Date.now()) : 0, timed: !!G.end, over: !!G.over, best,
     players: players.map(p => ({id: p.id, name: p.name, score: p.score, on: p.on, done: p.a != null, pts: show ? p.pts : 0, a: show ? p.a : null})), a: p.a};
   if (R && G.phase !== "end" && G.phase !== "lobby") {
     const r = s.r = {q: R.q, o: R.o, img: R.img, l: R.l, drawer: R.drawer, in: R.ids.includes(id), ids: R.ids};
@@ -211,6 +220,63 @@ function stroke(id, s) {
   conns.forEach((i, c) => { if (c.open && i !== id) c.send({st: [s]}); });
   if (id !== myId) paint([s]);
 }
+
+// ====== اللعب مع العامة ======
+// غرف بأرقام ثابتة: ندخل أول غرفة مفتوحة، وإن لم نجد نفتح واحدة. بدون كتابة وبدون مايك، والأسماء مستعارة.
+const PUB = "khammen-pub-", NA = "الأسد النمر الصقر الجمل الحصان الفهد الدب الثعلب البطريق الأرنب القط الذئب النسر الدلفين الغزال الكنغر".split(" "), NB = "السريع الذكي الضاحك الهادئ النشيط الشجاع الطائر الجائع النعسان المحظوظ الأزرق الذهبي الفضولي الغامض اللطيف الخارق".split(" ");
+function nick(id) { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return NA[h % 16] + " " + NB[(h >>> 4) % 16] + " " + (10 + (h >>> 8) % 90); }
+function pubHome() {
+  $("ttl").textContent = "العب مع العامة"; Snd.mood("");
+  V.innerHTML = `<div class="card"><div class="big-ic center">🌐</div><ol class="how"><li>تدخل فوراً مع أي شخص يلعب الآن.</li><li>الألعاب تتغير لوحدها: معلومات، أماكن، حروف، أعلى ولا أقل، ولو خيّروك.</li><li>اسمك هنا مستعار: <b>${nick(myId)}</b>. لا كتابة ولا مايك مع الغرباء.</li></ol><button id="pg">ادخل والعب</button><p class="muted center">يتصل هاتفك مباشرة بهواتف اللاعبين. <a href="privacy.html" style="color:#17706e">الخصوصية</a></p></div>` + back;
+  $("pg").onclick = () => { if (!window.Peer) return msg("لم يتم تحميل مكتبة الاتصال، تأكد من الإنترنت وحدّث الصفحة"); pub = true; match(); };
+}
+function reset() { gen++; if (peer) { try { peer.destroy(); } catch (e) {} } peer = conn = S = R = null; isHost = false; conns = new Map(); players = []; strokes = []; lastKey = lastPh = ""; G = {phase: "lobby", round: 0, total: 0}; }
+// نحاول حجز الغرفة رقم i: إن نجحنا فنحن أصحابها، وإن كانت محجوزة ندخلها، وإن كانت ممتلئة ننتقل للتالية
+function match(why, i = 1) {
+  while (skip.get(i) > Date.now()) i++; if (i > 30) i = 1;
+  reset(); const g = gen, ok = () => g === gen, p = peer = new Peer(PUB + i); slot = i;
+  V.innerHTML = `<div class="card center"><div class="big-ic">🔎</div><p class="q">نبحث عن لاعبين...</p></div>` + back; msg(why || "");
+  const slow = setTimeout(() => { if (ok() && !isHost) match("الاتصال بطيء، نحاول مرة أخرى...", i); }, 12000);
+  p.on("open", () => { if (!ok() || isHost) return; clearTimeout(slow); msg(""); isHost = true; players = [{id: myId, name: nick(myId), score: 0, pts: 0, on: true}]; if (!ticking) ticking = setInterval(() => { if (isHost) tick(); }, 300); pubStart(); });
+  p.on("connection", c => { if (ok()) accept(c); });
+  p.on("disconnected", () => setTimeout(() => { if (ok() && !p.destroyed && p.disconnected) p.reconnect(); }, 1000));
+  p.on("error", e => { if (!ok() || isHost) return; clearTimeout(slow); if (e.type === "unavailable-id") return enter(i); setTimeout(() => ok() && match("مشكلة في الاتصال، نحاول مرة أخرى...", i), 3000); });
+}
+function enter(i) {
+  reset(); const g = gen, ok = () => g === gen, p = peer = new Peer(); slot = i; let done = false;
+  const nextSlot = t => { if (!ok()) return; skip.set(i, Date.now() + t); match("", i + 1); }, tm = setTimeout(() => { if (!done) nextSlot(30000); }, 9000);
+  p.on("open", () => {
+    if (!ok() || conn) return; const c = conn = p.connect(PUB + i, {reliable: true});
+    c.on("open", () => { lastMsg = Date.now(); c.send({t: "join", id: myId}); });
+    c.on("data", m => { if (!ok()) return; if (m.full) { clearTimeout(tm); return nextSlot(8000); } lastMsg = Date.now(); if (m.hb || m.vo || m.st) return; done = true; clearTimeout(tm); render(m); });
+    c.on("close", () => { if (ok() && done) match("خرج صاحب الغرفة، نبحث عن غرفة ثانية..."); });
+  });
+  p.on("error", e => { if (!ok() || done) return; clearTimeout(tm); setTimeout(() => ok() && match("", i), 300 + rnd(900)); });
+}
+// صاحب غرفة وحيد يبحث عن غرفة فيها ناس لينضم إليها
+function seek() {
+  const g = gen; for (let j = 1; j <= 5; j++) {
+    if (j === slot || skip.get(j) > Date.now()) continue; const c = peer.connect(PUB + j, {reliable: true}); if (!c) return;
+    c.on("open", () => c.send({t: "ping"}));
+    c.on("data", m => { c.close(); if (g === gen && isHost && m.n && m.n < 8 && players.filter(p => p.on).length < 2 && (j < slot || m.n > 1)) match("وجدنا لاعبين!", j); });
+    setTimeout(() => { try { c.close(); } catch (e) {} }, 8000);
+  }
+}
+function pubStart() {
+  const n = players.filter(p => p.on).length;
+  if (n === 1) seek();
+  if (!order.length) order = mix(["trivia", "where", "hilo", "word", "rather"]);
+  let k = order.findIndex(x => x !== "rather" || n > 1); if (k < 0) { order = mix(["trivia", "where", "hilo", "word"]); k = 0; }
+  gid = order.splice(k, 1)[0]; start();
+}
+setInterval(() => {
+  if (!pub) return;
+  if (isHost) conns.forEach((id, c) => { if (c.open) c.send({hb: 1}); });
+  else if (S && conn && Date.now() - lastMsg > 10000) { skip.set(slot, Date.now() + 60000); match("توقفت الغرفة، نبحث عن غرفة ثانية..."); }
+}, 3000);
+// من يخرج من الصفحة يترك مكانه فوراً حتى لا تتوقف اللعبة عند الباقين
+document.addEventListener("visibilitychange", () => { if (!pub) return; if (document.hidden) { if (peer) reset(); } else if (!peer) match(); });
+addEventListener("pagehide", () => { if (pub && peer) reset(); });
 
 // ====== الضيف ======
 function guest() {
@@ -251,26 +317,28 @@ function list(s) {
     if (s.phase === "lobby") r = p.on ? "جاهز" : "غادر";
     if (s.phase === "play" || s.phase === "vote") r = !p.on ? "غادر" : !inn ? "ينتظر الجولة القادمة" : s.r.drawer === p.id ? "يرسم 🎨" : s.game === "odd" && s.phase === "play" ? "" : p.done ? "✓" : s.game === "stop" ? "يكتب..." : "يفكر...";
     if (s.phase === "reveal") r = "+" + p.pts + " | " + p.score;
-    return `<div class="row"><b>${s.phase === "end" ? (["🥇", "🥈", "🥉"][i] || i + 1) + " " : ""}${esc(p.name)}${Voice.has(p.id) ? " 🎙️" : ""}</b><span>${r}</span></div>`;
+    return `<div class="row"><b>${s.phase === "end" ? (["🥇", "🥈", "🥉"][i] || i + 1) + " " : ""}${esc(p.name)}${s.pub && p.id === myId ? " (أنت)" : ""}${Voice.has(p.id) ? " 🎙️" : ""}</b><span>${r}</span></div>`;
   }).join("");
 }
+const crowd = s => { const n = s.players.filter(p => p.on).length; return n < 2 ? "أنت وحدك الآن، وأي شخص يدخل سينضم إليك مباشرة" : "🌐 " + n + " يلعبون الآن"; };
 const wait = t => `<p class="muted">${t}</p>`;
 function render(s) {
   S = s; endAt = Date.now() + s.left; const me = s.players.find(p => p.id === myId) || {}, g = GAMES[s.game], r = s.r, k = s.game;
   Snd.mood(s.phase === "play" && s.timed ? "guess" : s.phase === "vote" ? "reveal" : s.phase === "play" ? "lobby" : s.phase, s.left / 1000 || 99);
   const dn = s.players.filter(p => p.done).length; if (dn > lastDone && (s.phase === "play" || s.phase === "vote")) Snd.play("guess", dn); lastDone = dn;
   const ph = s.phase + s.round + k, key = ph + (me.done ? 1 : 0) + (r && r.in ? 1 : 0);
-  if (key === lastKey && $("list")) { $("list").innerHTML = list(s); if ($("feed")) $("feed").innerHTML = feed(r); if (k === "stop" && s.phase === "reveal") table(r); return; }
+  if (key === lastKey && $("list")) { $("list").innerHTML = list(s); if ($("alone")) $("alone").textContent = crowd(s); if ($("feed")) $("feed").innerHTML = feed(r); if (k === "stop" && s.phase === "reveal") table(r); return; }
   const isNew = ph !== lastPh; if (isNew && lastPh) fx(s, me); if (isNew && s.phase === "play" && !isHost) strokes = [];
   lastPh = ph; lastKey = key; msg(""); title(k);
   const top = `<div class="top"><span>${solo && k === "hilo" ? "السلسلة: " + me.score : "جولة " + s.round + " من " + s.total}</span><span id="${s.phase === "play" && s.timed ? "clock" : "x"}"></span></div>`;
-  const nx = isHost ? `<button id="go">${s.over || s.round >= s.total ? "النتيجة النهائية" : "التالي"}</button>` : wait("ننتظر صاحب الغرفة ليكمل");
+  const alone = s.pub && s.players.filter(p => p.on).length < 2;
+  const nx = s.pub ? wait("التالي بعد لحظات...") : isHost ? `<button id="go">${s.over || s.round >= s.total ? "النتيجة النهائية" : "التالي"}</button>` : wait("ننتظر صاحب الغرفة ليكمل");
   const done = me.done, rev = s.phase === "reveal"; let h = "";
   if (s.phase === "lobby") h = lobby(s);
   else if (s.phase === "end") {
     const w = s.players.slice().sort((a, b) => b.score - a.score)[0];
-    h = solo ? `<div class="big-ic">${g.i}</div><p class="muted">نتيجتك</p><div class="price">${me.score} ${PT(k)}</div>${s.best ? `<p class="dbl">${s.best}</p>` : ""}` : `<div class="big-ic">🏆</div><h2>${k === "who" ? "نجم السهرة" : "الفائز"}: ${esc(w.name)}</h2>`;
-    h += (isHost ? `<button id="go">العب مرة ثانية</button>` : wait("صاحب الغرفة يستطيع بدء لعبة جديدة")) + (isHost && !solo ? `<button id="lob" class="alt">لعبة ثانية بنفس الغرفة</button>` : "") + `<button id="shr" class="alt">أخبر أصحابك</button><button id="out" class="alt">كل الألعاب</button>`;
+    h = solo || alone ? `<div class="big-ic">${g.i}</div><p class="muted">نتيجتك</p><div class="price">${me.score} ${PT(k)}</div>${s.best ? `<p class="dbl">${s.best}</p>` : ""}` : `<div class="big-ic">🏆</div><h2>${w.score > 0 ? (k === "who" ? "نجم السهرة" : "الفائز") + ": " + esc(w.name) : "لا أحد ربح هذه المرة 😅"}</h2>`;
+    h += s.pub ? wait("لعبة جديدة بعد لحظات...") : (isHost ? `<button id="go">العب مرة ثانية</button>` : wait("صاحب الغرفة يستطيع بدء لعبة جديدة")) + (isHost && !solo ? `<button id="lob" class="alt">لعبة ثانية بنفس الغرفة</button>` : ""); h += `<button id="shr" class="alt">أخبر أصحابك</button><button id="out" class="alt">كل الألعاب</button>`;
   }
   else if (!r.in) h = top + `<p class="q">دخلت في منتصف الجولة</p>` + wait("ستلعب من الجولة القادمة");
   else if (["trivia", "where", "hilo", "rather"].includes(k)) {
@@ -299,7 +367,7 @@ function render(s) {
     if (s.phase === "vote") h = top + `<p class="q">${r.isOdd ? "أنت الغريب: ما الكلمة؟" : "مين الغريب؟"}</p>` + (done ? wait("وصل صوتك، ننتظر الباقين") : `<div class="opts">${r.isOdd ? r.words.map(w => `<button data-w="${esc(w)}">${esc(w)}</button>`).join("") : r.ids.filter(i => i !== myId).map(i => `<button data-w="${esc(i)}">${pName(i)}</button>`).join("")}</div>`) + (isHost ? `<button id="rv" class="alt">اكشف النتيجة الآن</button>` : "");
     if (rev) { const o = s.players.find(p => p.id === r.odd) || {}; h = top + `<p>الغريب هو</p><div class="price">${esc(o.name || "؟")}</div><p>الكلمة: <b>${esc(r.w)}</b></p><p class="say">${o.a === r.w ? "وعرف الكلمة أيضاً! 😎" : "ولم يعرف الكلمة 😅"}</p>` + s.players.filter(p => p.a && p.id !== r.odd).map(p => `<div class="row"><b>${esc(p.name)}</b><span>صوّت على ${pName(p.a)}</span></div>`).join("") + nx; }
   }
-  V.innerHTML = `<div class="card center">${h}</div>${solo ? "" : `<div class="card" id="list">${list(s)}</div>`}${s.phase === "lobby" || solo ? back : ""}`;
+  V.innerHTML = `<div class="card center">${h}</div>${solo ? "" : `<div class="card" id="list">${list(s)}</div>`}${s.pub ? `<p id="alone" style="color:#ffd166;text-align:center">${crowd(s)}</p>` : ""}${s.phase === "lobby" || solo || s.pub ? back : ""}`;
   bind(s);
 }
 const feed = r => (r.feed || []).map(f => `<p class="muted"><b>${esc(f[0])}:</b> ${esc(f[1])}</p>`).join("");
@@ -330,7 +398,7 @@ function bind(s) {
   on("go", s.phase === "lobby" || s.phase === "end" ? start : next); on("vt", vote); on("rv", reveal);
   on("lob", () => { G = {phase: "lobby", round: 0, total: 0}; players = players.filter(p => p.on); players.forEach(p => { p.a = null; p.score = 0; }); push(); });
   on("out", () => { location.href = "./"; });
-  on("shr", () => tell(solo ? `جمعت ${S.players[0].score} في «${GAMES[s.game].n}»، من يغلبني؟` : `تعال نلعب «${GAMES[s.game].n}»`, location.origin + location.pathname + "?g=" + s.game));
+  on("shr", () => tell(solo ? `جمعت ${S.players[0].score} في «${GAMES[s.game].n}»، من يغلبني؟` : `تعال نلعب «${GAMES[s.game].n}»`, location.origin + location.pathname + (s.pub ? "?pub=1" : "?g=" + s.game)));
   on("share", () => window.open("https://wa.me/?text=" + encodeURIComponent(`تعال العب معنا «${GAMES[S.game].n}»! الكود ${code}\n${link()}`), "_blank"));
   on("more", () => tell(`تعال العب معنا «${GAMES[S.game].n}»! الكود ${code}`, link()));
   on("qrb", () => { const b = $("qr"); if (!b.innerHTML && window.qrcode) { const q = qrcode(0, "M"); q.addData(link()); q.make(); b.innerHTML = q.createSvgTag({cellSize: 6, margin: 0, scalable: true}); } b.hidden = !b.hidden; $("qrb").textContent = b.hidden ? "اعرض الباركود" : "أخفِ الباركود"; });

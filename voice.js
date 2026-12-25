@@ -30,12 +30,12 @@ const Voice = (() => {
     Snd.play("talk", r.some(x => x[2])); if (S && $("list")) $("list").innerHTML = list(S);
   }
   function sync() {   // صاحب الغرفة يوزع القائمة
-    if (!isHost || !peer) return; const seen = new Map([[myId, peer.id]]); conns.forEach((id, c) => { if (c.open) seen.set(id, c.peer); });
+    if (!isHost || !peer || (typeof pub !== 'undefined' && pub)) return; const seen = new Map([[myId, peer.id]]); conns.forEach((id, c) => { if (c.open) seen.set(id, c.peer); });
     [...spk].forEach(id => { if (!seen.has(id)) spk.delete(id); });
     const r = [...seen].map(([id, p]) => [id, p, spk.has(id)]);
     conns.forEach((id, c) => { if (c.open) c.send({vo: r}); }); got(r);
   }
-  function set(id, on) { on ? spk.add(id) : spk.delete(id); sync(); }
+  function set(id, on) { if (typeof pub !== 'undefined' && pub) return; on ? spk.add(id) : spk.delete(id); sync(); }
   function tell() { if (isHost) set(myId, !!mic); else if (conn && conn.open) conn.send({t: "vo", on: !!mic}); }
   function off() { if (mic) mic.getTracks().forEach(t => t.stop()); mic = null; [...out.keys()].forEach(p => drop(out, p)); label(); tell(); }
   b.onclick = async () => {
