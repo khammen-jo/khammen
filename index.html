@@ -35,6 +35,16 @@ button:disabled{opacity:.5}
 @font-face{font-family:Lalezar;src:url(lalezar-ar.woff2);unicode-range:U+0600-06FF;font-display:swap}
 @font-face{font-family:Lalezar;src:url(lalezar-la.woff2);font-display:swap}
 h1{font-family:Lalezar,system-ui;font-weight:400;font-size:44px;line-height:1.1}
+.set{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0 4px;text-align:right}
+.set label{font-size:14px;font-weight:700}.set label:first-child{grid-column:1/-1}
+select{width:100%;min-height:48px;font:inherit;font-weight:400;font-size:16px;border:2px solid #b9cbc6;border-radius:12px;background:#fff;color:#17302f;padding:0 8px;margin-top:4px}
+.set label:nth-child(2){grid-column:span 1}.set{grid-template-columns:1fr 1fr}
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.cats button{margin:0;padding:10px 4px 8px;font-size:14px;background:#efe8d8;color:#17302f;border:3px solid transparent}
+.cats button span{display:block;font-size:28px;line-height:1.2}
+.cats button[aria-pressed=true]{background:#ffd166;border-color:#e4572e}
+.cats button:first-child{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:center}
+.sec{font-weight:800;font-size:20px;text-align:center}
 .say{font-size:19px;font-weight:700;color:#17706e;margin:8px 0 2px}
 .dbl{background:#e4572e;color:#fff;border-radius:10px;padding:8px;font-weight:800;margin-top:10px}
 .ttl{display:block;font-size:14px;font-weight:400;color:#5c706d}
@@ -50,68 +60,140 @@ h1{font-family:Lalezar,system-ui;font-weight:400;font-size:44px;line-height:1.1}
 <script>
 // ====== السلع: n الاسم، d الوصف، p السعر التقديري بالدولار، img الصورة ======
 const ITEMS = [
-  {"n": "تويوتا كورولا 2015", "d": "مستعملة، أوتوماتيك، 120 ألف كم", "p": 10500, "img": "img/corolla.jpg"},
-  {"n": "هيونداي إلنترا 2016", "d": "مستعملة، أوتوماتيك، 110 ألف كم", "p": 8500, "img": "img/elantra.jpg"},
-  {"n": "مرسيدس C200 موديل 2015", "d": "مستعملة، فحص جيد", "p": 17000, "img": "img/cclass.jpg"},
-  {"n": "بي إم دبليو 320 موديل 2014", "d": "مستعملة، 130 ألف كم", "p": 13500, "img": "img/bmw3.jpg"},
-  {"n": "تويوتا لاندكروزر 2016", "d": "دفع رباعي، مستعملة", "p": 42000, "img": "img/landcruiser.jpg"},
-  {"n": "تويوتا هايلوكس 2017", "d": "بيك أب غمارتين، مستعملة", "p": 20000, "img": "img/hilux.jpg"},
-  {"n": "كيا بيكانتو 2016", "d": "سيارة صغيرة موفرة للوقود", "p": 6500, "img": "img/picanto.jpg"},
-  {"n": "فولكس فاجن بيتل كلاسيك", "d": "موديل السبعينات، مجددة", "p": 9000, "img": "img/beetle.jpg"},
-  {"n": "تسلا موديل 3 سنة 2020", "d": "كهربائية، مستعملة", "p": 21000, "img": "img/tesla.jpg"},
-  {"n": "دراجة نارية ياماها R6", "d": "600cc، مستعملة", "p": 5800, "img": "img/motorcycle.jpg"},
-  {"n": "دراجة سكوتر فيسبا", "d": "مستعملة، 125cc", "p": 2200, "img": "img/vespa.jpg"},
-  {"n": "دراجة رباعية ياماها", "d": "للبر والرمال، مستعملة", "p": 2800, "img": "img/atv.jpg"},
-  {"n": "كنبة قماش بلون برتقالي", "d": "حديثة، مستعملة ونظيفة", "p": 320, "img": "img/sofa.jpg"},
-  {"n": "كنبة جلد تشسترفيلد", "d": "ثلاثة مقاعد، مستعملة", "p": 650, "img": "img/lsofa.jpg"},
-  {"n": "كرسي مريح بذراعين", "d": "كلاسيكي، مستعمل", "p": 90, "img": "img/armchair.jpg"},
-  {"n": "طاولة مطبخ مع 4 كراسي", "d": "طراز قديم، مستعملة", "p": 160, "img": "img/dining.jpg"},
-  {"n": "سرير مزدوج مع فرشة", "d": "حالة ممتازة", "p": 350, "img": "img/bed.jpg"},
-  {"n": "خزانة ملابس كلاسيكية", "d": "خشب محفور، قطعة قديمة", "p": 380, "img": "img/wardrobe.jpg"},
-  {"n": "مكتب خشبي مع أدراج", "d": "للعمل أو الدراسة، بدون الكرسي والأجهزة", "p": 150, "img": "img/desk.jpg"},
-  {"n": "كرسي مكتب أزرق", "d": "دوّار، مستعمل", "p": 50, "img": "img/officechair.jpg"},
-  {"n": "مكتبة كتب بيضاء", "d": "خشب، بدون الكتب", "p": 75, "img": "img/bookshelf.jpg"},
-  {"n": "سجادة يدوية", "d": "صوف، 2×3 متر", "p": 450, "img": "img/rug.jpg"},
-  {"n": "ثريا كريستال", "d": "كبيرة، حالة ممتازة", "p": 400, "img": "img/chandelier.jpg"},
-  {"n": "كرسي هزاز", "d": "خشب، مستعمل", "p": 85, "img": "img/rocking.jpg"},
-  {"n": "آيفون 13", "d": "مستعمل، 128 جيجا، بطارية 85%", "p": 330, "img": "img/iphone.jpg"},
-  {"n": "سامسونج جالاكسي S22", "d": "مستعمل، 128 جيجا", "p": 270, "img": "img/galaxy.jpg"},
-  {"n": "نوكيا 3310 الأصلي", "d": "قطعة تراثية، يعمل", "p": 35, "img": "img/nokia.jpg"},
-  {"n": "ماك بوك برو 13 بوصة", "d": "موديل 2020، مستعمل", "p": 550, "img": "img/macbook.jpg"},
-  {"n": "لابتوب ثينك باد", "d": "موديل قديم، مستعمل", "p": 130, "img": "img/laptop.jpg"},
-  {"n": "آيباد", "d": "مستعمل، 64 جيجا", "p": 210, "img": "img/ipad.jpg"},
-  {"n": "بلايستيشن 5", "d": "مستعمل، مع يد تحكم", "p": 380, "img": "img/ps5.jpg"},
-  {"n": "نينتندو سويتش أحمر", "d": "مستعمل، مع يدي التحكم", "p": 200, "img": "img/switch.jpg"},
-  {"n": "إكس بوكس سيريس X", "d": "مستعمل، مع يد تحكم", "p": 330, "img": "img/xbox.jpg"},
-  {"n": "تلفاز LCD قديم", "d": "حوالي 32 بوصة، يعمل", "p": 45, "img": "img/tv.jpg"},
-  {"n": "سماعات بوز عازلة للضجيج", "d": "مستعملة، حالة جيدة", "p": 95, "img": "img/headphones.jpg"},
-  {"n": "كاميرا كانون 80D", "d": "مع عدسة، مستعملة", "p": 480, "img": "img/camera.jpg"},
-  {"n": "طائرة درون مافيك 3", "d": "تصوير احترافي، مستعملة", "p": 1100, "img": "img/drone.jpg"},
-  {"n": "ساعة أبل الجيل الأول", "d": "سوار معدني، مستعملة", "p": 60, "img": "img/smartwatch.jpg"},
-  {"n": "سماعة بلوتوث", "d": "محمولة، مقاومة للماء", "p": 75, "img": "img/speaker.jpg"},
-  {"n": "طابعة منزلية", "d": "حبر، مستعملة", "p": 60, "img": "img/printer.jpg"},
-  {"n": "غسالة أمامية", "d": "8 كيلو، مستعملة", "p": 210, "img": "img/washer.jpg"},
-  {"n": "ثلاجة ببابين", "d": "مستعملة، تعمل جيداً", "p": 140, "img": "img/fridge.jpg"},
-  {"n": "ميكروويف", "d": "مستعمل، يعمل جيداً", "p": 35, "img": "img/microwave.jpg"},
-  {"n": "ماكينة إسبريسو", "d": "منزلية، مستعملة", "p": 140, "img": "img/espresso.jpg"},
-  {"n": "مكنسة روبوت رومبا", "d": "ذكية، مستعملة", "p": 70, "img": "img/vacuum.jpg"},
-  {"n": "عجانة كهربائية", "d": "مع وعاء، مستعملة", "p": 160, "img": "img/mixer.jpg"},
-  {"n": "محمصة خبز", "d": "جديدة", "p": 28, "img": "img/toaster.jpg"},
-  {"n": "مكيف هواء هاير", "d": "وحدة داخلية وخارجية، مستعمل", "p": 280, "img": "img/ac.jpg"},
-  {"n": "مروحة عمودية كبيرة", "d": "صناعية، مستعملة", "p": 55, "img": "img/fan.jpg"},
-  {"n": "ماكينة خياطة سنجر أثرية", "d": "مع الطاولة الحديدية", "p": 190, "img": "img/sewing.jpg"},
-  {"n": "دراجة جبلية تريك", "d": "بنظام تعليق كامل، مستعملة", "p": 650, "img": "img/bicycle.jpg"},
-  {"n": "جهاز مشي", "d": "كهربائي، مستعمل", "p": 350, "img": "img/treadmill.jpg"},
-  {"n": "أثقال دمبل", "d": "زوج، مستعملة", "p": 45, "img": "img/dumbbells.jpg"},
-  {"n": "جيتار أكوستيك", "d": "خشب، مستعمل", "p": 120, "img": "img/guitar.jpg"},
-  {"n": "بيانو عمودي ياماها", "d": "مع المقعد، مستعمل", "p": 2800, "img": "img/piano.jpg"},
-  {"n": "إكس بوكس الأصلي", "d": "جهاز 2001 القديم، مع يد تحكم", "p": 70, "img": "img/xbox1.jpg"},
-  {"n": "ساعة رولكس صبمارينر", "d": "ستيل، أصلية، مستعملة", "p": 9500, "img": "img/watch.jpg"},
-  {"n": "حذاء نايكي إير فورس 1", "d": "أبيض، جديد", "p": 115, "img": "img/sneakers.jpg"},
-  {"n": "حقيبة يد بيربري", "d": "أصلية، مستعملة", "p": 190, "img": "img/handbag.jpg"},
-  {"n": "عربة أطفال كلاسيكية", "d": "قطعة قديمة مجدولة", "p": 150, "img": "img/stroller.jpg"}
+  {"n": "تويوتا كورولا 2015", "d": "مستعملة، أوتوماتيك، 120 ألف كم", "p": 10500, "img": "img/corolla.jpg", "c": "car"},
+  {"n": "هيونداي إلنترا 2016", "d": "مستعملة، أوتوماتيك، 110 ألف كم", "p": 8500, "img": "img/elantra.jpg", "c": "car"},
+  {"n": "مرسيدس C200 موديل 2015", "d": "مستعملة، فحص جيد", "p": 17000, "img": "img/cclass.jpg", "c": "car"},
+  {"n": "بي إم دبليو 320 موديل 2014", "d": "مستعملة، 130 ألف كم", "p": 13500, "img": "img/bmw3.jpg", "c": "car"},
+  {"n": "تويوتا لاندكروزر 2016", "d": "دفع رباعي، مستعملة", "p": 42000, "img": "img/landcruiser.jpg", "c": "car"},
+  {"n": "تويوتا هايلوكس 2017", "d": "بيك أب غمارتين، مستعملة", "p": 20000, "img": "img/hilux.jpg", "c": "car"},
+  {"n": "كيا بيكانتو 2016", "d": "سيارة صغيرة موفرة للوقود", "p": 6500, "img": "img/picanto.jpg", "c": "car"},
+  {"n": "فولكس فاجن بيتل كلاسيك", "d": "موديل السبعينات، مجددة", "p": 9000, "img": "img/beetle.jpg", "c": "car"},
+  {"n": "تسلا موديل 3 سنة 2020", "d": "كهربائية، مستعملة", "p": 21000, "img": "img/tesla.jpg", "c": "car"},
+  {"n": "دراجة نارية ياماها R6", "d": "600cc، مستعملة", "p": 5800, "img": "img/motorcycle.jpg", "c": "car"},
+  {"n": "دراجة سكوتر فيسبا", "d": "مستعملة، 125cc", "p": 2200, "img": "img/vespa.jpg", "c": "car"},
+  {"n": "دراجة رباعية ياماها", "d": "للبر والرمال، مستعملة", "p": 2800, "img": "img/atv.jpg", "c": "car"},
+  {"n": "كنبة قماش بلون برتقالي", "d": "حديثة، مستعملة ونظيفة", "p": 320, "img": "img/sofa.jpg", "c": "home"},
+  {"n": "كنبة جلد تشسترفيلد", "d": "ثلاثة مقاعد، مستعملة", "p": 650, "img": "img/lsofa.jpg", "c": "home"},
+  {"n": "كرسي مريح بذراعين", "d": "كلاسيكي، مستعمل", "p": 90, "img": "img/armchair.jpg", "c": "home"},
+  {"n": "طاولة مطبخ مع 4 كراسي", "d": "طراز قديم، مستعملة", "p": 160, "img": "img/dining.jpg", "c": "home"},
+  {"n": "سرير مزدوج مع فرشة", "d": "حالة ممتازة", "p": 350, "img": "img/bed.jpg", "c": "home"},
+  {"n": "خزانة ملابس كلاسيكية", "d": "خشب محفور، قطعة قديمة", "p": 380, "img": "img/wardrobe.jpg", "c": "home"},
+  {"n": "مكتب خشبي مع أدراج", "d": "للعمل أو الدراسة، بدون الكرسي والأجهزة", "p": 150, "img": "img/desk.jpg", "c": "home"},
+  {"n": "كرسي مكتب أزرق", "d": "دوّار، مستعمل", "p": 50, "img": "img/officechair.jpg", "c": "home"},
+  {"n": "مكتبة كتب بيضاء", "d": "خشب، بدون الكتب", "p": 75, "img": "img/bookshelf.jpg", "c": "home"},
+  {"n": "سجادة يدوية", "d": "صوف، 2×3 متر", "p": 450, "img": "img/rug.jpg", "c": "home"},
+  {"n": "ثريا كريستال", "d": "كبيرة، حالة ممتازة", "p": 400, "img": "img/chandelier.jpg", "c": "home"},
+  {"n": "كرسي هزاز", "d": "خشب، مستعمل", "p": 85, "img": "img/rocking.jpg", "c": "home"},
+  {"n": "آيفون 13", "d": "مستعمل، 128 جيجا، بطارية 85%", "p": 330, "img": "img/iphone.jpg", "c": "tech"},
+  {"n": "سامسونج جالاكسي S22", "d": "مستعمل، 128 جيجا", "p": 270, "img": "img/galaxy.jpg", "c": "tech"},
+  {"n": "نوكيا 3310 الأصلي", "d": "قطعة تراثية، يعمل", "p": 35, "img": "img/nokia.jpg", "c": "tech"},
+  {"n": "ماك بوك برو 13 بوصة", "d": "موديل 2020، مستعمل", "p": 550, "img": "img/macbook.jpg", "c": "tech"},
+  {"n": "لابتوب ثينك باد", "d": "موديل قديم، مستعمل", "p": 130, "img": "img/laptop.jpg", "c": "tech"},
+  {"n": "آيباد", "d": "مستعمل، 64 جيجا", "p": 210, "img": "img/ipad.jpg", "c": "tech"},
+  {"n": "بلايستيشن 5", "d": "مستعمل، مع يد تحكم", "p": 380, "img": "img/ps5.jpg", "c": "tech"},
+  {"n": "نينتندو سويتش أحمر", "d": "مستعمل، مع يدي التحكم", "p": 200, "img": "img/switch.jpg", "c": "tech"},
+  {"n": "إكس بوكس سيريس X", "d": "مستعمل، مع يد تحكم", "p": 330, "img": "img/xbox.jpg", "c": "tech"},
+  {"n": "تلفاز LCD قديم", "d": "حوالي 32 بوصة، يعمل", "p": 45, "img": "img/tv.jpg", "c": "tech"},
+  {"n": "سماعات بوز عازلة للضجيج", "d": "مستعملة، حالة جيدة", "p": 95, "img": "img/headphones.jpg", "c": "tech"},
+  {"n": "كاميرا كانون 80D", "d": "مع عدسة، مستعملة", "p": 480, "img": "img/camera.jpg", "c": "tech"},
+  {"n": "طائرة درون مافيك 3", "d": "تصوير احترافي، مستعملة", "p": 1100, "img": "img/drone.jpg", "c": "tech"},
+  {"n": "ساعة أبل الجيل الأول", "d": "سوار معدني، مستعملة", "p": 60, "img": "img/smartwatch.jpg", "c": "fash"},
+  {"n": "سماعة بلوتوث", "d": "محمولة، مقاومة للماء", "p": 75, "img": "img/speaker.jpg", "c": "tech"},
+  {"n": "طابعة منزلية", "d": "حبر، مستعملة", "p": 60, "img": "img/printer.jpg", "c": "tech"},
+  {"n": "غسالة أمامية", "d": "8 كيلو، مستعملة", "p": 210, "img": "img/washer.jpg", "c": "app"},
+  {"n": "ثلاجة ببابين", "d": "مستعملة، تعمل جيداً", "p": 140, "img": "img/fridge.jpg", "c": "app"},
+  {"n": "ميكروويف", "d": "مستعمل، يعمل جيداً", "p": 35, "img": "img/microwave.jpg", "c": "app"},
+  {"n": "ماكينة إسبريسو", "d": "منزلية، مستعملة", "p": 140, "img": "img/espresso.jpg", "c": "app"},
+  {"n": "مكنسة روبوت رومبا", "d": "ذكية، مستعملة", "p": 70, "img": "img/vacuum.jpg", "c": "app"},
+  {"n": "عجانة كهربائية", "d": "مع وعاء، مستعملة", "p": 160, "img": "img/mixer.jpg", "c": "app"},
+  {"n": "محمصة خبز", "d": "جديدة", "p": 28, "img": "img/toaster.jpg", "c": "app"},
+  {"n": "مكيف هواء هاير", "d": "وحدة داخلية وخارجية، مستعمل", "p": 280, "img": "img/ac.jpg", "c": "app"},
+  {"n": "مروحة عمودية كبيرة", "d": "صناعية، مستعملة", "p": 55, "img": "img/fan.jpg", "c": "app"},
+  {"n": "ماكينة خياطة سنجر أثرية", "d": "مع الطاولة الحديدية", "p": 190, "img": "img/sewing.jpg", "c": "app"},
+  {"n": "دراجة جبلية تريك", "d": "بنظام تعليق كامل، مستعملة", "p": 650, "img": "img/bicycle.jpg", "c": "lux"},
+  {"n": "جهاز مشي", "d": "كهربائي، مستعمل", "p": 350, "img": "img/treadmill.jpg", "c": "lux"},
+  {"n": "أثقال دمبل", "d": "زوج، مستعملة", "p": 45, "img": "img/dumbbells.jpg", "c": "lux"},
+  {"n": "جيتار أكوستيك", "d": "خشب، مستعمل", "p": 120, "img": "img/guitar.jpg", "c": "lux"},
+  {"n": "بيانو عمودي ياماها", "d": "مع المقعد، مستعمل", "p": 2800, "img": "img/piano.jpg", "c": "lux"},
+  {"n": "إكس بوكس الأصلي", "d": "جهاز 2001 القديم، مع يد تحكم", "p": 70, "img": "img/xbox1.jpg", "c": "tech"},
+  {"n": "ساعة رولكس صبمارينر", "d": "ستيل، أصلية، مستعملة", "p": 9500, "img": "img/watch.jpg", "c": "fash"},
+  {"n": "حذاء نايكي إير فورس 1", "d": "أبيض، جديد", "p": 115, "img": "img/sneakers.jpg", "c": "fash"},
+  {"n": "حقيبة يد بيربري", "d": "أصلية، مستعملة", "p": 190, "img": "img/handbag.jpg", "c": "fash"},
+  {"n": "عربة أطفال كلاسيكية", "d": "قطعة قديمة مجدولة", "p": 150, "img": "img/stroller.jpg", "c": "lux"},
+  {"n": "تويوتا كورولا كلاسيك", "d": "موديل السبعينات، حالة جيدة", "p": 6500, "img": "img/corolla_4.jpg", "c": "car"},
+  {"n": "هيونداي إلنترا 2014", "d": "مستعملة، أوتوماتيك", "p": 6800, "img": "img/elantra_1.jpg", "c": "car"},
+  {"n": "لاندكروزر GR سبورت", "d": "موديل حديث، حالة ممتازة", "p": 95000, "img": "img/landcruiser_2.jpg", "c": "car"},
+  {"n": "لاندكروزر قديم قصير", "d": "دفع رباعي، للبر", "p": 15000, "img": "img/landcruiser_6.jpg", "c": "car"},
+  {"n": "تويوتا هايلوكس 2008", "d": "بيك أب ديزل، مستعمل", "p": 10500, "img": "img/hilux_3.jpg", "c": "car"},
+  {"n": "كيا بيكانتو 2005", "d": "مستعملة، موفرة للوقود", "p": 2600, "img": "img/picanto_1.jpg", "c": "car"},
+  {"n": "كيا بيكانتو GT لاين", "d": "موديل 2018، مستعملة", "p": 9000, "img": "img/picanto_3.jpg", "c": "car"},
+  {"n": "فولكس فاجن بيتل زرقاء", "d": "كلاسيكية، تحتاج صيانة", "p": 5500, "img": "img/beetle_3.jpg", "c": "car"},
+  {"n": "ياماها R6 حمراء", "d": "موديل قديم، 600cc", "p": 3200, "img": "img/motorcycle_1.jpg", "c": "car"},
+  {"n": "فيسبا من الأربعينات", "d": "قطعة نادرة لهواة الجمع", "p": 12000, "img": "img/vespa_1.jpg", "c": "car"},
+  {"n": "دراجة رباعية خضراء", "d": "مستعملة، للمبتدئين", "p": 1500, "img": "img/atv_1.jpg", "c": "car"},
+  {"n": "ياماها بثلاث عجلات", "d": "من الثمانينات، نادرة", "p": 2300, "img": "img/atv_3.jpg", "c": "car"},
+  {"n": "كنبة بيج مع وسائد", "d": "ثلاثة مقاعد، مستعملة", "p": 220, "img": "img/sofa_0.jpg", "c": "home"},
+  {"n": "كنبة سوداء مبطنة", "d": "تصميم عصري", "p": 480, "img": "img/sofa_1.jpg", "c": "home"},
+  {"n": "كنبة خشبية خضراء", "d": "طراز قديم، مجددة", "p": 700, "img": "img/sofa_4.jpg", "c": "home"},
+  {"n": "طاولة خشبية مع 4 كراسي", "d": "تصميم إسكندنافي", "p": 420, "img": "img/dining_5.jpg", "c": "home"},
+  {"n": "طاولة طعام كبيرة", "d": "خشب ثقيل مع كراسيها", "p": 850, "img": "img/dining_3.jpg", "c": "home"},
+  {"n": "مكتب خشبي فاخر", "d": "طراز ملكي، قطعة قديمة", "p": 1400, "img": "img/desk_6.jpg", "c": "home"},
+  {"n": "كرسي هيرمان ميلر أيرون", "d": "كرسي مكتب أصلي، مستعمل", "p": 550, "img": "img/officechair_7.jpg", "c": "home"},
+  {"n": "سجادة قديمة منقوشة", "d": "صوف، عمل يدوي", "p": 600, "img": "img/rug_2.jpg", "c": "home"},
+  {"n": "كرسي هزاز من الجلد", "d": "خشب محفور، قطعة قديمة", "p": 450, "img": "img/rocking_4.jpg", "c": "home"},
+  {"n": "مجمّد صغير أحمر", "d": "غطاءان علويان، مستعمل", "p": 260, "img": "img/fridge_4.jpg", "c": "app"},
+  {"n": "أول مكنسة رومبا", "d": "موديل قديم لهواة الجمع", "p": 40, "img": "img/vacuum_1.jpg", "c": "app"},
+  {"n": "آيفون 13 برو", "d": "أخضر، مستعمل، 128 جيجا", "p": 420, "img": "img/iphone_0.jpg", "c": "tech"},
+  {"n": "آيفون إير", "d": "حالة ممتازة", "p": 800, "img": "img/iphone_7.jpg", "c": "tech"},
+  {"n": "نوكيا 3310 الجديد", "d": "إصدار 2017، شريحتان", "p": 32, "img": "img/nokia_5.jpg", "c": "tech"},
+  {"n": "ماك بوك برو 2006", "d": "قديم جداً، يعمل", "p": 65, "img": "img/macbook_2.jpg", "c": "tech"},
+  {"n": "ماك بوك برو 16 بوصة", "d": "معالج M1 برو، مستعمل", "p": 1050, "img": "img/macbook_3.jpg", "c": "tech"},
+  {"n": "لابتوب ثينك باد صغير", "d": "قديم، من أيام زمان", "p": 45, "img": "img/laptop_1.jpg", "c": "tech"},
+  {"n": "نينتندو سويتش 2", "d": "مع القاعدة، شبه جديد", "p": 430, "img": "img/switch_6.jpg", "c": "tech"},
+  {"n": "إكس بوكس سيريس X وS معاً", "d": "الجهازان مع يدي تحكم", "p": 520, "img": "img/xbox_2.jpg", "c": "tech"},
+  {"n": "تلفاز LG مسطح", "d": "حوالي 42 بوصة، مستعمل", "p": 110, "img": "img/tv_2.jpg", "c": "tech"},
+  {"n": "تلفاز باناسونيك بلازما", "d": "55 بوصة، قديم", "p": 140, "img": "img/tv_4.jpg", "c": "tech"},
+  {"n": "سماعات رأس قديمة", "d": "سلكية، من السبعينات", "p": 40, "img": "img/headphones_0.jpg", "c": "tech"},
+  {"n": "درون مافيك برو", "d": "الجيل الأول، مستعملة", "p": 330, "img": "img/drone_3.jpg", "c": "tech"},
+  {"n": "سماعة JBL مضيئة", "d": "بلوتوث مع أضواء", "p": 120, "img": "img/speaker_4.jpg", "c": "tech"},
+  {"n": "طابعة مكتبية HP", "d": "طباعة ومسح وفاكس", "p": 70, "img": "img/printer_7.jpg", "c": "tech"},
+  {"n": "جسم كاميرا كانون 80D", "d": "بدون عدسة، مستعمل", "p": 350, "img": "img/camera_0.jpg", "c": "tech"},
+  {"n": "ثلاثة أجهزة آيباد", "d": "أحجام مختلفة، مستعملة", "p": 900, "img": "img/ipad_0.jpg", "c": "tech"},
+  {"n": "جيتار ياماها FG", "d": "خشب بلون داكن", "p": 280, "img": "img/guitar_2.jpg", "c": "lux"},
+  {"n": "أثقال حديد قديمة", "d": "زوج، 8 كيلو", "p": 30, "img": "img/dumbbells_6.jpg", "c": "lux"},
+  {"n": "حقيبة قش يدوية", "d": "صناعة يدوية", "p": 22, "img": "img/handbag_7.jpg", "c": "fash"},
+  {"n": "فيراري 458 إيطاليا", "d": "حمراء، مستعملة، حالة ممتازة", "p": 190000, "img": "img/ferrari_0.jpg", "c": "car"},
+  {"n": "فيراري 458 صفراء", "d": "لون نادر، مستعملة", "p": 205000, "img": "img/ferrari_1.jpg", "c": "car"},
+  {"n": "لامبورغيني هوراكان", "d": "بيضاء، مستعملة", "p": 215000, "img": "img/lambo_0.jpg", "c": "car"},
+  {"n": "لامبورغيني هوراكان خضراء", "d": "حالة ممتازة", "p": 225000, "img": "img/lambo_1.jpg", "c": "car"},
+  {"n": "رولز رويس فانتوم", "d": "الجيل الثامن، مستعملة", "p": 330000, "img": "img/rolls_2.jpg", "c": "car"},
+  {"n": "رولز رويس فانتوم برتقالية", "d": "طلب خاص، حالة ممتازة", "p": 420000, "img": "img/rolls_0.jpg", "c": "car"},
+  {"n": "طائرة هليكوبتر روبنسون R44", "d": "أربعة مقاعد، مستعملة", "p": 330000, "img": "img/heli_2.jpg", "c": "lux"},
+  {"n": "يخت بمحرك", "d": "طابقان، مستعمل", "p": 280000, "img": "img/yacht_1.jpg", "c": "lux"},
+  {"n": "قارب شراعي", "d": "للرحلات البحرية، مستعمل", "p": 65000, "img": "img/yacht_0.jpg", "c": "lux"},
+  {"n": "دراجة مائية جت سكي", "d": "مستعملة، حالة جيدة", "p": 7500, "img": "img/jetski_0.jpg", "c": "lux"},
+  {"n": "خاتم ألماس على شكل قلب", "d": "ذهب أبيض، حوالي قيراط", "p": 3800, "img": "img/ring_0.jpg", "c": "fash"},
+  {"n": "تلسكوب سيليسترون احترافي", "d": "مع حامل متحرك", "p": 1600, "img": "img/telescope_1.jpg", "c": "lux"},
+  {"n": "تلسكوب للهواة", "d": "مع حامل ثلاثي", "p": 220, "img": "img/telescope_0.jpg", "c": "lux"},
+  {"n": "آلة بينبول قديمة", "d": "من السبعينات، تعمل", "p": 2800, "img": "img/pinball_0.jpg", "c": "lux"},
+  {"n": "طاولة بلياردو صغيرة", "d": "خشب، مستعملة", "p": 900, "img": "img/billiard_0.jpg", "c": "lux"},
+  {"n": "غرامافون نحاسي", "d": "يعمل بالذراع اليدوي", "p": 240, "img": "img/phono_0.jpg", "c": "lux"},
+  {"n": "مكعب روبيك", "d": "جديد", "p": 9, "img": "img/phono_1.jpg", "c": "lux"},
+  {"n": "جمل عربي", "d": "مدرّب وصحته ممتازة", "p": 2500, "img": "img/camel_1.jpg", "c": "lux"},
+  {"n": "جاكيت جلد أسود", "d": "جلد طبيعي، مستعمل", "p": 160, "img": "img/jacket_1.jpg", "c": "fash"},
+  {"n": "جاكيت شمواه كحلي", "d": "حالة جيدة", "p": 75, "img": "img/jacket_2.jpg", "c": "fash"},
+  {"n": "نظارة راي بان وايفيرر", "d": "سوداء، أصلية", "p": 130, "img": "img/glasses_1.jpg", "c": "fash"},
+  {"n": "نظارة راي بان بنية", "d": "أصلية، مستعملة", "p": 85, "img": "img/glasses_0.jpg", "c": "fash"},
+  {"n": "حذاء بكعب عالٍ أسود", "d": "لامع، جديد", "p": 95, "img": "img/heels_1.jpg", "c": "fash"},
+  {"n": "عطر شانيل رقم 5", "d": "مع العلبة", "p": 165, "img": "img/perfume_1.jpg", "c": "fash"},
+  {"n": "حذاء دكتور مارتنز أسود", "d": "جلد، مستعمل", "p": 80, "img": "img/boots_0.jpg", "c": "fash"},
+  {"n": "حذاء دكتور مارتنز أحمر", "d": "جلد، حالة جيدة", "p": 105, "img": "img/boots_2.jpg", "c": "fash"},
+  {"n": "ساعة كاسيو F-91W", "d": "الساعة الرقمية الشهيرة، جديدة", "p": 18, "img": "img/casio_1.jpg", "c": "fash"},
+  {"n": "ساعتا أبل", "d": "بيضاء وسوداء، مستعملتان", "p": 280, "img": "img/smartwatch_0.jpg", "c": "fash"}
 ];
-const ROUNDS = 10, SECONDS = 30;
+let ROUNDS = 10, SECONDS = 30, CAT = "all";
+const CATS = {all: "خليط", car: "سيارات", tech: "إلكترونيات", app: "أجهزة منزلية", home: "أثاث", fash: "أزياء وساعات", lux: "فخامة وغرائب"};
+const ICON = {all: "🎲", car: "🚗", tech: "📱", app: "🧺", home: "🛋️", fash: "👜", lux: "💎"};
 
 // ====== الأصوات: كلها مولّدة هنا، بدون مقاطع لأحد ======
 const Snd = (() => {
@@ -238,15 +320,16 @@ function sounds(s, me) {
   if (s.phase === "reveal") {
     Snd.play("stop", 1.35); Snd.play("reveal"); Snd.play("duck", 3.6);
     const g = s.players.filter(p => p.guess != null), e = p => Math.abs(p.guess - s.price), all = g.map(e), best = Math.min(...all), worst = Math.max(...all);
-    if (me.guess == null) { if (s.players.length > 1) Snd.play("lose", 1.5); }
+    if (solo) { const a = me.guess == null ? 9 : Math.abs(me.guess - s.price) / s.price; if (a <= .15) Snd.play("zaghrouta", 1.5); else if (a > .5) Snd.play("lose", 1.5); }
+    else if (me.guess == null) { if (s.players.length > 1) Snd.play("lose", 1.5); }
     else if (e(me) === best) Snd.play("zaghrouta", 1.5);
     else if (e(me) === worst) Snd.play("lose", 1.5);
   }
   if (s.phase === "end") {
     const top = Math.max(...s.players.map(p => p.score)), low = Math.min(...s.players.map(p => p.score));
     Snd.play("duck", 2.6);
-    if (me.score === top) { Snd.play("champion"); confetti(); }
-    else if (me.score === low) Snd.play("lose");
+    if (solo ? record || (s.titles[myId] || "").startsWith("ملك") : me.score === top) { Snd.play("champion"); confetti(); }
+    else if (me.score === low && !solo) Snd.play("lose");
     else Snd.play("reveal");
   }
 }
@@ -261,16 +344,23 @@ store("id", myId);
 const PRE = "khammen-jo-";
 let peer, isHost = false, code = "", myName = "", S = null, lastKey = "", lastPhase = "", lastTick = 0, lastDone = 0, lastIn = 0, endAt = 0;
 const used = new Set();
+let solo = false, daily = false, record = "";
 let conn = null, retry = null;                         // للضيف
 let conns = new Map(), players = [], deck = [], G = {phase: "lobby", round: 0}; // لصاحب الغرفة
 
 function home() {
   const c = location.hash.slice(1).toUpperCase();
-  $("view").innerHTML = `<div class="card">
+  if (CATS[load("cat")]) CAT = load("cat");
+  const d = load("daily") || {}, done = d.date === today(), best = [5, 10, 15].filter(n => load("best" + n)).map(n => load("best" + n) + " (" + n + " جولات)").join("، ");
+  const one = `<div class="card"><p class="sec">العب الآن</p><button id="solo">العب وحدك</button>${best ? `<p class="muted center">أفضل نتيجة لك: ${best}</p>` : ""}
+    <button id="day" class="alt">تحدي اليوم ${done ? "✓ " + d.score : "🔥"}</button><p class="muted center">${done ? "عد غداً لسلع جديدة" : "5 سلع نفسها للجميع، ومحاولة واحدة"}${d.streak > 1 && (done || d.date === today(-1)) ? " | " + d.streak + " أيام متتالية" : ""}</p></div>`;
+  const rooms = `<div class="card"><p class="sec">مع أصحابك</p>
     <input id="name" maxlength="15" placeholder="اسمك">
     <input id="code" maxlength="5" placeholder="كود الغرفة" value="${esc(c)}">
     <button id="join">ادخل الغرفة</button>
-    <button id="make" class="alt">أنشئ غرفة جديدة</button></div><p style="color:#cfe3de;text-align:center;font-size:14px">الأسعار تقديرية والصور توضيحية وللتسلية فقط</p><p style="text-align:center"><a href="https://www.instagram.com/khammen.game/" target="_blank" rel="noopener" style="display:inline-block;margin:14px 0 6px;padding:12px 20px;border-radius:12px;background:#ffd166;color:#0f3d3e;font-weight:700;text-decoration:none">تابعنا على انستغرام</a><br><a href="how.html" style="color:#ffd166;display:inline-block;padding:8px">طريقة اللعب</a><a href="contact.html" style="color:#ffd166;display:inline-block;padding:8px">تواصل معنا</a><a href="privacy.html" style="color:#ffd166;display:inline-block;padding:8px">الخصوصية</a><a href="credits.html" style="color:#ffd166;display:inline-block;padding:8px">حقوق الصور</a></p>`;
+    <button id="make" class="alt">أنشئ غرفة جديدة</button></div>`;
+  const cats = `<div class="card"><p class="sec">اختر الفئة</p><div class="cats">${Object.entries(CATS).map(([k, t]) => `<button data-c="${k}" aria-pressed="${k === CAT}"><span>${ICON[k]}</span>${t}</button>`).join("")}</div></div>`;
+  $("view").innerHTML = (c ? rooms + one : cats + one + rooms) + `<p style="color:#cfe3de;text-align:center;font-size:14px">الأسعار تقديرية والصور توضيحية وللتسلية فقط</p><p style="text-align:center"><a href="https://www.instagram.com/khammen.game/" target="_blank" rel="noopener" style="display:inline-block;margin:14px 0 6px;padding:12px 20px;border-radius:12px;background:#ffd166;color:#0f3d3e;font-weight:700;text-decoration:none">تابعنا على انستغرام</a><br><a href="how.html" style="color:#ffd166;display:inline-block;padding:8px">طريقة اللعب</a><a href="contact.html" style="color:#ffd166;display:inline-block;padding:8px">تواصل معنا</a><a href="privacy.html" style="color:#ffd166;display:inline-block;padding:8px">الخصوصية</a><a href="credits.html" style="color:#ffd166;display:inline-block;padding:8px">حقوق الصور</a></p>`;
   const go = f => () => {
     myName = $("name").value.trim();
     if (!myName) return msg("اكتب اسمك أولاً");
@@ -278,11 +368,38 @@ function home() {
     f();
   };
   $("make").onclick = go(host);
+  document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { CAT = b.dataset.c; keep("cat", CAT); document.querySelectorAll("[data-c]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+  $("solo").onclick = () => { solo = true; alone(); };
+  $("day").onclick = () => {
+    if (done) return msg("لعبت تحدي اليوم وجمعت " + d.score + " نقطة. عد غداً!");
+    solo = daily = true; ROUNDS = 5; SECONDS = 30; CAT = "all"; alone(); start();
+  };
   $("join").onclick = go(() => {
     code = $("code").value.trim().toUpperCase();
     if (code.length !== 5) return msg("الكود من 5 خانات");
     guest();
   });
+}
+const load = k => { try { return JSON.parse(localStorage.getItem("kh-" + k)); } catch (e) { return null; } };
+const keep = (k, v) => { try { localStorage.setItem("kh-" + k, JSON.stringify(v)); } catch (e) {} };
+function today(n = 0) { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+// خلط ثابت لليوم: كل الناس يرون نفس السلع
+function seeded(list, key) {
+  let h = 2166136261; for (const ch of key) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const rnd = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) + 0x6D2B79F5 | 0; return ((h ^ (h >>> 13)) >>> 0) / 4294967296; }, a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+// --- لعب فردي ---
+function alone() {
+  isHost = true; players = [{id: myId, name: "أنت", score: 0, on: true}];
+  setInterval(tick, 300); push();
+}
+function saveResult() {
+  const sc = players[0].score; record = "";
+  if (daily) { const d = load("daily") || {}; keep("daily", {date: today(), score: sc, streak: d.date === today(-1) ? (d.streak || 1) + 1 : 1}); return; }
+  const old = load("best" + deck.length) || 0;
+  if (sc > old) { keep("best" + deck.length, sc); record = old ? "رقم قياسي جديد! 🎉" : ""; }
 }
 function lock() { document.querySelectorAll("#view button").forEach(b => b.disabled = true); }
 
@@ -335,16 +452,18 @@ function takeGuess(id, v) {
   if (players.every(p => !p.on || p.guess != null)) reveal(); else push();
 }
 function start() {
-  deck = ITEMS.filter(i => !used.has(i.img));        // لا نكرر سلعة حتى تنتهي القائمة
-  if (deck.length < ROUNDS) { used.clear(); deck = ITEMS.slice(); }
+  const pool = ITEMS.filter(i => CAT === "all" || i.c === CAT);
+  deck = pool.filter(i => !used.has(i.img));         // لا نكرر سلعة حتى تنتهي القائمة
+  if (deck.length < ROUNDS) { pool.forEach(i => used.delete(i.img)); deck = pool.slice(); }
   for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  if (daily) deck = seeded(ITEMS, today());
   deck = deck.slice(0, ROUNDS); deck.forEach(i => used.add(i.img));
   players = players.filter(p => p.on);
   players.forEach(p => { p.score = 0; p.bias = 0; p.n = 0; });
   G.round = 0; next();
 }
 function next() {
-  if (G.round >= deck.length) { G.phase = "end"; return push(); }
+  if (G.round >= deck.length) { G.phase = "end"; if (solo) saveResult(); return push(); }
   G.round++; G.phase = "guess"; G.end = Date.now() + SECONDS * 1000;
   players.forEach(p => { p.guess = null; p.pts = 0; });
   push();
@@ -356,7 +475,7 @@ function reveal() {
   const best = Math.min(...players.filter(p => p.guess != null).map(err));
   players.forEach(p => {
     if (p.guess == null) return;
-    p.pts = Math.max(0, Math.round(100 * (1 - err(p) / price))) + (err(p) === best ? 50 : 0);
+    p.pts = Math.max(0, Math.round(100 * (1 - err(p) / price))) + ((solo ? err(p) <= price * .1 : err(p) === best) ? 50 : 0);
     if (G.round === deck.length) p.pts *= 2;           // الجولة الأخيرة مضاعفة
     p.score += p.pts;
     p.bias = (p.bias || 0) + Math.max(-1, Math.min(1, (p.guess - price) / price)); p.n = (p.n || 0) + 1;
@@ -365,10 +484,10 @@ function reveal() {
 }
 // ألقاب النهاية حسب طريقة لعب كل واحد
 function titles() {
-  const t = {}, top = Math.max(...players.map(p => p.score));
+  const t = {}, top = solo ? 150 * (deck.length + 1) * .7 : Math.max(...players.map(p => p.score));
   players.forEach(p => {
     const b = p.n ? p.bias / p.n : 0;
-    t[p.id] = p.score === top && top > 0 ? "ملك السوق 👑" : (p.n || 0) < deck.length / 2 ? "النائم 😴" : b > .15 ? "المبذّر 💸" : b < -.15 ? "البخيل 🤏" : "الزبون المحترم 🎩";
+    t[p.id] = (solo ? p.score >= top : p.score === top && top > 0) ? "ملك السوق 👑" : (p.n || 0) < deck.length / 2 ? "النائم 😴" : b > .15 ? "المبذّر 💸" : b < -.15 ? "البخيل 🤏" : "الزبون المحترم 🎩";
   });
   return t;
 }
@@ -380,6 +499,7 @@ function push() {
     item: it && {n: it.n, d: it.d, e: it.e, img: it.img},
     next: show && deck[G.round] ? deck[G.round].img : "",
     price: show ? it.p : null,
+    cfg: CATS[CAT] + "، " + ROUNDS + " جولات، " + SECONDS + " ثانية",
     titles: G.phase === "end" ? titles() : null,
     players: players.map(p => ({id: p.id, name: p.name, score: p.score, on: p.on, done: p.guess != null, guess: show ? p.guess : null, pts: show ? p.pts : 0}))
   };
@@ -439,7 +559,7 @@ async function makeStory(score, title) {
   const box = (a, b, w, h, q, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(a + q, b); x.arcTo(a + w, b, a + w, b + h, q); x.arcTo(a + w, b + h, a, b + h, q); x.arcTo(a, b + h, a, b, q); x.arcTo(a, b, a + w, b, q); x.fill(); };
   const txt = (t, y, z, c, w) => { x.font = z + "px Lalezar, sans-serif"; x.fillStyle = c; x.fillText(t, 540, y, w || 960); };
   x.fillStyle = "#0f3d3e"; x.fillRect(0, 0, 1080, 1920); x.textAlign = "center"; x.direction = "rtl";
-  txt("خمّن السعر", 330, 150, "#ffd166");
+  txt(daily ? "تحدي اليوم" : "خمّن السعر", 330, 150, "#ffd166");
   x.save(); x.translate(540, 830); x.rotate(-.05); x.translate(-540, -830);
   x.fillStyle = "#ffd166"; x.beginPath(); x.moveTo(170, 590); x.lineTo(330, 450); x.lineTo(750, 450); x.lineTo(910, 590); x.lineTo(910, 1180); x.lineTo(170, 1180); x.fill();
   x.fillStyle = "#0f3d3e"; x.beginPath(); x.arc(540, 535, 36, 0, 7); x.fill();
@@ -486,7 +606,7 @@ function render(s) {
   if (s.phase === "lobby" && s.players.length > lastIn && lastIn) Snd.play("guess", s.players.length);
   lastDone = dn; lastIn = s.players.length;
   const key = s.phase + s.round + !!me.done;
-  if (key === lastKey && $("list")) { $("list").innerHTML = list(s); return; }
+  if (key === lastKey && $("list")) { $("list").innerHTML = list(s); if ($("cfgt")) $("cfgt").textContent = s.cfg; return; }
   const fresh = lastKey !== "" && s.phase + s.round !== lastPhase; lastPhase = s.phase + s.round;
   lastKey = key; msg("");
   if (s.next) new Image().src = s.next;
@@ -494,17 +614,22 @@ function render(s) {
   const wait = t => `<p class="muted">${t}</p>`;
   const pic = s.item ? `<div class="pic">${s.item.img ? `<img src="${esc(s.item.img)}" alt="">` : ""}</div><h2>${esc(s.item.n)}</h2><p>${esc(s.item.d)}</p>` : "";
   let h = "";
-  if (s.phase === "lobby") h = `<p>كود الغرفة</p><div class="code">${esc(code)}</div>
+  const opt = (id, o, v) => `<select id="${id}">${o.map(([k, t]) => `<option value="${k}"${String(k) === String(v) ? " selected" : ""}>${t}</option>`).join("")}</select>`;
+  const cfg = `<div class="set"><label>الفئة${opt("oc", Object.entries(CATS), CAT)}</label><label>عدد الجولات${opt("or", [[5, "5"], [10, "10"], [15, "15"]], ROUNDS)}</label><label>وقت الجولة${opt("os", [[15, "15 ثانية"], [30, "30 ثانية"], [45, "45 ثانية"]], SECONDS)}</label></div>`;
+  if (s.phase === "lobby" && solo) h = `<h2>العب وحدك</h2>${cfg}<button id="go">ابدأ اللعب</button>` + wait("150 نقطة إذا أصبت السعر، وآخر جولة مضاعفة");
+  else if (s.phase === "lobby") h = `<p>كود الغرفة</p><div class="code">${esc(code)}</div>
     <button id="share" class="alt">أرسل الرابط عبر واتساب</button>
     <button id="more" class="alt">انستغرام، سناب، وتطبيقات أخرى</button>
-    <button id="qrb" class="alt">اعرض الباركود</button><div id="qr" hidden></div>` + (isHost ? `<button id="go">ابدأ اللعب</button>` + wait("أبقِ صفحتك مفتوحة طوال اللعبة، لأن الغرفة تعمل من هاتفك") : wait("ننتظر صاحب الغرفة ليبدأ"));
+    <button id="qrb" class="alt">اعرض الباركود</button><div id="qr" hidden></div>` + (isHost ? cfg + `<button id="go">ابدأ اللعب</button>` + wait("أبقِ صفحتك مفتوحة طوال اللعبة، لأن الغرفة تعمل من هاتفك") : `<p id="cfgt" class="muted">${esc(s.cfg)}</p>` + wait("ننتظر صاحب الغرفة ليبدأ"));
   const dbl = s.round === s.total && s.phase === "guess" ? `<p class="dbl">الجولة الأخيرة: النقاط مضاعفة! 🔥</p>` : "";
   if (s.phase === "guess") h = `<div class="top"><span>جولة ${s.round} من ${s.total}</span><span id="clock"></span></div>${dbl}${pic}` +
     (me.done ? wait("وصل تخمينك، ننتظر الباقين") : `<input id="g" inputmode="decimal" placeholder="كم السعر بالدولار؟"><button id="send">ثبّت التخمين</button>`);
   if (s.phase === "reveal") h = `<div class="top"><span>جولة ${s.round} من ${s.total}</span><span>مجموعك ${me.score || 0}</span></div>${pic}<div class="price">${jd(s.price)}</div><p class="say">${say(me.guess, s.price)}</p>` +
     (isHost ? `<button id="go">${s.round < s.total ? "السلعة التالية" : "النتيجة النهائية"}</button>` : wait("ننتظر صاحب الغرفة ليكمل"));
-  if (s.phase === "end") h = `<h2>النتيجة النهائية</h2><p class="say">${esc(s.titles[myId] || "")}</p><img id="card" alt="صورة نتيجتك" hidden><button id="sto" class="alt" disabled>شارك نتيجتك في الستوري</button>` + (isHost ? `<button id="go">لعبة جديدة</button>` : "");
+  if (s.phase === "end") h = `<h2>${daily ? "تحدي اليوم" : "النتيجة النهائية"}</h2><p class="say">${esc(s.titles[myId] || "")}</p>${record ? `<p class="dbl">${record}</p>` : ""}<img id="card" alt="صورة نتيجتك" hidden><button id="sto" class="alt" disabled>شارك نتيجتك في الستوري</button>` + (isHost && !daily ? `<button id="go">لعبة جديدة</button>` : "") + `<button id="home" class="alt">الصفحة الرئيسية</button>`;
   $("view").innerHTML = `<div class="card center">${h}</div><div class="card" id="list">${list(s)}</div>`;
+  if ($("home")) $("home").onclick = () => location.replace(location.pathname);
+  if ($("oc")) $("oc").onchange = $("or").onchange = $("os").onchange = () => { CAT = $("oc").value; ROUNDS = +$("or").value; SECONDS = +$("os").value; push(); };
   if ($("sto")) { $("sto").onclick = shareStory; makeStory(me.score || 0, s.titles[myId] || ""); }
   if ($("go")) $("go").onclick = s.phase === "reveal" ? next : start;
   if ($("send")) { $("send").onclick = sendGuess; $("g").onkeydown = e => { if (e.key === "Enter") sendGuess(); }; }
