@@ -100,7 +100,7 @@ const Snd = (() => {
   document.addEventListener("visibilitychange", () => { if (c) document.hidden ? c.suspend() : c.resume().catch(() => {}); });
   document.addEventListener("input", () => play("key"));
   const play = (k, ...a) => { try { if (k === "talk" ? c : ok()) P[k](...a); } catch (e) {} };
-  const label = () => { document.getElementById("mute").textContent = muted ? "شغّل الصوت" : "اكتم الصوت"; };
+  const label = () => { const b = document.getElementById("mute"); b.textContent = muted ? "🔇" : "🔊"; b.setAttribute("aria-label", muted ? "شغّل الصوت" : "اكتم الصوت"); };
   label();
   document.getElementById("mute").onclick = () => {
     muted = !muted; try { localStorage.setItem("mute", muted ? "1" : "0"); } catch (e) {}

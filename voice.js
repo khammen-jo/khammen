@@ -4,7 +4,7 @@ const Voice = (() => {
   const b = document.createElement("button"); b.id = "mic"; b.type = "button"; b.hidden = true; document.body.append(b);
   let mic = null, busy = false, ros = [], wait = [];
   const spk = new Set(), out = new Map(), inn = new Map();
-  const label = () => { b.textContent = mic ? "🎙️ أغلق المايك" : "🎙️ تكلّم"; b.setAttribute("aria-pressed", !!mic); };
+  const label = () => { b.textContent = mic ? "🎙️ أغلق" : "🎙️ تكلّم"; b.setAttribute("aria-pressed", !!mic); };
   label();
   const has = id => ros.some(r => r[0] === id && r[2]);
   function play(a) { const p = a.play(); if (p) p.catch(() => { if (a.srcObject) msg("اضغط على الشاشة لتسمع أصحابك"); }); }

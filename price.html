@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمّن السعر</title>
 <script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script>(() => { let l = "ar"; try { l = JSON.parse(localStorage.getItem("kh-lang")) || (navigator.language || "ar").slice(0, 2); } catch (e) {} if (l !== "ar") document.write('<script src="i18n.js?v=5"><\/script>'); })();</script>
+<script>(() => { let l = "ar"; try { l = JSON.parse(localStorage.getItem("kh-lang")) || (navigator.language || "ar").slice(0, 2); } catch (e) {} if (l !== "ar") document.write('<script src="i18n.js?v=6"><\/script>'); })();</script>
 <link rel="preload" href="lalezar-ar.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#0b2f30">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div id="app"><h1>خمّن السعر</h1><div id="view"></div><p id="msg"></p></div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="ui.js?v=5"></script>
-<script src="snd.js?v=5"></script>
-<script src="voice.js?v=5"></script>
+<script src="ui.js?v=6"></script>
+<script src="snd.js?v=6"></script>
+<script src="voice.js?v=6"></script>
 <script>
 // ====== السلع: n الاسم، d الوصف، p السعر التقديري بالدولار، img الصورة ======
 const ITEMS = [
@@ -587,7 +587,7 @@ setInterval(() => {
 }, 250);
 home();
 Exit.set(() => S && (S.phase === "guess" || S.phase === "reveal" || !solo && S.phase === "lobby"), () => solo ? "" : isHost ? "أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع" : "ستخرج من الغرفة، ويمكنك العودة بنفس الرابط");
-addEventListener("load", () => setTimeout(() => { const q = document.createElement("script"); q.src = "qrcode.js?v=5"; document.head.append(q); }, 1200));
+addEventListener("load", () => setTimeout(() => { const q = document.createElement("script"); q.src = "qrcode.js?v=6"; document.head.append(q); }, 1200));
 </script>
 </body>
 </html>
