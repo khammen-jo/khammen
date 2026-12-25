@@ -1,0 +1,121 @@
+// ====== الأصوات: كلها مولّدة هنا، بدون مقاطع لأحد ======
+const Snd = (() => {
+  let c, out, muted = false, rolls = [];
+  try { muted = localStorage.getItem("mute") === "1"; } catch (e) {}
+  function on() {
+    if (!c) {
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) return false;
+      c = new A(); out = c.createGain(); out.gain.value = muted ? 0 : .5; const k = c.createDynamicsCompressor(); k.threshold.value = -10; k.ratio.value = 12; out.connect(k); k.connect(c.destination);
+    }
+    if (c.state !== "running") c.resume().catch(() => {});
+    return true;
+  }
+  const ok = () => c && !muted;
+  // نغمة: من تردد إلى تردد
+  function tone(t, d, f, f2, type, vol, cut) {
+    const o = c.createOscillator(), g = c.createGain(), l = c.createBiquadFilter(), T = c.currentTime + t;
+    o.type = type; o.frequency.setValueAtTime(f, T); o.frequency.exponentialRampToValueAtTime(f2 || f, T + d);
+    l.type = "lowpass"; l.frequency.value = cut || 8000;
+    g.gain.setValueAtTime(.0001, T); g.gain.linearRampToValueAtTime(vol, T + .015); g.gain.setValueAtTime(vol, T + d * .7); g.gain.linearRampToValueAtTime(.0001, T + d);
+    o.connect(l).connect(g).connect(out); o.start(T); o.stop(T + d + .02); return o;
+  }
+  function noise(t, d, f, vol) {
+    const n = Math.ceil(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0), T = c.currentTime + t;
+    for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+    const s = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = b; l.type = "bandpass"; l.frequency.value = f; g.gain.value = vol; s.connect(l).connect(g).connect(out); s.start(T);
+  }
+  const chord = (t, d, a, v) => a.forEach(f => tone(t, d, f, f, "sawtooth", v, 2600));
+  const P = {
+    pop() { tone(0, .09, 320, 1050, "sine", .5); },
+    boing() { tone(0, .12, 180, 620, "triangle", .5); tone(.12, .22, 620, 240, "triangle", .4); },
+    tick(n) { tone(0, .06, 500 + (5 - n) * 130, 0, "square", .16); },
+    reveal() { for (let i = 0; i < 16; i++) noise(i * .045, .05, 260, .3 + i * .05); chord(.76, .12, [392, 494, 587], .13); chord(.92, .6, [523, 659, 784], .14); noise(.92, .5, 6000, .3); },
+    // زغرودة
+    zaghrouta(t = 0) {
+      const o = c.createOscillator(), g = c.createGain(), l = c.createBiquadFilter(), T = c.currentTime + t, D = 1.7;
+      o.type = "sawtooth"; l.type = "bandpass"; l.frequency.value = 1700; l.Q.value = 1.4;
+      for (let i = 0, x = 0; x < D; i++, x += .055) { o.frequency.setValueAtTime((i % 2 ? 1180 : 900) * (1 + .12 * Math.sin(Math.PI * x / D)), T + x); g.gain.setValueAtTime(i % 2 ? .75 : .4, T + x); }
+      g.gain.linearRampToValueAtTime(.0001, T + D + .1); o.connect(l).connect(g).connect(out); o.start(T); o.stop(T + D + .15);
+    },
+    claps(t, n) { for (let i = 0; i < n; i++) noise(t + i * .07 + Math.random() * .05, .06, 1200 + Math.random() * 900, .7); },
+    // واه واه واااه
+    lose(t = 0) {
+      [[0, .3, 294, 285], [.36, .3, 277, 268], [.72, .3, 262, 252]].forEach(n => tone(t + n[0], n[1], n[2], n[3], "sawtooth", .34, 1100));
+      const o = tone(t + 1.08, 1.2, 247, 175, "sawtooth", .36, 1000), v = c.createOscillator(), g = c.createGain();
+      v.frequency.value = 6; g.gain.value = 9; v.connect(g).connect(o.frequency); v.start(c.currentTime + t + 1.08); v.stop(c.currentTime + t + 2.3);
+    },
+    champion() { [523, 523, 523, 659].forEach((f, i) => chord(i * .15, .13, [f, f * 1.25], .15)); chord(.62, .9, [784, 988, 1175], .13); P.zaghrouta(.8); P.claps(.7, 30); }
+  };
+  // ====== موسيقى الخلفية: تُعزف مباشرة وتتغير مع اللعب ======
+  let bus, bufs, mood = "", step = 0, nextT = 0, left = 99, quiet = 0;
+  const MEL = [74, 0, 75, 74, 78, 0, 79, 78, 81, 0, 79, 78, 75, 0, 74, 0, 74, 78, 79, 81, 82, 0, 81, 79, 78, 79, 78, 75, 74, 0, 74, 0];
+  const BASS = [38, 38, 43, 38], hz = m => 440 * 2 ** ((m - 69) / 12);
+  function setup() {
+    bus = c.createGain(); bus.gain.value = .55; bus.connect(out);
+    const mk = (d, fn) => { const n = Math.ceil(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0); let ph = 0; for (let i = 0; i < n; i++) { const t = i / c.sampleRate; x[i] = fn(t, f => (ph += 2 * Math.PI * f / c.sampleRate, Math.sin(ph))); } return b; };
+    const N = () => Math.random() * 2 - 1;
+    bufs = {
+      dum: mk(.3, (t, o) => o(50 + 95 * Math.exp(-t * 22)) * Math.exp(-t * 13)),
+      tek: mk(.09, (t, o) => (o(850) * .5 + N() * .5) * Math.exp(-t * 60)),
+      hat: mk(.05, t => N() * Math.exp(-t * 95)),
+      clap: mk(.14, t => N() * Math.exp(-t * 34))
+    };
+  }
+  function hit(b, T, v, hp) {
+    const q = c.createBufferSource(), g = c.createGain(); q.buffer = bufs[b]; g.gain.value = v;
+    if (hp) { const h = c.createBiquadFilter(); h.type = "highpass"; h.frequency.value = hp; q.connect(h).connect(g); } else q.connect(g);
+    g.connect(bus); q.start(T);
+  }
+  function note(f, T, d, type, v, cut) {
+    const o = c.createOscillator(), l = c.createBiquadFilter(), g = c.createGain();
+    o.type = type; o.frequency.value = f; l.type = "lowpass"; l.frequency.value = cut;
+    g.gain.setValueAtTime(.0001, T); g.gain.linearRampToValueAtTime(v, T + .01); g.gain.exponentialRampToValueAtTime(.001, T + d);
+    o.connect(l).connect(g).connect(bus); o.start(T); o.stop(T + d + .02);
+  }
+  const bpm = () => mood === "lobby" ? 100 : mood === "end" ? 126 : mood !== "guess" ? 112 : left <= 5 ? 150 : left <= 12 ? 132 : 118;
+  setInterval(() => {
+    if (!c || c.state !== "running" || !mood || document.hidden) return;
+    if (!bus) setup();
+    const now = c.currentTime; if (nextT < now) nextT = now + .05;
+    while (nextT < now + .22) {
+      const T = nextT, d = 30 / bpm(), b = step % 8, hot = mood === "end" || (mood === "guess" && left <= 12);
+      if (T >= quiet) {
+        if (b === 0 || b === 4) hit("dum", T, .85);
+        if (b === 1 || b === 3 || b === 6) hit("tek", T, .3, 700);
+        if (mood !== "lobby") { if (b === 2 || b === 6) hit("clap", T, .28, 900); hit("hat", T, .1, 6000); hit("hat", T + d / 2, .15, 6000); }
+        if (hot) { hit("tek", T + d / 2, .2, 900); if (b % 2 === 0) hit("dum", T, .35); }
+        if (b === 0 || b === 3 || b === 4 || b === 7) note(hz(BASS[Math.floor(step / 8) % 4]), T, d * .95, "sawtooth", .26, 420);
+        const m = MEL[step % 32];
+        if (m && (mood !== "lobby" || b % 2 === 0)) { note(hz(m), T, .32, "sawtooth", .1, 3000); if (hot) note(hz(m + 12), T, .2, "square", .035, 5000); }
+      }
+      step++; nextT += d;
+    }
+  }, 50);
+  P.duck = d => { if (!bus) return; const T = c.currentTime; bus.gain.cancelScheduledValues(T); bus.gain.setTargetAtTime(.16, T, .05); bus.gain.setTargetAtTime(.55, T + d, .3); };
+  P.guess = n => { [0, 4, 7].forEach((k, i) => tone(i * .06, .16, hz(74 + k + n * 2), 0, "triangle", .3)); };   // كل تخمين يصل يعلو النغم
+  P.key = () => tone(0, .035, 900 + Math.random() * 500, 500, "triangle", .22);
+  P.stop = d => { if (c) { quiet = c.currentTime + d; step = 0; } };
+  document.addEventListener("visibilitychange", () => { if (c) document.hidden ? c.suspend() : c.resume().catch(() => {}); });
+  document.addEventListener("input", () => play("key"));
+  const play = (k, ...a) => { try { if (ok()) P[k](...a); } catch (e) {} };
+  const label = () => { document.getElementById("mute").textContent = muted ? "شغّل الصوت" : "اكتم الصوت"; };
+  label();
+  document.getElementById("mute").onclick = () => {
+    muted = !muted; try { localStorage.setItem("mute", muted ? "1" : "0"); } catch (e) {}
+    on(); if (out) out.gain.value = muted ? 0 : .5; label();
+  };
+  document.addEventListener("click", e => { on(); if (e.target.closest("button")) play(e.target.id === "send" ? "boing" : "pop"); }, true);
+  return {play, mood: (m, l) => { mood = m; left = l; }, left: l => { left = l; }};
+})();
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const v = document.getElementById("fx"), x = v.getContext("2d"), W = v.width = innerWidth, H = v.height = innerHeight, C = ["#ffd166", "#e4572e", "#2ec4b6", "#fffaf0", "#ff6b9d"];
+  const p = Array.from({length: 130}, () => ({x: Math.random() * W, y: -Math.random() * H * .6, v: 2 + Math.random() * 4, w: 6 + Math.random() * 7, a: Math.random() * 6, c: C[Math.floor(Math.random() * 5)]}));
+  const t0 = performance.now();
+  requestAnimationFrame(function f(t) {
+    x.clearRect(0, 0, W, H); if (t - t0 > 4500) return;
+    p.forEach(q => { q.y += q.v; q.a += .1; x.save(); x.translate(q.x + Math.sin(q.a) * 12, q.y); x.rotate(q.a); x.fillStyle = q.c; x.fillRect(-q.w / 2, -q.w / 4, q.w, q.w / 2); x.restore(); });
+    requestAnimationFrame(f);
+  });
+}
