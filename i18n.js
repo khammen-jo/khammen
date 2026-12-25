@@ -429,7 +429,9 @@ const I18N = {
 "أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع": "You are the host. If you leave, the room ends for everyone",
 "ستخرج من الغرفة، ويمكنك العودة بنفس الرابط": "You will leave the room. You can come back with the same link",
 "خروج": "Exit",
-"🎙️ أغلق": "🎙️ Mute"
+"🎙️ أغلق": "🎙️ Mute",
+"طرد؟": "Kick?",
+"أخرجك صاحب الغرفة": "The host removed you from the room"
 },
 "fr": {
 "تويوتا كورولا 2015": "Toyota Corolla 2015",
@@ -860,7 +862,9 @@ const I18N = {
 "أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع": "Tu es l'hôte. Si tu quittes, la partie s'arrête pour tous",
 "ستخرج من الغرفة، ويمكنك العودة بنفس الرابط": "Tu quitteras la salle. Tu peux revenir avec le même lien",
 "خروج": "Quitter",
-"🎙️ أغلق": "🎙️ Couper"
+"🎙️ أغلق": "🎙️ Couper",
+"طرد؟": "Exclure ?",
+"أخرجك صاحب الغرفة": "L'hôte t'a exclu de la salle"
 },
 "es": {
 "تويوتا كورولا 2015": "Toyota Corolla 2015",
@@ -1291,7 +1295,9 @@ const I18N = {
 "أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع": "Eres el anfitrión. Si sales, la sala termina para todos",
 "ستخرج من الغرفة، ويمكنك العودة بنفس الرابط": "Saldrás de la sala. Puedes volver con el mismo enlace",
 "خروج": "Salir",
-"🎙️ أغلق": "🎙️ Apagar"
+"🎙️ أغلق": "🎙️ Apagar",
+"طرد؟": "¿Expulsar?",
+"أخرجك صاحب الغرفة": "El anfitrión te expulsó de la sala"
 },
 "tr": {
 "تويوتا كورولا 2015": "Toyota Corolla 2015",
@@ -1722,7 +1728,9 @@ const I18N = {
 "أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع": "Oda sahibisin. Çıkarsan oda herkes için kapanır",
 "ستخرج من الغرفة، ويمكنك العودة بنفس الرابط": "Odadan çıkacaksın. Aynı bağlantıyla dönebilirsin",
 "خروج": "Çıkış",
-"🎙️ أغلق": "🎙️ Kapat"
+"🎙️ أغلق": "🎙️ Kapat",
+"طرد؟": "Atılsın mı?",
+"أخرجك صاحب الغرفة": "Oda sahibi seni çıkardı"
 }
 };
 const I18P = [["^جولة (\\d+) من (\\d+)$", ["Round $1 of $2", "Manche $1 sur $2", "Ronda $1 de $2", "Tur $1 / $2"]], ["^مجموعك (\\d+)$", ["Your total $1", "Ton total $1", "Tu total $1", "Toplamın $1"]], ["^(\\d+) نقطة$", ["$1 pts", "$1 pts", "$1 pts", "$1 puan"]], ["^(\\d+) ثانية$", ["$1 seconds", "$1 secondes", "$1 segundos", "$1 saniye"]], ["^(\\d+) جولات$", ["$1 rounds", "$1 manches", "$1 rondas", "$1 tur"]], ["^(\\d+) \\((\\d+) جولات\\)$", ["$1 ($2 rounds)", "$1 ($2 manches)", "$1 ($2 rondas)", "$1 ($2 tur)"]], ["^أفضل نتيجة لك: (\\d+) \\((\\d+) جولات\\)$", ["Your best: $1 ($2 rounds)", "Ton record : $1 ($2 manches)", "Tu récord: $1 ($2 rondas)", "En iyi skorun: $1 ($2 tur)"]], ["^تحدي اليوم (.+)$", ["Daily challenge $1", "Défi du jour $1", "Reto del día $1", "Günün mücadelesi $1"]], ["^(\\d+) أيام متتالية$", ["$1-day streak", "$1 jours d'affilée", "$1 días seguidos", "$1 gün üst üste"]], ["^لعبت تحدي اليوم وجمعت (\\d+) نقطة\\. عد غداً!$", ["You played today's challenge and scored $1. Come back tomorrow!", "Défi du jour joué : $1 points. Reviens demain !", "Ya jugaste el reto de hoy: $1 puntos. ¡Vuelve mañana!", "Bugünün mücadelesinde $1 puan topladın. Yarın gel!"]], ["^تعال وخمّن السعر معنا! الكود (\\w+)$", ["Come guess the price with us! Code $1", "Viens deviner le prix avec nous ! Code $1", "¡Ven a adivinar el precio con nosotros! Código $1", "Gel fiyatı birlikte tahmin edelim! Kod $1"]], ["^مشكلة في الاتصال: (.+)$", ["Connection problem: $1", "Problème de connexion : $1", "Problema de conexión: $1", "Bağlantı sorunu: $1"]]];

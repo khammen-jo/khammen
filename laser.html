@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>طاخ طيخ | خمّن</title>
+<meta name="description" content="حوّل هاتفك إلى مسدس ليزر والعب مع أصحابك في نفس البيت، بدون تحميل.">
+<link rel="preload" href="lalezar-ar.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#0b2f30">
+<link rel="stylesheet" href="style.css?v=7">
+<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+.hero{height:170px;margin:-14px -14px 12px;border-radius:16px 16px 0 0;background:radial-gradient(80% 90% at 30% 30%,#1c6f79,#0b2329 75%);position:relative;overflow:hidden}
+.hero img{position:absolute}.hero .g{right:4%;top:18px;width:150px}.hero .d{left:9%;top:44px;width:130px;animation:hov 2.4s ease-in-out infinite alternate}
+.hero i{position:absolute;height:4px;left:36%;right:43%;top:66px;border-radius:4px;background:linear-gradient(90deg,#fff,#ff6a2b);box-shadow:0 0 16px 4px rgba(255,90,31,.8);transform:rotate(9deg);animation:zp 1.2s steps(1) infinite}
+@keyframes zp{0%{opacity:1}14%{opacity:0}}@keyframes hov{to{transform:translateY(-12px) rotate(3deg)}}
+#arena{position:fixed;inset:0;z-index:15;background:#05090b;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:#fff;direction:ltr}
+#arena[hidden]{display:none}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .16s}
+#cv{all:unset;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#dark{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 52%,rgba(0,0,0,.5))}
+#hurt{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(255,0,0,.12) 20%,rgba(200,0,0,.85))}
+#gun{position:absolute;right:15%;bottom:-3%;width:min(46vw,36vh);pointer-events:none;will-change:transform;transform-origin:70% 90%;filter:drop-shadow(0 14px 14px rgba(0,0,0,.5))}
+#ret{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;pointer-events:none;color:#fff;filter:drop-shadow(0 0 2px #000)}#ret.on{color:#ff3b30}#ret svg{width:100%;height:100%;display:block;transition:transform .1s}#ret.on svg{transform:scale(.82)}
+#hm{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;opacity:0;pointer-events:none}
+.hud{position:absolute;direction:rtl;font-weight:800;text-shadow:0 1px 3px #000}
+#tm{top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:24px;background:rgba(5,15,18,.62);border-radius:12px;padding:3px 14px;font-variant-numeric:tabular-nums}
+#sc{top:calc(56px + env(safe-area-inset-top));left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:14px}#sc span{background:rgba(5,15,18,.62);border-radius:9px;padding:3px 10px}#sc .me{background:#ffd166;color:#17302f;text-shadow:none}#sc .x{opacity:.5}
+#hp{left:16px;bottom:calc(26px + env(safe-area-inset-bottom));width:34vw;max-width:190px;font-size:26px;text-align:left;direction:ltr}#hp div{height:12px;border-radius:7px;background:rgba(0,0,0,.55);overflow:hidden;border:1px solid rgba(255,255,255,.35)}#hp i{display:block;height:100%;background:#35d07f;transition:width .2s}
+#am{right:16px;bottom:calc(136px + env(safe-area-inset-bottom));font-size:30px;direction:ltr}#am small{font-size:16px;opacity:.75}
+#arena button{direction:rtl;position:absolute;width:auto;min-height:0;margin:0;touch-action:none}
+#fire{right:14px;bottom:calc(20px + env(safe-area-inset-bottom));width:104px!important;height:104px;border-radius:50%;font-size:20px;background:radial-gradient(circle at 40% 30%,#ff8a5c,#d8401a);z-index:2}
+#rel,#wp{height:52px;border-radius:14px;font-size:14px;background:rgba(8,28,32,.78);--d:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25);left:16px;padding:0 14px}
+#rel{bottom:calc(96px + env(safe-area-inset-bottom))}#wp{bottom:calc(158px + env(safe-area-inset-bottom))}
+#qt{top:calc(10px + env(safe-area-inset-top));left:12px;width:42px!important;height:40px;padding:0;background:rgba(8,28,32,.78);--d:rgba(0,0,0,.6)}
+#big{left:12px;right:12px;top:26%;text-align:center;font:400 46px/1.15 Lalezar,system-ui;pointer-events:none;text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.7)}#big small{display:block;font:700 18px/1.5 system-ui}
+#feed{right:12px;top:calc(98px + env(safe-area-inset-top));font-size:14px;text-align:right}#feed p{background:rgba(5,15,18,.55);border-radius:8px;padding:2px 9px;margin-bottom:4px;width:max-content;max-width:60vw}
+#arena.scan #gun,#arena.scan #hp,#arena.scan #am,#arena.scan #rel,#arena.scan #wp,#arena.scan #tm,#arena.scan #sc{display:none}
+.sw{display:inline-block;width:20px;height:20px;border-radius:6px;border:2px solid #17302f;vertical-align:-4px;margin-inline-start:6px}
+.row .mini{width:auto;display:inline-block;margin:0;min-height:36px;padding:4px 10px;font-size:14px}
+.wps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 2px}.wps button{margin:0;padding:8px 4px;background:#efe8d8;color:#17302f;--d:#cbbf9f;font-size:14px;border:3px solid transparent;line-height:1.35}.wps button[aria-pressed=true]{background:#ffd166;border-color:#e4572e;--d:#c23f19}.wps img{height:62px;display:block;margin:0 auto 4px}
+.wps small{display:block;font-weight:400;font-size:12px}
+.warn{background:#fff0c9;border-radius:10px;padding:8px 10px;font-size:14px;margin-top:10px;text-align:start}
+</style>
+</head>
+<body>
+<div id="app"><h1>طاخ طيخ</h1><div id="view"></div><p id="msg" role="status"></p></div>
+<div id="arena" hidden>
+  <video id="cam" playsinline muted autoplay></video><div id="dark"></div><canvas id="cv"></canvas>
+  <img id="gun" alt="" src="laser/b.webp"><div id="hurt"></div>
+  <div id="ret"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M32 4v14M32 46v14M4 32h14M46 32h14"/><circle cx="32" cy="32" r="2" fill="currentColor"/></svg></div>
+  <svg id="hm" viewBox="0 0 54 54" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M6 6l12 12M48 6L36 18M6 48l12-12M48 48L36 36"/></svg>
+  <div id="tm" class="hud"></div><div id="sc" class="hud"></div><div id="feed" class="hud"></div><div id="big" class="hud"></div>
+  <div id="hp" class="hud"><span></span><div><i></i></div></div><div id="am" class="hud"></div>
+  <button id="qt" type="button" aria-label="خروج">✕</button><button id="wp" type="button"></button><button id="rel" type="button">تعبئة</button><button id="fire" type="button">طاخ!</button>
+</div>
+<button id="mute" type="button"></button><canvas id="fx"></canvas>
+<script src="ui.js?v=7"></script>
+<script src="snd.js?v=7"></script>
+<script src="laser.js?v=7"></script>
+</body>
+</html>

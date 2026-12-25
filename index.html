@@ -5,24 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمّن | ألعاب مع أصحابك</title>
 <meta name="description" content="13 لعبة عربية مجانية تلعبها وحدك أو مع أصحابك، بدون تحميل أو تسجيل.">
-<script>if (/^#\w{5}$/.test(location.hash)) location.replace("price.html" + location.hash); else if (/^#\w{4}$/.test(location.hash)) location.replace("play.html" + location.hash);</script>
+<script>if (/^#\w{5}$/.test(location.hash)) location.replace("price.html" + location.hash); else if (/^#\w{6}$/.test(location.hash)) location.replace("laser.html" + location.hash); else if (/^#\w{4}$/.test(location.hash)) location.replace("play.html" + location.hash);</script>
 <link rel="preload" href="lalezar-ar.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#0b2f30">
 <link rel="prefetch" href="play.html">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div id="app" class="hub"><h1 hidden>خمّن</h1><div id="view"></div><p id="msg"></p></div>
-<script src="ui.js?v=6"></script>
-<script src="games.js?v=6"></script>
+<script src="ui.js?v=7"></script>
+<script src="games.js?v=7"></script>
 <script>
 // اللعبة الأولى تعمل بخمس لغات، والباقي بالعربية
 const T = {
-  ar: ["خمّن السعر", "سيارات وأجهزة وسلع بلدك، بكم؟", "عندك كود غرفة؟", "الكود", "ادخل", "اختر لعبة", "خمّن", "اضغط المكعب لنختار لك لعبة", "بكم هذه السلعة؟", "العب مع العامة", "ادخل والعب فوراً"],
-  en: ["Guess the Price", "Cars, gadgets and more. How much?", "Have a room code?", "Code", "Join", "More games (in Arabic)", "Khammen", "Tap the cube for a random game", "How much?", "Play online", "Anyone, in Arabic"],
-  fr: ["Devine le prix", "Voitures, gadgets et plus. Combien ?", "Tu as un code ?", "Code", "Entrer", "Autres jeux (en arabe)", "Khammen", "Touche le cube pour un jeu au hasard", "Combien ?", "En ligne", "En arabe"],
-  es: ["Adivina el precio", "Coches, aparatos y más. ¿Cuánto?", "¿Tienes un código?", "Código", "Entrar", "Más juegos (en árabe)", "Khammen", "Toca el cubo para un juego al azar", "¿Cuánto?", "En línea", "En árabe"],
-  tr: ["Fiyatı Tahmin Et", "Arabalar, cihazlar ve dahası. Kaç para?", "Oda kodun var mı?", "Kod", "Gir", "Diğer oyunlar (Arapça)", "Khammen", "Rastgele oyun için küpe dokun", "Kaç para?", "Çevrimiçi", "Arapça"]
+  ar: ["خمّن السعر", "سيارات وأجهزة وسلع بلدك، بكم؟", "عندك كود غرفة؟", "الكود", "ادخل", "اختر لعبة", "خمّن", "اضغط المكعب لنختار لك لعبة", "بكم هذه السلعة؟", "العب مع العامة", "ادخل والعب فوراً", "طاخ طيخ", "هاتفك مسدس ليزر، وصاحبك هو الهدف", "جديد"],
+  en: ["Guess the Price", "Cars, gadgets and more. How much?", "Have a room code?", "Code", "Join", "More games (in Arabic)", "Khammen", "Tap the cube for a random game", "How much?", "Play online", "Anyone, in Arabic", "Laser Tag", "Your phone is the blaster (in Arabic)", "New"],
+  fr: ["Devine le prix", "Voitures, gadgets et plus. Combien ?", "Tu as un code ?", "Code", "Entrer", "Autres jeux (en arabe)", "Khammen", "Touche le cube pour un jeu au hasard", "Combien ?", "En ligne", "En arabe", "Laser Tag", "Ton téléphone est le blaster (en arabe)", "New"],
+  es: ["Adivina el precio", "Coches, aparatos y más. ¿Cuánto?", "¿Tienes un código?", "Código", "Entrar", "Más juegos (en árabe)", "Khammen", "Toca el cubo para un juego al azar", "¿Cuánto?", "En línea", "En árabe", "Laser Tag", "Tu móvil es el láser (en árabe)", "New"],
+  tr: ["Fiyatı Tahmin Et", "Arabalar, cihazlar ve dahası. Kaç para?", "Oda kodun var mı?", "Kod", "Gir", "Diğer oyunlar (Arapça)", "Khammen", "Rastgele oyun için küpe dokun", "Kaç para?", "Çevrimiçi", "Arapça", "Laser Tag", "Telefonun lazer silahı (Arapça)", "Yeni"]
 };
 let G = "ar"; try { G = JSON.parse(localStorage.getItem("kh-lang")) || (navigator.language || "ar").slice(0, 2); } catch (e) {}
 if (!T[G]) G = "en";
@@ -30,10 +30,11 @@ const t = T[G], $ = id => document.getElementById(id);
 document.documentElement.lang = G; document.documentElement.dir = G === "ar" ? "rtl" : "ltr"; document.querySelector("h1").textContent = t[6];
 const tag = g => g.page ? "هاتف واحد" : g.solo ? "وحدك أو أصحابك" : "مع أصحابك";
 $("view").innerHTML = `<header class="hd"><div class="logo">${t[6]}</div><button id="cube" type="button" aria-label="${t[7]}" title="${t[7]}"><span class="cb">${["🏷️", "🕵️", "🎨", "🌍", "🧠", "✍️"].map(x => `<i>${x}</i>`).join("")}</span></button><select id="lang" aria-label="Language">${Object.entries({ar: "العربية", en: "English", fr: "Français", es: "Español", tr: "Türkçe"}).map(([k, n]) => `<option value="${k}"${k === G ? " selected" : ""}>${n}</option>`).join("")}</select></header>
+<a class="lz" href="laser.html"><img src="laser/r.webp" alt=""><span><b>${t[11]}</b><small>${t[12]}</small></span><em>${t[13]}</em></a>
 <div class="top2"><a href="price.html" style="--k:#e4572e"><span class="ic">🏷️</span><span><b>${t[0]}</b><small>${t[8]}</small></span></a><a href="play.html?pub=1" style="--k:#1583a8"><span class="ic">🌐</span><span><b>${t[9]}</b><small>${t[10]}</small></span></a></div>
 <p class="gt">${t[5]}</p>
 <div class="games" lang="ar" dir="rtl">${Object.entries(GAMES).map(([k, g]) => `<a href="play.html?g=${k}" style="--k:${g.k}"><span class="ic">${g.i}</span><b>${g.n}</b><small>${k === "num" ? "وحدك" : tag(g)}</small></a>`).join("")}</div>
-<form class="card" id="jf"><div class="joinrow"><input id="code" maxlength="5" autocomplete="off" aria-label="${t[2]}" placeholder="${t[2]}"><button>${t[4]}</button></div></form>
+<form class="card" id="jf"><div class="joinrow"><input id="code" maxlength="6" autocomplete="off" aria-label="${t[2]}" placeholder="${t[2]}"><button>${t[4]}</button></div></form>
 <p class="links"><a href="https://www.instagram.com/khammen.game/" target="_blank" rel="noopener">Instagram</a>${G === "ar" ? `<a href="how.html">طريقة اللعب</a><a href="contact.html">تواصل معنا</a><a href="privacy.html">الخصوصية</a><a href="credits.html">حقوق الصور</a>` : `<a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="credits.html">Photo credits</a>`}</p>`;
 $("lang").onchange = () => { try { localStorage.setItem("kh-lang", JSON.stringify($("lang").value)); } catch (e) {} location.reload(); };
 $("cube").onclick = () => {
@@ -43,7 +44,7 @@ $("cube").onclick = () => {
 addEventListener("pageshow", () => $("cube").classList.remove("go"));
 $("jf").onsubmit = e => {
   e.preventDefault(); const c = $("code").value.trim().toUpperCase();
-  if (c.length === 5) location.href = "price.html#" + c; else if (c.length === 4) location.href = "play.html#" + c; else $("code").focus();
+  if (c.length === 5) location.href = "price.html#" + c; else if (c.length === 6) location.href = "laser.html#" + c; else if (c.length === 4) location.href = "play.html#" + c; else $("code").focus();
 };
 </script>
 </body>

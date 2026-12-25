@@ -6,18 +6,18 @@
 <title>خمّن | ألعاب مع أصحابك</title>
 <link rel="preload" href="lalezar-ar.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#0b2f30">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
 <div id="app"><h1 id="ttl">خمّن</h1><div id="view"></div><p id="msg" role="status"></p></div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="ui.js?v=6"></script>
-<script src="snd.js?v=6"></script>
-<script src="voice.js?v=6"></script>
-<script src="games.js?v=6"></script>
-<script src="data.js?v=6"></script>
-<script src="places.js?v=6"></script>
+<script src="ui.js?v=7"></script>
+<script src="snd.js?v=7"></script>
+<script src="voice.js?v=7"></script>
+<script src="games.js?v=7"></script>
+<script src="data.js?v=7"></script>
+<script src="places.js?v=7"></script>
 <script>
 const $ = id => document.getElementById(id), V = $("view");
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -93,6 +93,7 @@ function fromGuest(c, m) {
   if (!m || typeof m !== "object") return;
   if (m.t === "ping") return pub && c.send({n: players.filter(p => p.on).length});
   if (m.t === "join") {
+    if (!pub && Kick.refuse(m, c)) return;
     const id = String(m.id).slice(0, 30), p = players.find(p => p.id === id);
     if (pub && !(p && p.on) && players.filter(p => p.on).length >= 8) return c.send({full: 1});
     conns.set(c, id);
@@ -204,7 +205,7 @@ function strike(id, i) { const o = players.map(p => p.pts); if (R.bad[id + i]) d
 function view(id) {
   const show = G.phase === "reveal", k = G.game, p = who(id) || {};
   const s = {pub, game: gid, phase: G.phase, round: G.round, total: G.total, left: G.phase === "play" && G.end ? Math.max(0, G.end - Date.now()) : 0, timed: !!G.end, over: !!G.over, best,
-    players: players.map(p => ({id: p.id, name: p.name, score: p.score, on: p.on, done: p.a != null, pts: show ? p.pts : 0, a: show ? p.a : null})), a: p.a};
+    players: players.filter(p => !p.kicked).map(p => ({id: p.id, name: p.name, score: p.score, on: p.on, done: p.a != null, pts: show ? p.pts : 0, a: show ? p.a : null})), a: p.a};
   if (R && G.phase !== "end" && G.phase !== "lobby") {
     const r = s.r = {q: R.q, o: R.o, img: R.img, l: R.l, drawer: R.drawer, in: R.ids.includes(id), ids: R.ids};
     if (k === "word") { r.w = R.w; }
@@ -294,9 +295,9 @@ function guest() {
 function connect() {
   if (conn && conn.open) return; if (conn) conn.close();
   const c = conn = peer.connect(PRE + code, {reliable: true});
-  c.on("open", () => { msg(""); c.send({t: "join", id: myId, name: myName}); Voice.tell(); });
+  c.on("open", () => { msg(""); c.send({t: "join", id: myId, name: myName, dev: Kick.dev}); Voice.tell(); });
   c.on("data", m => {
-    if (c !== conn) return;
+    if (c !== conn || Kick.got(m)) return;
     if (m.vo) return Voice.got(m.vo);
     if (m.st) { if (m.all) { strokes = []; paint([[0]]); } m.st.forEach(s => { if (s.length === 1) strokes = []; else strokes.push(s); }); return paint(m.st); }
     render(m);
@@ -319,7 +320,7 @@ function list(s) {
     if (s.phase === "lobby") r = p.on ? "جاهز" : "غادر";
     if (s.phase === "play" || s.phase === "vote") r = !p.on ? "غادر" : !inn ? "ينتظر الجولة القادمة" : s.r.drawer === p.id ? "يرسم 🎨" : s.game === "odd" && s.phase === "play" ? "" : p.done ? "✓" : s.game === "stop" ? "يكتب..." : "يفكر...";
     if (s.phase === "reveal") r = "+" + p.pts + " | " + p.score;
-    return `<div class="row"><b>${s.phase === "end" ? (["🥇", "🥈", "🥉"][i] || i + 1) + " " : ""}${esc(p.name)}${s.pub && p.id === myId ? " (أنت)" : ""}${Voice.has(p.id) ? " 🎙️" : ""}</b><span>${r}</span></div>`;
+    return `<div class="row"><b>${s.phase === "end" ? (["🥇", "🥈", "🥉"][i] || i + 1) + " " : ""}${esc(p.name)}${s.pub && p.id === myId ? " (أنت)" : ""}${Voice.has(p.id) ? " 🎙️" : ""}${s.phase === "end" ? "" : Kick.btn(p.id)}</b><span>${r}</span></div>`;
   }).join("");
 }
 const crowd = s => { const n = s.players.filter(p => p.on).length; return n < 2 ? "أنت وحدك الآن، وأي شخص يدخل سينضم إليك مباشرة" : "🌐 " + n + " يلعبون الآن"; };
@@ -500,8 +501,9 @@ function num() {
   })();
 }
 home();
+Kick.after = id => { if (R && G.phase === "play" && (R.drawer === id || R.odd === id)) reveal(); else check(); Voice.sync(); };
 Exit.set(() => !!document.querySelector(".head") || S && S.phase !== "end" && !(solo && S.over), () => S && !solo && !pub ? isHost ? "أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع" : "ستخرج من الغرفة، ويمكنك العودة بنفس الرابط" : "");
-addEventListener("load", () => setTimeout(() => { const q = document.createElement("script"); q.src = "qrcode.js?v=6"; document.head.append(q); }, 1200));
+addEventListener("load", () => setTimeout(() => { const q = document.createElement("script"); q.src = "qrcode.js?v=7"; document.head.append(q); }, 1200));
 </script>
 </body>
 </html>

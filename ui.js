@@ -30,3 +30,23 @@ document.addEventListener("pointerdown", e => { if (e.target.closest("button,.ga
   if (typeof DeviceOrientationEvent !== "undefined" && !DeviceOrientationEvent.requestPermission) { let l = 0; addEventListener("deviceorientation", e => { const n = Date.now(); if (e.gamma == null || n - l < 50) return; l = n; go(e.gamma / 28, (e.beta - 45) / 28); }, {passive: true}); }
 })();
 if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+// ====== زر الطرد لصاحب الغرفة ======
+const Kick = (() => {
+  const bad = new Set(), devs = new Map(); let ask = "", dev = "";
+  try { dev = localStorage.getItem("kh-dev"); if (!dev) localStorage.setItem("kh-dev", dev = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)); } catch (e) {}
+  const api = {dev, after: () => {},
+    btn: id => typeof isHost !== "undefined" && isHost && id !== myId && !(typeof pub !== "undefined" && pub) && players.some(p => p.id === id && p.on) ? `<button type="button" class="kick${ask === id ? " sure" : ""}" data-kick="${esc(id)}" aria-label="${ask === id ? "تأكيد الطرد" : "طرد"}">${ask === id ? "طرد؟" : "✕"}</button>` : "",
+    refuse: (m, c) => { const id = String(m.id).slice(0, 30), d = String(m.dev || "").slice(0, 60); if (bad.has(id) || d && bad.has(d)) { c.send({kick: 1}); return true; } if (d) devs.set(id, d); return false; },
+    got: m => {
+      if (!m || !m.kick) return false; clearInterval(retry); S = null; const p = peer; conn = null; if (p) p.destroy();
+      $("view").innerHTML = '<div class="card center"><p class="big-ic">🚪</p><h2>أخرجك صاحب الغرفة</h2><button id="kh" type="button">الصفحة الرئيسية</button></div>'; $("kh").onclick = () => location.replace("./"); msg(""); return true;
+    }};
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-kick]"); if (!b) { if (ask) { ask = ""; show(); } return; } const id = b.dataset.kick;
+    if (ask !== id) { ask = id; return show(); } ask = ""; const p = players.find(p => p.id === id); if (!p) return;
+    bad.add(id); if (devs.get(id)) bad.add(devs.get(id)); p.on = false; p.kicked = true;
+    [...conns].forEach(([c, i]) => { if (i === id) { try { c.send({kick: 1}); } catch (x) {} conns.delete(c); setTimeout(() => c.close(), 600); } }); api.after(id);
+  });
+  const show = () => { if (S && $("list")) $("list").innerHTML = list(S); };
+  return api;
+})();
