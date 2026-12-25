@@ -275,11 +275,6 @@ function takeGuess(id, v) {
   p.guess = v;
   if (players.every(p => !p.on || p.guess != null)) reveal(); else push();
 }
-// إشعار لصاحب اللعبة: عدد اللاعبين فقط، بدون أسماء أو معلومات
-function notifyOwner() {
-  if (location.hostname !== "khammen-jo.github.io") return;
-  fetch("https://ntfy.sh/khammen-t39ndw2v", {method: "POST", body: "🎮 بدأت لعبة جديدة، عدد اللاعبين: " + players.length}).catch(() => {});
-}
 function start() {
   deck = ITEMS.filter(i => !used.has(i.img));        // لا نكرر سلعة حتى تنتهي القائمة
   if (deck.length < ROUNDS) { used.clear(); deck = ITEMS.slice(); }
@@ -287,7 +282,7 @@ function start() {
   deck = deck.slice(0, ROUNDS); deck.forEach(i => used.add(i.img));
   players = players.filter(p => p.on);
   players.forEach(p => p.score = 0);
-  G.round = 0; next(); notifyOwner();
+  G.round = 0; next();
 }
 function next() {
   if (G.round >= deck.length) { G.phase = "end"; return push(); }
