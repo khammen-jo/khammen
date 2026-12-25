@@ -4,18 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمّن | ألعاب مع أصحابك</title>
-<link rel="stylesheet" href="style.css?v=4">
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="qrcode.js"></script>
+<link rel="preload" href="lalezar-ar.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#0b2f30">
+<link rel="stylesheet" href="style.css?v=5">
+<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
 <div id="app"><h1 id="ttl">خمّن</h1><div id="view"></div><p id="msg" role="status"></p></div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="snd.js?v=4"></script>
-<script src="voice.js?v=4"></script>
-<script src="games.js?v=4"></script>
-<script src="data.js?v=4"></script>
-<script src="places.js?v=4"></script>
+<script src="ui.js?v=5"></script>
+<script src="snd.js?v=5"></script>
+<script src="voice.js?v=5"></script>
+<script src="games.js?v=5"></script>
+<script src="data.js?v=5"></script>
+<script src="places.js?v=5"></script>
 <script>
 const $ = id => document.getElementById(id), V = $("view");
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -367,7 +369,7 @@ function render(s) {
     if (s.phase === "vote") h = top + `<p class="q">${r.isOdd ? "أنت الغريب: ما الكلمة؟" : "مين الغريب؟"}</p>` + (done ? wait("وصل صوتك، ننتظر الباقين") : `<div class="opts">${r.isOdd ? r.words.map(w => `<button data-w="${esc(w)}">${esc(w)}</button>`).join("") : r.ids.filter(i => i !== myId).map(i => `<button data-w="${esc(i)}">${pName(i)}</button>`).join("")}</div>`) + (isHost ? `<button id="rv" class="alt">اكشف النتيجة الآن</button>` : "");
     if (rev) { const o = s.players.find(p => p.id === r.odd) || {}; h = top + `<p>الغريب هو</p><div class="price">${esc(o.name || "؟")}</div><p>الكلمة: <b>${esc(r.w)}</b></p><p class="say">${o.a === r.w ? "وعرف الكلمة أيضاً! 😎" : "ولم يعرف الكلمة 😅"}</p>` + s.players.filter(p => p.a && p.id !== r.odd).map(p => `<div class="row"><b>${esc(p.name)}</b><span>صوّت على ${pName(p.a)}</span></div>`).join("") + nx; }
   }
-  V.innerHTML = `<div class="card center">${h}</div>${solo ? "" : `<div class="card" id="list">${list(s)}</div>`}${s.pub ? `<p id="alone" style="color:#ffd166;text-align:center">${crowd(s)}</p>` : ""}${s.phase === "lobby" || solo || s.pub ? back : ""}`;
+  V.innerHTML = `<div class="card center">${h}</div>${solo ? "" : `<div class="card" id="list">${list(s)}</div>`}${s.pub ? `<p id="alone" style="color:#ffd166;text-align:center">${crowd(s)}</p>` : ""}${s.phase === "end" && !s.pub ? "" : `<p class="links"><a href="./">خروج</a></p>`}`;
   bind(s);
 }
 const feed = r => (r.feed || []).map(f => `<p class="muted"><b>${esc(f[0])}:</b> ${esc(f[1])}</p>`).join("");
@@ -377,6 +379,7 @@ function table(r) {
 }
 function fx(s, me) {
   if (s.phase === "reveal") {
+    buzz(me.pts > 0 ? [30, 40, 60] : 120);
     if (s.game === "odd") return Snd.play("reveal");
     if (["rather", "who"].includes(s.game)) return Snd.play("claps", 0, 14);
     if (me.pts > 0) Snd.play(me.pts >= 90 ? "zaghrouta" : "claps", 0, 16); else Snd.play("lose");
@@ -424,7 +427,7 @@ function letters(r) {
   (function draw(bad) {
     let n = 0;
     $("wb").className = bad ? "bad" : "";
-    $("wb").innerHTML = `<div class="slots">${w.map(c => c === " " ? "<i></i>" : `<span>${pick[n] != null ? r.l[pick[n++]] : (n++, "")}</span>`).join("")}</div><div class="tiles">${r.l.map((c, i) => `<button data-l="${i}"${pick.includes(i) ? " disabled" : ""}>${c}</button>`).join("")}</div><button id="del" class="alt">امسح</button><button id="skip" style="background:#efe8d8;color:#17302f">لا أعرفها</button>`;
+    $("wb").innerHTML = `<div class="slots">${w.map(c => c === " " ? "<i></i>" : `<span>${pick[n] != null ? r.l[pick[n++]] : (n++, "")}</span>`).join("")}</div><div class="tiles">${r.l.map((c, i) => `<button data-l="${i}"${pick.includes(i) ? " disabled" : ""}>${c}</button>`).join("")}</div><button id="del" class="alt">امسح</button><button id="skip" style="background:#efe8d8;color:#17302f;--d:#cbbf9f">لا أعرفها</button>`;
     $("wb").querySelectorAll("[data-l]").forEach(b => b.onclick = () => {
       pick.push(+b.dataset.l); if (pick.length < r.l.length) return draw();
       if (pick.map(i => r.l[i]).join("") === r.w.replace(/ /g, "")) return send("a", r.w);
@@ -471,7 +474,7 @@ function heads(p) {
   };
   const show = () => {
     if (i >= w.length) return end();
-    d.innerHTML = `<div class="t" id="ht"></div><div class="w">${w[i]}</div><div class="b"><button id="hy" style="background:#ffd166;color:#17302f">صح ✓</button><button id="hn">غيرها</button></div>`; time();
+    d.innerHTML = `<div class="t" id="ht"></div><div class="w">${w[i]}</div><div class="b"><button id="hy" style="background:#ffd166;color:#17302f;--d:#c9973a">صح ✓</button><button id="hn">غيرها</button></div>`; time();
     $("hy").onclick = () => { ok.push(w[i++]); Snd.play("guess", ok.length); show(); }; $("hn").onclick = () => { no.push(w[i++]); show(); };
   };
   const time = () => { if ($("ht")) $("ht").textContent = "⏱ " + left + "   ✓ " + ok.length; };
@@ -497,6 +500,8 @@ function num() {
   })();
 }
 home();
+Exit.set(() => !!document.querySelector(".head") || S && S.phase !== "end" && !(solo && S.over), () => S && !solo && !pub ? isHost ? "أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع" : "ستخرج من الغرفة، ويمكنك العودة بنفس الرابط" : "");
+addEventListener("load", () => setTimeout(() => { const q = document.createElement("script"); q.src = "qrcode.js?v=5"; document.head.append(q); }, 1200));
 </script>
 </body>
 </html>

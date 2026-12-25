@@ -4,231 +4,181 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمّن السعر</title>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="qrcode.js"></script>
-<script src="i18n.js?v=4"></script>
-<style>
-*{box-sizing:border-box;margin:0}
-body{font-family:system-ui,Tahoma,sans-serif;background:#0f3d3e;color:#17302f;min-height:100vh;padding:16px;display:flex;justify-content:center}
-#app{width:100%;max-width:440px;padding-top:40px}
-h1{color:#ffd166;text-align:center;margin:10px 0 16px;font-size:30px}
-.card{background:#fffaf0;border-radius:18px;padding:18px;margin-bottom:14px}
-.center{text-align:center}
-input{width:100%;padding:14px;font-size:20px;border:2px solid #b9cbc6;border-radius:12px;text-align:center;margin:8px 0;background:#fff;color:#17302f}
-button{width:100%;padding:14px;font-size:18px;font-weight:700;border:0;border-radius:12px;background:#e4572e;color:#fff;margin-top:8px}
-button.alt{background:#17706e}
-button:disabled{opacity:.5}
-.code{font-size:44px;font-weight:800;letter-spacing:8px;direction:ltr}
-.pic{font-size:100px;line-height:1.25}
-.pic img{max-width:100%;max-height:240px;border-radius:12px}
-.pic{min-height:200px;display:flex;align-items:center;justify-content:center;margin:12px 0}
-.pic img{height:240px;object-fit:contain}
-#mute{position:fixed;top:10px;left:10px;width:auto;margin:0;padding:8px 12px;font-size:14px;background:#17706e;z-index:5}
-#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
-.price{animation:pop .5s}
-@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.2)}}
-@media(prefers-reduced-motion:reduce){.price{animation:none}}
-.price{font-size:36px;font-weight:800;color:#c23f19}
-.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #e5dfd0}
-.row:last-child{border:0}
-.top{display:flex;justify-content:space-between;font-weight:700}
-.muted{color:#5c706d;font-size:14px;margin-top:6px}
-@font-face{font-family:Lalezar;src:url(lalezar-ar.woff2);unicode-range:U+0600-06FF;font-display:swap}
-@font-face{font-family:Lalezar;src:url(lalezar-la.woff2);font-display:swap}
-h1{font-family:Lalezar,system-ui;font-weight:400;font-size:44px;line-height:1.1}
-.set{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0 4px;text-align:start}
-.set label{font-size:14px;font-weight:700}.set label:nth-child(-n+2){grid-column:1/-1}
-select{width:100%;min-height:48px;font:inherit;font-weight:400;font-size:16px;border:2px solid #b9cbc6;border-radius:12px;background:#fff;color:#17302f;padding:0 8px;margin-top:4px}
-.set{grid-template-columns:1fr 1fr}
-.mk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.mk button{margin:0;padding:12px 4px;font-size:15px;background:#efe8d8;color:#17302f;border:3px solid transparent}
-.mk button[aria-pressed=true]{background:#ffd166;border-color:#e4572e}
-.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.cats button{margin:0;padding:10px 4px 8px;font-size:14px;background:#efe8d8;color:#17302f;border:3px solid transparent}
-.cats button span{display:block;font-size:28px;line-height:1.2}
-.cats button[aria-pressed=true]{background:#ffd166;border-color:#e4572e}
-.cats button:first-child{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:center}
-.sec{font-weight:800;font-size:20px;text-align:center}
-.say{font-size:19px;font-weight:700;color:#17706e;margin:8px 0 2px}
-.dbl{background:#e4572e;color:#fff;border-radius:10px;padding:8px;font-weight:800;margin-top:10px}
-.ttl{display:block;font-size:14px;font-weight:400;color:#5c706d}
-#card{width:170px;border-radius:12px;display:block;margin:12px auto 4px}
-#qr{background:#fff;border-radius:12px;margin:12px auto 0;padding:14px;max-width:270px}
-#qr svg{width:100%;height:auto;display:block}
-#msg{color:#ffd166;text-align:center;min-height:24px}
-#mic{position:fixed;top:10px;right:10px;width:auto;margin:0;padding:8px 12px;min-height:40px;font-size:14px;background:#ffd166;color:#17302f;z-index:5}
-#mic[aria-pressed=true]{background:#c23f19;color:#fff}
-#mic[hidden]{display:none}
-</style>
+<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>(() => { let l = "ar"; try { l = JSON.parse(localStorage.getItem("kh-lang")) || (navigator.language || "ar").slice(0, 2); } catch (e) {} if (l !== "ar") document.write('<script src="i18n.js?v=5"><\/script>'); })();</script>
+<link rel="preload" href="lalezar-ar.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#0b2f30">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div id="app"><h1>خمّن السعر</h1><div id="view"></div><p id="msg"></p></div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="snd.js?v=4"></script>
-<script src="voice.js?v=4"></script>
+<script src="ui.js?v=5"></script>
+<script src="snd.js?v=5"></script>
+<script src="voice.js?v=5"></script>
 <script>
 // ====== السلع: n الاسم، d الوصف، p السعر التقديري بالدولار، img الصورة ======
 const ITEMS = [
-  {"n": "تويوتا كورولا 2015", "d": "مستعملة، أوتوماتيك، 120 ألف كم", "p": 10500, "img": "img/corolla.jpg", "c": "car", "j": 11000},
-  {"n": "هيونداي إلنترا 2016", "d": "مستعملة، أوتوماتيك، 110 ألف كم", "p": 8500, "img": "img/elantra.jpg", "c": "car", "j": 10500},
-  {"n": "مرسيدس C200 موديل 2015", "d": "مستعملة، فحص جيد", "p": 17000, "img": "img/cclass.jpg", "c": "car", "j": 21000},
-  {"n": "بي إم دبليو 320 موديل 2014", "d": "مستعملة، 130 ألف كم", "p": 13500, "img": "img/bmw3.jpg", "c": "car", "j": 17000},
-  {"n": "تويوتا لاندكروزر 2016", "d": "دفع رباعي، مستعملة", "p": 42000, "img": "img/landcruiser.jpg", "c": "car", "j": 45000},
-  {"n": "تويوتا هايلوكس 2017", "d": "بيك أب غمارتين، مستعملة", "p": 20000, "img": "img/hilux.jpg", "c": "car", "j": 22000},
-  {"n": "كيا بيكانتو 2016", "d": "سيارة صغيرة موفرة للوقود", "p": 6500, "img": "img/picanto.jpg", "c": "car", "j": 7800},
-  {"n": "فولكس فاجن بيتل كلاسيك", "d": "موديل السبعينات، مجددة", "p": 9000, "img": "img/beetle.jpg", "c": "car", "j": 6500},
-  {"n": "تسلا موديل 3 سنة 2020", "d": "كهربائية، مستعملة", "p": 21000, "img": "img/tesla.jpg", "c": "car", "j": 17500},
-  {"n": "دراجة نارية ياماها R6", "d": "600cc، مستعملة", "p": 5800, "img": "img/motorcycle.jpg", "c": "car", "j": 4500},
-  {"n": "دراجة سكوتر فيسبا", "d": "مستعملة، 125cc", "p": 2200, "img": "img/vespa.jpg", "c": "car", "j": 1700},
-  {"n": "دراجة رباعية ياماها", "d": "للبر والرمال، مستعملة", "p": 2800, "img": "img/atv.jpg", "c": "car", "j": 2200},
-  {"n": "كنبة قماش بلون برتقالي", "d": "حديثة، مستعملة ونظيفة", "p": 320, "img": "img/sofa.jpg", "c": "home", "j": 230},
-  {"n": "كنبة جلد تشسترفيلد", "d": "ثلاثة مقاعد، مستعملة", "p": 650, "img": "img/lsofa.jpg", "c": "home", "j": 460},
-  {"n": "كرسي مريح بذراعين", "d": "كلاسيكي، مستعمل", "p": 90, "img": "img/armchair.jpg", "c": "home", "j": 65},
-  {"n": "طاولة مطبخ مع 4 كراسي", "d": "طراز قديم، مستعملة", "p": 160, "img": "img/dining.jpg", "c": "home", "j": 115},
-  {"n": "سرير مزدوج مع فرشة", "d": "حالة ممتازة", "p": 350, "img": "img/bed.jpg", "c": "home", "j": 250},
-  {"n": "خزانة ملابس كلاسيكية", "d": "خشب محفور، قطعة قديمة", "p": 380, "img": "img/wardrobe.jpg", "c": "home", "j": 270},
-  {"n": "مكتب خشبي مع أدراج", "d": "للعمل أو الدراسة، بدون الكرسي والأجهزة", "p": 150, "img": "img/desk.jpg", "c": "home", "j": 105},
-  {"n": "كرسي مكتب أزرق", "d": "دوّار، مستعمل", "p": 50, "img": "img/officechair.jpg", "c": "home", "j": 35},
-  {"n": "مكتبة كتب بيضاء", "d": "خشب، بدون الكتب", "p": 75, "img": "img/bookshelf.jpg", "c": "home", "j": 55},
-  {"n": "سجادة يدوية", "d": "صوف، 2×3 متر", "p": 450, "img": "img/rug.jpg", "c": "home", "j": 320},
-  {"n": "ثريا كريستال", "d": "كبيرة، حالة ممتازة", "p": 400, "img": "img/chandelier.jpg", "c": "home", "j": 280},
-  {"n": "كرسي هزاز", "d": "خشب، مستعمل", "p": 85, "img": "img/rocking.jpg", "c": "home", "j": 60},
-  {"n": "آيفون 13", "d": "مستعمل، 128 جيجا، بطارية 85%", "p": 330, "img": "img/iphone.jpg", "c": "tech", "j": 230},
-  {"n": "سامسونج جالاكسي S22", "d": "مستعمل، 128 جيجا", "p": 270, "img": "img/galaxy.jpg", "c": "tech", "j": 190},
-  {"n": "نوكيا 3310 الأصلي", "d": "قطعة تراثية، يعمل", "p": 35, "img": "img/nokia.jpg", "c": "tech", "j": 25},
-  {"n": "ماك بوك برو 13 بوصة", "d": "موديل 2020، مستعمل", "p": 550, "img": "img/macbook.jpg", "c": "tech", "j": 400},
-  {"n": "لابتوب ثينك باد", "d": "موديل قديم، مستعمل", "p": 130, "img": "img/laptop.jpg", "c": "tech", "j": 90},
-  {"n": "آيباد", "d": "مستعمل، 64 جيجا", "p": 210, "img": "img/ipad.jpg", "c": "tech", "j": 160},
-  {"n": "بلايستيشن 5", "d": "مستعمل، مع يد تحكم", "p": 380, "img": "img/ps5.jpg", "c": "tech", "j": 370},
-  {"n": "نينتندو سويتش أحمر", "d": "مستعمل، مع يدي التحكم", "p": 200, "img": "img/switch.jpg", "c": "tech", "j": 150},
-  {"n": "إكس بوكس سيريس X", "d": "مستعمل، مع يد تحكم", "p": 330, "img": "img/xbox.jpg", "c": "tech", "j": 280},
-  {"n": "تلفاز LCD قديم", "d": "حوالي 32 بوصة، يعمل", "p": 45, "img": "img/tv.jpg", "c": "tech", "j": 40},
-  {"n": "سماعات بوز عازلة للضجيج", "d": "مستعملة، حالة جيدة", "p": 95, "img": "img/headphones.jpg", "c": "tech", "j": 65},
-  {"n": "كاميرا كانون 80D", "d": "مع عدسة، مستعملة", "p": 480, "img": "img/camera.jpg", "c": "tech", "j": 340},
-  {"n": "طائرة درون مافيك 3", "d": "تصوير احترافي، مستعملة", "p": 1100, "img": "img/drone.jpg", "c": "tech", "j": 850},
-  {"n": "ساعة أبل الجيل الأول", "d": "سوار معدني، مستعملة", "p": 60, "img": "img/smartwatch.jpg", "c": "fash", "j": 45},
-  {"n": "سماعة بلوتوث", "d": "محمولة، مقاومة للماء", "p": 75, "img": "img/speaker.jpg", "c": "tech", "j": 55},
-  {"n": "طابعة منزلية", "d": "حبر، مستعملة", "p": 60, "img": "img/printer.jpg", "c": "tech", "j": 45},
-  {"n": "غسالة أمامية", "d": "8 كيلو، مستعملة", "p": 210, "img": "img/washer.jpg", "c": "app", "j": 150},
-  {"n": "ثلاجة ببابين", "d": "مستعملة، تعمل جيداً", "p": 140, "img": "img/fridge.jpg", "c": "app", "j": 130},
-  {"n": "ميكروويف", "d": "مستعمل، يعمل جيداً", "p": 35, "img": "img/microwave.jpg", "c": "app", "j": 30},
-  {"n": "ماكينة إسبريسو", "d": "منزلية، مستعملة", "p": 140, "img": "img/espresso.jpg", "c": "app", "j": 95},
-  {"n": "مكنسة روبوت رومبا", "d": "ذكية، مستعملة", "p": 70, "img": "img/vacuum.jpg", "c": "app", "j": 60},
-  {"n": "عجانة كهربائية", "d": "مع وعاء، مستعملة", "p": 160, "img": "img/mixer.jpg", "c": "app", "j": 110},
-  {"n": "محمصة خبز", "d": "جديدة", "p": 28, "img": "img/toaster.jpg", "c": "app", "j": 18},
-  {"n": "مكيف هواء هاير", "d": "وحدة داخلية وخارجية، مستعمل", "p": 280, "img": "img/ac.jpg", "c": "app", "j": 220},
-  {"n": "مروحة عمودية كبيرة", "d": "صناعية، مستعملة", "p": 55, "img": "img/fan.jpg", "c": "app", "j": 35},
-  {"n": "ماكينة خياطة سنجر أثرية", "d": "مع الطاولة الحديدية", "p": 190, "img": "img/sewing.jpg", "c": "app", "j": 135},
-  {"n": "دراجة جبلية تريك", "d": "بنظام تعليق كامل، مستعملة", "p": 650, "img": "img/bicycle.jpg", "c": "lux", "j": 400},
-  {"n": "جهاز مشي", "d": "كهربائي، مستعمل", "p": 350, "img": "img/treadmill.jpg", "c": "lux", "j": 250},
-  {"n": "أثقال دمبل", "d": "زوج، مستعملة", "p": 45, "img": "img/dumbbells.jpg", "c": "lux", "j": 30},
-  {"n": "جيتار أكوستيك", "d": "خشب، مستعمل", "p": 120, "img": "img/guitar.jpg", "c": "lux", "j": 85},
-  {"n": "بيانو عمودي ياماها", "d": "مع المقعد، مستعمل", "p": 2800, "img": "img/piano.jpg", "c": "lux", "j": 2000},
-  {"n": "إكس بوكس الأصلي", "d": "جهاز 2001 القديم، مع يد تحكم", "p": 70, "img": "img/xbox1.jpg", "c": "tech", "j": 40},
-  {"n": "ساعة رولكس صبمارينر", "d": "ستيل، أصلية، مستعملة", "p": 9500, "img": "img/watch.jpg", "c": "fash", "j": 7000},
-  {"n": "حذاء نايكي إير فورس 1", "d": "أبيض، جديد", "p": 115, "img": "img/sneakers.jpg", "c": "fash", "j": 80},
-  {"n": "حقيبة يد بيربري", "d": "أصلية، مستعملة", "p": 190, "img": "img/handbag.jpg", "c": "fash", "j": 135},
-  {"n": "عربة أطفال كلاسيكية", "d": "قطعة قديمة مجدولة", "p": 150, "img": "img/stroller.jpg", "c": "lux", "j": 105},
-  {"n": "تويوتا كورولا كلاسيك", "d": "موديل السبعينات، حالة جيدة", "img": "img/corolla_4.jpg", "c": "car", "p": 6500, "j": 3500},
-  {"n": "هيونداي إلنترا 2014", "d": "مستعملة، أوتوماتيك", "img": "img/elantra_1.jpg", "c": "car", "p": 6800, "j": 9000},
-  {"n": "لاندكروزر GR سبورت", "d": "موديل حديث، حالة ممتازة", "img": "img/landcruiser_2.jpg", "c": "car", "p": 95000, "j": 95000},
-  {"n": "لاندكروزر قديم قصير", "d": "دفع رباعي، للبر", "img": "img/landcruiser_6.jpg", "c": "car", "p": 15000, "j": 14000},
-  {"n": "تويوتا هايلوكس 2008", "d": "بيك أب ديزل، مستعمل", "img": "img/hilux_3.jpg", "c": "car", "p": 10500, "j": 12000},
-  {"n": "كيا بيكانتو 2005", "d": "مستعملة، موفرة للوقود", "img": "img/picanto_1.jpg", "c": "car", "p": 2600, "j": 4200},
-  {"n": "كيا بيكانتو GT لاين", "d": "موديل 2018، مستعملة", "img": "img/picanto_3.jpg", "c": "car", "p": 9000, "j": 9200},
-  {"n": "فولكس فاجن بيتل زرقاء", "d": "كلاسيكية، تحتاج صيانة", "img": "img/beetle_3.jpg", "c": "car", "p": 5500, "j": 4000},
-  {"n": "ياماها R6 حمراء", "d": "موديل قديم، 600cc", "img": "img/motorcycle_1.jpg", "c": "car", "p": 3200, "j": 2800},
-  {"n": "فيسبا من الأربعينات", "d": "قطعة نادرة لهواة الجمع", "img": "img/vespa_1.jpg", "c": "car", "p": 12000, "j": 6000},
-  {"n": "دراجة رباعية خضراء", "d": "مستعملة، للمبتدئين", "img": "img/atv_1.jpg", "c": "car", "p": 1500, "j": 1100},
-  {"n": "ياماها بثلاث عجلات", "d": "من الثمانينات، نادرة", "img": "img/atv_3.jpg", "c": "car", "p": 2300, "j": 1300},
-  {"n": "كنبة بيج مع وسائد", "d": "ثلاثة مقاعد، مستعملة", "img": "img/sofa_0.jpg", "c": "home", "p": 220, "j": 155},
-  {"n": "كنبة سوداء مبطنة", "d": "تصميم عصري", "img": "img/sofa_1.jpg", "c": "home", "p": 480, "j": 340},
-  {"n": "كنبة خشبية خضراء", "d": "طراز قديم، مجددة", "img": "img/sofa_4.jpg", "c": "home", "p": 700, "j": 500},
-  {"n": "طاولة خشبية مع 4 كراسي", "d": "تصميم إسكندنافي", "img": "img/dining_5.jpg", "c": "home", "p": 420, "j": 300},
-  {"n": "طاولة طعام كبيرة", "d": "خشب ثقيل مع كراسيها", "img": "img/dining_3.jpg", "c": "home", "p": 850, "j": 600},
-  {"n": "مكتب خشبي فاخر", "d": "طراز ملكي، قطعة قديمة", "img": "img/desk_6.jpg", "c": "home", "p": 1400, "j": 990},
-  {"n": "كرسي هيرمان ميلر أيرون", "d": "كرسي مكتب أصلي، مستعمل", "img": "img/officechair_7.jpg", "c": "home", "p": 550, "j": 390},
-  {"n": "سجادة قديمة منقوشة", "d": "صوف، عمل يدوي", "img": "img/rug_2.jpg", "c": "home", "p": 600, "j": 430},
-  {"n": "كرسي هزاز من الجلد", "d": "خشب محفور، قطعة قديمة", "img": "img/rocking_4.jpg", "c": "home", "p": 450, "j": 320},
-  {"n": "مجمّد صغير أحمر", "d": "غطاءان علويان، مستعمل", "img": "img/fridge_4.jpg", "c": "app", "p": 260, "j": 185},
-  {"n": "أول مكنسة رومبا", "d": "موديل قديم لهواة الجمع", "img": "img/vacuum_1.jpg", "c": "app", "p": 40, "j": 30},
-  {"n": "آيفون 13 برو", "d": "أخضر، مستعمل، 128 جيجا", "img": "img/iphone_0.jpg", "c": "tech", "p": 420, "j": 300},
-  {"n": "آيفون إير", "d": "حالة ممتازة", "img": "img/iphone_7.jpg", "c": "tech", "p": 800, "j": 600},
-  {"n": "نوكيا 3310 الجديد", "d": "إصدار 2017، شريحتان", "img": "img/nokia_5.jpg", "c": "tech", "p": 32, "j": 25},
-  {"n": "ماك بوك برو 2006", "d": "قديم جداً، يعمل", "img": "img/macbook_2.jpg", "c": "tech", "p": 65, "j": 45},
-  {"n": "ماك بوك برو 16 بوصة", "d": "معالج M1 برو، مستعمل", "img": "img/macbook_3.jpg", "c": "tech", "p": 1050, "j": 800},
-  {"n": "لابتوب ثينك باد صغير", "d": "قديم، من أيام زمان", "img": "img/laptop_1.jpg", "c": "tech", "p": 45, "j": 30},
-  {"n": "نينتندو سويتش 2", "d": "مع القاعدة، شبه جديد", "img": "img/switch_6.jpg", "c": "tech", "p": 430, "j": 360},
-  {"n": "إكس بوكس سيريس X وS معاً", "d": "الجهازان مع يدي تحكم", "img": "img/xbox_2.jpg", "c": "tech", "p": 520, "j": 430},
-  {"n": "تلفاز LG مسطح", "d": "حوالي 42 بوصة، مستعمل", "img": "img/tv_2.jpg", "c": "tech", "p": 110, "j": 75},
-  {"n": "تلفاز باناسونيك بلازما", "d": "55 بوصة، قديم", "img": "img/tv_4.jpg", "c": "tech", "p": 140, "j": 90},
-  {"n": "سماعات رأس قديمة", "d": "سلكية، من السبعينات", "img": "img/headphones_0.jpg", "c": "tech", "p": 40, "j": 30},
-  {"n": "درون مافيك برو", "d": "الجيل الأول، مستعملة", "img": "img/drone_3.jpg", "c": "tech", "p": 330, "j": 230},
-  {"n": "سماعة JBL مضيئة", "d": "بلوتوث مع أضواء", "img": "img/speaker_4.jpg", "c": "tech", "p": 120, "j": 85},
-  {"n": "طابعة مكتبية HP", "d": "طباعة ومسح وفاكس", "img": "img/printer_7.jpg", "c": "tech", "p": 70, "j": 50},
-  {"n": "جسم كاميرا كانون 80D", "d": "بدون عدسة، مستعمل", "img": "img/camera_0.jpg", "c": "tech", "p": 350, "j": 250},
-  {"n": "ثلاثة أجهزة آيباد", "d": "أحجام مختلفة، مستعملة", "img": "img/ipad_0.jpg", "c": "tech", "p": 900, "j": 640},
-  {"n": "جيتار ياماها FG", "d": "خشب بلون داكن", "img": "img/guitar_2.jpg", "c": "lux", "p": 280, "j": 200},
-  {"n": "أثقال حديد قديمة", "d": "زوج، 8 كيلو", "img": "img/dumbbells_6.jpg", "c": "lux", "p": 30, "j": 20},
-  {"n": "حقيبة قش يدوية", "d": "صناعة يدوية", "img": "img/handbag_7.jpg", "c": "fash", "p": 22, "j": 16},
-  {"n": "فيراري 458 إيطاليا", "d": "حمراء، مستعملة، حالة ممتازة", "img": "img/ferrari_0.jpg", "c": "car", "p": 190000, "j": 175000},
-  {"n": "فيراري 458 صفراء", "d": "لون نادر، مستعملة", "img": "img/ferrari_1.jpg", "c": "car", "p": 205000, "j": 185000},
-  {"n": "لامبورغيني هوراكان", "d": "بيضاء، مستعملة", "img": "img/lambo_0.jpg", "c": "car", "p": 215000, "j": 195000},
-  {"n": "لامبورغيني هوراكان خضراء", "d": "حالة ممتازة", "img": "img/lambo_1.jpg", "c": "car", "p": 225000, "j": 205000},
-  {"n": "رولز رويس فانتوم", "d": "الجيل الثامن، مستعملة", "img": "img/rolls_2.jpg", "c": "car", "p": 330000, "j": 290000},
-  {"n": "رولز رويس فانتوم برتقالية", "d": "طلب خاص، حالة ممتازة", "img": "img/rolls_0.jpg", "c": "car", "p": 420000, "j": 350000},
-  {"n": "طائرة هليكوبتر روبنسون R44", "d": "أربعة مقاعد، مستعملة", "img": "img/heli_2.jpg", "c": "lux", "p": 330000, "j": 240000},
-  {"n": "يخت بمحرك", "d": "طابقان، مستعمل", "img": "img/yacht_1.jpg", "c": "lux", "p": 280000, "j": 200000},
-  {"n": "قارب شراعي", "d": "للرحلات البحرية، مستعمل", "img": "img/yacht_0.jpg", "c": "lux", "p": 65000, "j": 46100},
-  {"n": "دراجة مائية جت سكي", "d": "مستعملة، حالة جيدة", "img": "img/jetski_0.jpg", "c": "lux", "p": 7500, "j": 5300},
-  {"n": "خاتم ألماس على شكل قلب", "d": "ذهب أبيض، حوالي قيراط", "img": "img/ring_0.jpg", "c": "fash", "p": 3800, "j": 2700},
-  {"n": "تلسكوب سيليسترون احترافي", "d": "مع حامل متحرك", "img": "img/telescope_1.jpg", "c": "lux", "p": 1600, "j": 1150},
-  {"n": "تلسكوب للهواة", "d": "مع حامل ثلاثي", "img": "img/telescope_0.jpg", "c": "lux", "p": 220, "j": 155},
-  {"n": "آلة بينبول قديمة", "d": "من السبعينات، تعمل", "img": "img/pinball_0.jpg", "c": "lux", "p": 2800, "j": 2000},
-  {"n": "طاولة بلياردو صغيرة", "d": "خشب، مستعملة", "img": "img/billiard_0.jpg", "c": "lux", "p": 900, "j": 640},
-  {"n": "غرامافون نحاسي", "d": "يعمل بالذراع اليدوي", "img": "img/phono_0.jpg", "c": "lux", "p": 240, "j": 170},
-  {"n": "مكعب روبيك", "d": "جديد", "img": "img/phono_1.jpg", "c": "lux", "p": 9, "j": 6},
-  {"n": "جمل عربي", "d": "مدرّب وصحته ممتازة", "img": "img/camel_1.jpg", "c": "lux", "p": 2500, "j": 1800},
-  {"n": "جاكيت جلد أسود", "d": "جلد طبيعي، مستعمل", "img": "img/jacket_1.jpg", "c": "fash", "p": 160, "j": 115},
-  {"n": "جاكيت شمواه كحلي", "d": "حالة جيدة", "img": "img/jacket_2.jpg", "c": "fash", "p": 75, "j": 55},
-  {"n": "نظارة راي بان وايفيرر", "d": "سوداء، أصلية", "img": "img/glasses_1.jpg", "c": "fash", "p": 130, "j": 90},
-  {"n": "نظارة راي بان بنية", "d": "أصلية، مستعملة", "img": "img/glasses_0.jpg", "c": "fash", "p": 85, "j": 60},
-  {"n": "حذاء بكعب عالٍ أسود", "d": "لامع، جديد", "img": "img/heels_1.jpg", "c": "fash", "p": 95, "j": 65},
-  {"n": "عطر شانيل رقم 5", "d": "مع العلبة", "img": "img/perfume_1.jpg", "c": "fash", "p": 165, "j": 115},
-  {"n": "حذاء دكتور مارتنز أسود", "d": "جلد، مستعمل", "img": "img/boots_0.jpg", "c": "fash", "p": 80, "j": 55},
-  {"n": "حذاء دكتور مارتنز أحمر", "d": "جلد، حالة جيدة", "img": "img/boots_2.jpg", "c": "fash", "p": 105, "j": 75},
-  {"n": "ساعة كاسيو F-91W", "d": "الساعة الرقمية الشهيرة، جديدة", "img": "img/casio_1.jpg", "c": "fash", "p": 18, "j": 13},
-  {"n": "ساعتا أبل", "d": "بيضاء وسوداء، مستعملتان", "img": "img/smartwatch_0.jpg", "c": "fash", "p": 280, "j": 200},
-  {"n": "تويوتا بريوس 2010", "d": "هايبرد، مستعملة", "img": "img/prius_2.jpg", "c": "car", "p": 7000, "j": 9500},
-  {"n": "تويوتا بريوس الجيل الأول", "d": "موديل 2001، هايبرد", "img": "img/prius_0.jpg", "c": "car", "p": 3000, "j": 3800},
-  {"n": "نيسان ليف 2013", "d": "كهربائية، مستعملة", "img": "img/leaf_0.jpg", "c": "car", "p": 5000, "j": 5500},
-  {"n": "نيسان ليف 2018", "d": "كهربائية، حالة جيدة", "img": "img/leaf_1.jpg", "c": "car", "p": 11000, "j": 10500},
-  {"n": "كيا بونجو قديم", "d": "بيك أب، مستعمل", "img": "img/bongo_1.jpg", "c": "car", "p": 5500, "j": 7000},
-  {"n": "كيا بونجو مع صندوق تبريد", "d": "موديل حديث", "img": "img/bongo_0.jpg", "c": "car", "p": 18000, "j": 17500},
-  {"n": "مرسيدس W123 حمراء", "d": "من الثمانينات، حالة جيدة", "img": "img/w123_1.jpg", "c": "car", "p": 8500, "j": 4500},
-  {"n": "مرسيدس W123 خضراء", "d": "كلاسيكية، مجددة", "img": "img/w123_0.jpg", "c": "car", "p": 11000, "j": 6000},
-  {"n": "سدر منسف لعشرة أشخاص", "d": "لحم بلدي وجميد", "img": "img/mansaf_2.jpg", "c": "loc", "j": 100, "q": 141, "o": ["jo", "ps"]},
-  {"n": "منسف عائلي", "d": "يكفي أربعة أشخاص", "img": "img/mansaf_1.jpg", "c": "loc", "j": 30, "q": 42, "o": ["jo", "ps"]},
-  {"n": "سدر كنافة", "d": "نابلسية ناعمة", "img": "img/kunafa_0.jpg", "c": "loc", "j": 18, "q": 25},
-  {"n": "صحن كنافة", "d": "من محل حلويات", "img": "img/kunafa_1.jpg", "c": "loc", "j": 2, "q": 3},
-  {"n": "دلة قهوة نحاسية مع فناجين", "d": "طقم جديد", "img": "img/dallah_1.jpg", "c": "loc", "j": 35, "q": 49},
-  {"n": "دلال ومهباش قديم", "d": "قطع تراثية", "img": "img/dallah_2.jpg", "c": "loc", "j": 90, "q": 127},
-  {"n": "تنكة زيت زيتون بلدي", "d": "16 كيلو، موسم 2026", "img": "img/oil_0.jpg", "c": "loc", "j": 100, "q": 141},
-  {"n": "خروف بلدي", "d": "جاهز للأضحية", "img": "img/sheep_1.jpg", "c": "loc", "j": 230, "q": 324},
-  {"n": "قطيع أغنام، 20 رأساً", "d": "بلدي عواسي", "img": "img/sheep_0.jpg", "c": "loc", "j": 4200, "q": 5924},
-  {"n": "كبسة لحم عائلية", "d": "تكفي خمسة أشخاص", "img": "img/kabsa_1.jpg", "c": "loc", "m": {"sa": 90, "ae": 95, "kw": 8, "qa": 95, "bh": 9, "om": 9}, "o": ["sa", "ae", "kw", "qa", "bh", "om"]},
-  {"n": "علبة تمر مجدول", "d": "كيلو، نخب أول", "img": "img/dates_2.jpg", "c": "loc", "m": {"sa": 45, "ae": 50, "jo": 7}, "q": 12},
-  {"n": "طبق كشري", "d": "حجم كبير", "img": "img/koshary_2.jpg", "c": "loc", "m": {"eg": 60}, "o": ["eg"]},
-  {"n": "توك توك", "d": "مستعمل، يعمل جيداً", "img": "img/tuktuk_0.jpg", "c": "loc", "m": {"eg": 140000}, "o": ["eg"]},
-  {"n": "طاجين باللحم", "d": "يكفي شخصين", "img": "img/tagine_0.jpg", "c": "loc", "m": {"ma": 120}, "o": ["ma"]},
-  {"n": "سمك مسكوف", "d": "سمكة كبيرة مشوية", "img": "img/masgouf_2.jpg", "c": "loc", "m": {"iq": 45000}, "o": ["iq"]},
-  {"n": "صابون غار حلبي", "d": "كيلو، زيت زيتون وغار", "img": "img/soap_0.jpg", "c": "loc", "m": {"sy": 600}, "q": 8},
-  {"n": "منقوشة زعتر", "d": "من الفرن", "img": "img/manakish_0.jpg", "c": "loc", "m": {"lb": 2, "ps": 8, "sy": 100, "jo": 1}, "o": ["lb", "ps", "sy", "jo"]},
-  {"n": "ثوب فلسطيني مطرز", "d": "تطريز يدوي", "img": "img/thobe_2.jpg", "c": "loc", "m": {"ps": 900, "jo": 180}, "o": ["ps", "jo"]},
-  {"n": "طبق كسكسي", "d": "يكفي أربعة أشخاص", "img": "img/couscous_2.jpg", "c": "loc", "m": {"tn": 35, "dz": 1800, "ma": 130, "ly": 50}, "o": ["tn", "dz", "ma", "ly"]},
-  {"n": "لبان عُماني", "d": "كيلو، نخب أول", "img": "img/incense_0.jpg", "c": "loc", "m": {"om": 12}, "q": 30},
-  {"n": "عقد لؤلؤ", "d": "صناعة يدوية", "img": "img/pearl_1.jpg", "c": "loc", "m": {"bh": 180, "kw": 150, "qa": 1700, "ae": 1750}, "o": ["bh", "kw", "qa", "ae"]},
-  {"n": "مرطبان عسل سدر", "d": "كيلو، نخب أول", "img": "img/honey_1.jpg", "c": "loc", "m": {"ye": 40, "sa": 220}, "q": 45}
+  {"n": "تويوتا كورولا 2015", "d": "مستعملة، أوتوماتيك، 120 ألف كم", "p": 10500, "img": "img/corolla.webp", "c": "car", "j": 11000},
+  {"n": "هيونداي إلنترا 2016", "d": "مستعملة، أوتوماتيك، 110 ألف كم", "p": 8500, "img": "img/elantra.webp", "c": "car", "j": 10500},
+  {"n": "مرسيدس C200 موديل 2015", "d": "مستعملة، فحص جيد", "p": 17000, "img": "img/cclass.webp", "c": "car", "j": 21000},
+  {"n": "بي إم دبليو 320 موديل 2014", "d": "مستعملة، 130 ألف كم", "p": 13500, "img": "img/bmw3.webp", "c": "car", "j": 17000},
+  {"n": "تويوتا لاندكروزر 2016", "d": "دفع رباعي، مستعملة", "p": 42000, "img": "img/landcruiser.webp", "c": "car", "j": 45000},
+  {"n": "تويوتا هايلوكس 2017", "d": "بيك أب غمارتين، مستعملة", "p": 20000, "img": "img/hilux.webp", "c": "car", "j": 22000},
+  {"n": "كيا بيكانتو 2016", "d": "سيارة صغيرة موفرة للوقود", "p": 6500, "img": "img/picanto.webp", "c": "car", "j": 7800},
+  {"n": "فولكس فاجن بيتل كلاسيك", "d": "موديل السبعينات، مجددة", "p": 9000, "img": "img/beetle.webp", "c": "car", "j": 6500},
+  {"n": "تسلا موديل 3 سنة 2020", "d": "كهربائية، مستعملة", "p": 21000, "img": "img/tesla.webp", "c": "car", "j": 17500},
+  {"n": "دراجة نارية ياماها R6", "d": "600cc، مستعملة", "p": 5800, "img": "img/motorcycle.webp", "c": "car", "j": 4500},
+  {"n": "دراجة سكوتر فيسبا", "d": "مستعملة، 125cc", "p": 2200, "img": "img/vespa.webp", "c": "car", "j": 1700},
+  {"n": "دراجة رباعية ياماها", "d": "للبر والرمال، مستعملة", "p": 2800, "img": "img/atv.webp", "c": "car", "j": 2200},
+  {"n": "كنبة قماش بلون برتقالي", "d": "حديثة، مستعملة ونظيفة", "p": 320, "img": "img/sofa.webp", "c": "home", "j": 230},
+  {"n": "كنبة جلد تشسترفيلد", "d": "ثلاثة مقاعد، مستعملة", "p": 650, "img": "img/lsofa.webp", "c": "home", "j": 460},
+  {"n": "كرسي مريح بذراعين", "d": "كلاسيكي، مستعمل", "p": 90, "img": "img/armchair.webp", "c": "home", "j": 65},
+  {"n": "طاولة مطبخ مع 4 كراسي", "d": "طراز قديم، مستعملة", "p": 160, "img": "img/dining.webp", "c": "home", "j": 115},
+  {"n": "سرير مزدوج مع فرشة", "d": "حالة ممتازة", "p": 350, "img": "img/bed.webp", "c": "home", "j": 250},
+  {"n": "خزانة ملابس كلاسيكية", "d": "خشب محفور، قطعة قديمة", "p": 380, "img": "img/wardrobe.webp", "c": "home", "j": 270},
+  {"n": "مكتب خشبي مع أدراج", "d": "للعمل أو الدراسة، بدون الكرسي والأجهزة", "p": 150, "img": "img/desk.webp", "c": "home", "j": 105},
+  {"n": "كرسي مكتب أزرق", "d": "دوّار، مستعمل", "p": 50, "img": "img/officechair.webp", "c": "home", "j": 35},
+  {"n": "مكتبة كتب بيضاء", "d": "خشب، بدون الكتب", "p": 75, "img": "img/bookshelf.webp", "c": "home", "j": 55},
+  {"n": "سجادة يدوية", "d": "صوف، 2×3 متر", "p": 450, "img": "img/rug.webp", "c": "home", "j": 320},
+  {"n": "ثريا كريستال", "d": "كبيرة، حالة ممتازة", "p": 400, "img": "img/chandelier.webp", "c": "home", "j": 280},
+  {"n": "كرسي هزاز", "d": "خشب، مستعمل", "p": 85, "img": "img/rocking.webp", "c": "home", "j": 60},
+  {"n": "آيفون 13", "d": "مستعمل، 128 جيجا، بطارية 85%", "p": 330, "img": "img/iphone.webp", "c": "tech", "j": 230},
+  {"n": "سامسونج جالاكسي S22", "d": "مستعمل، 128 جيجا", "p": 270, "img": "img/galaxy.webp", "c": "tech", "j": 190},
+  {"n": "نوكيا 3310 الأصلي", "d": "قطعة تراثية، يعمل", "p": 35, "img": "img/nokia.webp", "c": "tech", "j": 25},
+  {"n": "ماك بوك برو 13 بوصة", "d": "موديل 2020، مستعمل", "p": 550, "img": "img/macbook.webp", "c": "tech", "j": 400},
+  {"n": "لابتوب ثينك باد", "d": "موديل قديم، مستعمل", "p": 130, "img": "img/laptop.webp", "c": "tech", "j": 90},
+  {"n": "آيباد", "d": "مستعمل، 64 جيجا", "p": 210, "img": "img/ipad.webp", "c": "tech", "j": 160},
+  {"n": "بلايستيشن 5", "d": "مستعمل، مع يد تحكم", "p": 380, "img": "img/ps5.webp", "c": "tech", "j": 370},
+  {"n": "نينتندو سويتش أحمر", "d": "مستعمل، مع يدي التحكم", "p": 200, "img": "img/switch.webp", "c": "tech", "j": 150},
+  {"n": "إكس بوكس سيريس X", "d": "مستعمل، مع يد تحكم", "p": 330, "img": "img/xbox.webp", "c": "tech", "j": 280},
+  {"n": "تلفاز LCD قديم", "d": "حوالي 32 بوصة، يعمل", "p": 45, "img": "img/tv.webp", "c": "tech", "j": 40},
+  {"n": "سماعات بوز عازلة للضجيج", "d": "مستعملة، حالة جيدة", "p": 95, "img": "img/headphones.webp", "c": "tech", "j": 65},
+  {"n": "كاميرا كانون 80D", "d": "مع عدسة، مستعملة", "p": 480, "img": "img/camera.webp", "c": "tech", "j": 340},
+  {"n": "طائرة درون مافيك 3", "d": "تصوير احترافي، مستعملة", "p": 1100, "img": "img/drone.webp", "c": "tech", "j": 850},
+  {"n": "ساعة أبل الجيل الأول", "d": "سوار معدني، مستعملة", "p": 60, "img": "img/smartwatch.webp", "c": "fash", "j": 45},
+  {"n": "سماعة بلوتوث", "d": "محمولة، مقاومة للماء", "p": 75, "img": "img/speaker.webp", "c": "tech", "j": 55},
+  {"n": "طابعة منزلية", "d": "حبر، مستعملة", "p": 60, "img": "img/printer.webp", "c": "tech", "j": 45},
+  {"n": "غسالة أمامية", "d": "8 كيلو، مستعملة", "p": 210, "img": "img/washer.webp", "c": "app", "j": 150},
+  {"n": "ثلاجة ببابين", "d": "مستعملة، تعمل جيداً", "p": 140, "img": "img/fridge.webp", "c": "app", "j": 130},
+  {"n": "ميكروويف", "d": "مستعمل، يعمل جيداً", "p": 35, "img": "img/microwave.webp", "c": "app", "j": 30},
+  {"n": "ماكينة إسبريسو", "d": "منزلية، مستعملة", "p": 140, "img": "img/espresso.webp", "c": "app", "j": 95},
+  {"n": "مكنسة روبوت رومبا", "d": "ذكية، مستعملة", "p": 70, "img": "img/vacuum.webp", "c": "app", "j": 60},
+  {"n": "عجانة كهربائية", "d": "مع وعاء، مستعملة", "p": 160, "img": "img/mixer.webp", "c": "app", "j": 110},
+  {"n": "محمصة خبز", "d": "جديدة", "p": 28, "img": "img/toaster.webp", "c": "app", "j": 18},
+  {"n": "مكيف هواء هاير", "d": "وحدة داخلية وخارجية، مستعمل", "p": 280, "img": "img/ac.webp", "c": "app", "j": 220},
+  {"n": "مروحة عمودية كبيرة", "d": "صناعية، مستعملة", "p": 55, "img": "img/fan.webp", "c": "app", "j": 35},
+  {"n": "ماكينة خياطة سنجر أثرية", "d": "مع الطاولة الحديدية", "p": 190, "img": "img/sewing.webp", "c": "app", "j": 135},
+  {"n": "دراجة جبلية تريك", "d": "بنظام تعليق كامل، مستعملة", "p": 650, "img": "img/bicycle.webp", "c": "lux", "j": 400},
+  {"n": "جهاز مشي", "d": "كهربائي، مستعمل", "p": 350, "img": "img/treadmill.webp", "c": "lux", "j": 250},
+  {"n": "أثقال دمبل", "d": "زوج، مستعملة", "p": 45, "img": "img/dumbbells.webp", "c": "lux", "j": 30},
+  {"n": "جيتار أكوستيك", "d": "خشب، مستعمل", "p": 120, "img": "img/guitar.webp", "c": "lux", "j": 85},
+  {"n": "بيانو عمودي ياماها", "d": "مع المقعد، مستعمل", "p": 2800, "img": "img/piano.webp", "c": "lux", "j": 2000},
+  {"n": "إكس بوكس الأصلي", "d": "جهاز 2001 القديم، مع يد تحكم", "p": 70, "img": "img/xbox1.webp", "c": "tech", "j": 40},
+  {"n": "ساعة رولكس صبمارينر", "d": "ستيل، أصلية، مستعملة", "p": 9500, "img": "img/watch.webp", "c": "fash", "j": 7000},
+  {"n": "حذاء نايكي إير فورس 1", "d": "أبيض، جديد", "p": 115, "img": "img/sneakers.webp", "c": "fash", "j": 80},
+  {"n": "حقيبة يد بيربري", "d": "أصلية، مستعملة", "p": 190, "img": "img/handbag.webp", "c": "fash", "j": 135},
+  {"n": "عربة أطفال كلاسيكية", "d": "قطعة قديمة مجدولة", "p": 150, "img": "img/stroller.webp", "c": "lux", "j": 105},
+  {"n": "تويوتا كورولا كلاسيك", "d": "موديل السبعينات، حالة جيدة", "img": "img/corolla_4.webp", "c": "car", "p": 6500, "j": 3500},
+  {"n": "هيونداي إلنترا 2014", "d": "مستعملة، أوتوماتيك", "img": "img/elantra_1.webp", "c": "car", "p": 6800, "j": 9000},
+  {"n": "لاندكروزر GR سبورت", "d": "موديل حديث، حالة ممتازة", "img": "img/landcruiser_2.webp", "c": "car", "p": 95000, "j": 95000},
+  {"n": "لاندكروزر قديم قصير", "d": "دفع رباعي، للبر", "img": "img/landcruiser_6.webp", "c": "car", "p": 15000, "j": 14000},
+  {"n": "تويوتا هايلوكس 2008", "d": "بيك أب ديزل، مستعمل", "img": "img/hilux_3.webp", "c": "car", "p": 10500, "j": 12000},
+  {"n": "كيا بيكانتو 2005", "d": "مستعملة، موفرة للوقود", "img": "img/picanto_1.webp", "c": "car", "p": 2600, "j": 4200},
+  {"n": "كيا بيكانتو GT لاين", "d": "موديل 2018، مستعملة", "img": "img/picanto_3.webp", "c": "car", "p": 9000, "j": 9200},
+  {"n": "فولكس فاجن بيتل زرقاء", "d": "كلاسيكية، تحتاج صيانة", "img": "img/beetle_3.webp", "c": "car", "p": 5500, "j": 4000},
+  {"n": "ياماها R6 حمراء", "d": "موديل قديم، 600cc", "img": "img/motorcycle_1.webp", "c": "car", "p": 3200, "j": 2800},
+  {"n": "فيسبا من الأربعينات", "d": "قطعة نادرة لهواة الجمع", "img": "img/vespa_1.webp", "c": "car", "p": 12000, "j": 6000},
+  {"n": "دراجة رباعية خضراء", "d": "مستعملة، للمبتدئين", "img": "img/atv_1.webp", "c": "car", "p": 1500, "j": 1100},
+  {"n": "ياماها بثلاث عجلات", "d": "من الثمانينات، نادرة", "img": "img/atv_3.webp", "c": "car", "p": 2300, "j": 1300},
+  {"n": "كنبة بيج مع وسائد", "d": "ثلاثة مقاعد، مستعملة", "img": "img/sofa_0.webp", "c": "home", "p": 220, "j": 155},
+  {"n": "كنبة سوداء مبطنة", "d": "تصميم عصري", "img": "img/sofa_1.webp", "c": "home", "p": 480, "j": 340},
+  {"n": "كنبة خشبية خضراء", "d": "طراز قديم، مجددة", "img": "img/sofa_4.webp", "c": "home", "p": 700, "j": 500},
+  {"n": "طاولة خشبية مع 4 كراسي", "d": "تصميم إسكندنافي", "img": "img/dining_5.webp", "c": "home", "p": 420, "j": 300},
+  {"n": "طاولة طعام كبيرة", "d": "خشب ثقيل مع كراسيها", "img": "img/dining_3.webp", "c": "home", "p": 850, "j": 600},
+  {"n": "مكتب خشبي فاخر", "d": "طراز ملكي، قطعة قديمة", "img": "img/desk_6.webp", "c": "home", "p": 1400, "j": 990},
+  {"n": "كرسي هيرمان ميلر أيرون", "d": "كرسي مكتب أصلي، مستعمل", "img": "img/officechair_7.webp", "c": "home", "p": 550, "j": 390},
+  {"n": "سجادة قديمة منقوشة", "d": "صوف، عمل يدوي", "img": "img/rug_2.webp", "c": "home", "p": 600, "j": 430},
+  {"n": "كرسي هزاز من الجلد", "d": "خشب محفور، قطعة قديمة", "img": "img/rocking_4.webp", "c": "home", "p": 450, "j": 320},
+  {"n": "مجمّد صغير أحمر", "d": "غطاءان علويان، مستعمل", "img": "img/fridge_4.webp", "c": "app", "p": 260, "j": 185},
+  {"n": "أول مكنسة رومبا", "d": "موديل قديم لهواة الجمع", "img": "img/vacuum_1.webp", "c": "app", "p": 40, "j": 30},
+  {"n": "آيفون 13 برو", "d": "أخضر، مستعمل، 128 جيجا", "img": "img/iphone_0.webp", "c": "tech", "p": 420, "j": 300},
+  {"n": "آيفون إير", "d": "حالة ممتازة", "img": "img/iphone_7.webp", "c": "tech", "p": 800, "j": 600},
+  {"n": "نوكيا 3310 الجديد", "d": "إصدار 2017، شريحتان", "img": "img/nokia_5.webp", "c": "tech", "p": 32, "j": 25},
+  {"n": "ماك بوك برو 2006", "d": "قديم جداً، يعمل", "img": "img/macbook_2.webp", "c": "tech", "p": 65, "j": 45},
+  {"n": "ماك بوك برو 16 بوصة", "d": "معالج M1 برو، مستعمل", "img": "img/macbook_3.webp", "c": "tech", "p": 1050, "j": 800},
+  {"n": "لابتوب ثينك باد صغير", "d": "قديم، من أيام زمان", "img": "img/laptop_1.webp", "c": "tech", "p": 45, "j": 30},
+  {"n": "نينتندو سويتش 2", "d": "مع القاعدة، شبه جديد", "img": "img/switch_6.webp", "c": "tech", "p": 430, "j": 360},
+  {"n": "إكس بوكس سيريس X وS معاً", "d": "الجهازان مع يدي تحكم", "img": "img/xbox_2.webp", "c": "tech", "p": 520, "j": 430},
+  {"n": "تلفاز LG مسطح", "d": "حوالي 42 بوصة، مستعمل", "img": "img/tv_2.webp", "c": "tech", "p": 110, "j": 75},
+  {"n": "تلفاز باناسونيك بلازما", "d": "55 بوصة، قديم", "img": "img/tv_4.webp", "c": "tech", "p": 140, "j": 90},
+  {"n": "سماعات رأس قديمة", "d": "سلكية، من السبعينات", "img": "img/headphones_0.webp", "c": "tech", "p": 40, "j": 30},
+  {"n": "درون مافيك برو", "d": "الجيل الأول، مستعملة", "img": "img/drone_3.webp", "c": "tech", "p": 330, "j": 230},
+  {"n": "سماعة JBL مضيئة", "d": "بلوتوث مع أضواء", "img": "img/speaker_4.webp", "c": "tech", "p": 120, "j": 85},
+  {"n": "طابعة مكتبية HP", "d": "طباعة ومسح وفاكس", "img": "img/printer_7.webp", "c": "tech", "p": 70, "j": 50},
+  {"n": "جسم كاميرا كانون 80D", "d": "بدون عدسة، مستعمل", "img": "img/camera_0.webp", "c": "tech", "p": 350, "j": 250},
+  {"n": "ثلاثة أجهزة آيباد", "d": "أحجام مختلفة، مستعملة", "img": "img/ipad_0.webp", "c": "tech", "p": 900, "j": 640},
+  {"n": "جيتار ياماها FG", "d": "خشب بلون داكن", "img": "img/guitar_2.webp", "c": "lux", "p": 280, "j": 200},
+  {"n": "أثقال حديد قديمة", "d": "زوج، 8 كيلو", "img": "img/dumbbells_6.webp", "c": "lux", "p": 30, "j": 20},
+  {"n": "حقيبة قش يدوية", "d": "صناعة يدوية", "img": "img/handbag_7.webp", "c": "fash", "p": 22, "j": 16},
+  {"n": "فيراري 458 إيطاليا", "d": "حمراء، مستعملة، حالة ممتازة", "img": "img/ferrari_0.webp", "c": "car", "p": 190000, "j": 175000},
+  {"n": "فيراري 458 صفراء", "d": "لون نادر، مستعملة", "img": "img/ferrari_1.webp", "c": "car", "p": 205000, "j": 185000},
+  {"n": "لامبورغيني هوراكان", "d": "بيضاء، مستعملة", "img": "img/lambo_0.webp", "c": "car", "p": 215000, "j": 195000},
+  {"n": "لامبورغيني هوراكان خضراء", "d": "حالة ممتازة", "img": "img/lambo_1.webp", "c": "car", "p": 225000, "j": 205000},
+  {"n": "رولز رويس فانتوم", "d": "الجيل الثامن، مستعملة", "img": "img/rolls_2.webp", "c": "car", "p": 330000, "j": 290000},
+  {"n": "رولز رويس فانتوم برتقالية", "d": "طلب خاص، حالة ممتازة", "img": "img/rolls_0.webp", "c": "car", "p": 420000, "j": 350000},
+  {"n": "طائرة هليكوبتر روبنسون R44", "d": "أربعة مقاعد، مستعملة", "img": "img/heli_2.webp", "c": "lux", "p": 330000, "j": 240000},
+  {"n": "يخت بمحرك", "d": "طابقان، مستعمل", "img": "img/yacht_1.webp", "c": "lux", "p": 280000, "j": 200000},
+  {"n": "قارب شراعي", "d": "للرحلات البحرية، مستعمل", "img": "img/yacht_0.webp", "c": "lux", "p": 65000, "j": 46100},
+  {"n": "دراجة مائية جت سكي", "d": "مستعملة، حالة جيدة", "img": "img/jetski_0.webp", "c": "lux", "p": 7500, "j": 5300},
+  {"n": "خاتم ألماس على شكل قلب", "d": "ذهب أبيض، حوالي قيراط", "img": "img/ring_0.webp", "c": "fash", "p": 3800, "j": 2700},
+  {"n": "تلسكوب سيليسترون احترافي", "d": "مع حامل متحرك", "img": "img/telescope_1.webp", "c": "lux", "p": 1600, "j": 1150},
+  {"n": "تلسكوب للهواة", "d": "مع حامل ثلاثي", "img": "img/telescope_0.webp", "c": "lux", "p": 220, "j": 155},
+  {"n": "آلة بينبول قديمة", "d": "من السبعينات، تعمل", "img": "img/pinball_0.webp", "c": "lux", "p": 2800, "j": 2000},
+  {"n": "طاولة بلياردو صغيرة", "d": "خشب، مستعملة", "img": "img/billiard_0.webp", "c": "lux", "p": 900, "j": 640},
+  {"n": "غرامافون نحاسي", "d": "يعمل بالذراع اليدوي", "img": "img/phono_0.webp", "c": "lux", "p": 240, "j": 170},
+  {"n": "مكعب روبيك", "d": "جديد", "img": "img/phono_1.webp", "c": "lux", "p": 9, "j": 6},
+  {"n": "جمل عربي", "d": "مدرّب وصحته ممتازة", "img": "img/camel_1.webp", "c": "lux", "p": 2500, "j": 1800},
+  {"n": "جاكيت جلد أسود", "d": "جلد طبيعي، مستعمل", "img": "img/jacket_1.webp", "c": "fash", "p": 160, "j": 115},
+  {"n": "جاكيت شمواه كحلي", "d": "حالة جيدة", "img": "img/jacket_2.webp", "c": "fash", "p": 75, "j": 55},
+  {"n": "نظارة راي بان وايفيرر", "d": "سوداء، أصلية", "img": "img/glasses_1.webp", "c": "fash", "p": 130, "j": 90},
+  {"n": "نظارة راي بان بنية", "d": "أصلية، مستعملة", "img": "img/glasses_0.webp", "c": "fash", "p": 85, "j": 60},
+  {"n": "حذاء بكعب عالٍ أسود", "d": "لامع، جديد", "img": "img/heels_1.webp", "c": "fash", "p": 95, "j": 65},
+  {"n": "عطر شانيل رقم 5", "d": "مع العلبة", "img": "img/perfume_1.webp", "c": "fash", "p": 165, "j": 115},
+  {"n": "حذاء دكتور مارتنز أسود", "d": "جلد، مستعمل", "img": "img/boots_0.webp", "c": "fash", "p": 80, "j": 55},
+  {"n": "حذاء دكتور مارتنز أحمر", "d": "جلد، حالة جيدة", "img": "img/boots_2.webp", "c": "fash", "p": 105, "j": 75},
+  {"n": "ساعة كاسيو F-91W", "d": "الساعة الرقمية الشهيرة، جديدة", "img": "img/casio_1.webp", "c": "fash", "p": 18, "j": 13},
+  {"n": "ساعتا أبل", "d": "بيضاء وسوداء، مستعملتان", "img": "img/smartwatch_0.webp", "c": "fash", "p": 280, "j": 200},
+  {"n": "تويوتا بريوس 2010", "d": "هايبرد، مستعملة", "img": "img/prius_2.webp", "c": "car", "p": 7000, "j": 9500},
+  {"n": "تويوتا بريوس الجيل الأول", "d": "موديل 2001، هايبرد", "img": "img/prius_0.webp", "c": "car", "p": 3000, "j": 3800},
+  {"n": "نيسان ليف 2013", "d": "كهربائية، مستعملة", "img": "img/leaf_0.webp", "c": "car", "p": 5000, "j": 5500},
+  {"n": "نيسان ليف 2018", "d": "كهربائية، حالة جيدة", "img": "img/leaf_1.webp", "c": "car", "p": 11000, "j": 10500},
+  {"n": "كيا بونجو قديم", "d": "بيك أب، مستعمل", "img": "img/bongo_1.webp", "c": "car", "p": 5500, "j": 7000},
+  {"n": "كيا بونجو مع صندوق تبريد", "d": "موديل حديث", "img": "img/bongo_0.webp", "c": "car", "p": 18000, "j": 17500},
+  {"n": "مرسيدس W123 حمراء", "d": "من الثمانينات، حالة جيدة", "img": "img/w123_1.webp", "c": "car", "p": 8500, "j": 4500},
+  {"n": "مرسيدس W123 خضراء", "d": "كلاسيكية، مجددة", "img": "img/w123_0.webp", "c": "car", "p": 11000, "j": 6000},
+  {"n": "سدر منسف لعشرة أشخاص", "d": "لحم بلدي وجميد", "img": "img/mansaf_2.webp", "c": "loc", "j": 100, "q": 141, "o": ["jo", "ps"]},
+  {"n": "منسف عائلي", "d": "يكفي أربعة أشخاص", "img": "img/mansaf_1.webp", "c": "loc", "j": 30, "q": 42, "o": ["jo", "ps"]},
+  {"n": "سدر كنافة", "d": "نابلسية ناعمة", "img": "img/kunafa_0.webp", "c": "loc", "j": 18, "q": 25},
+  {"n": "صحن كنافة", "d": "من محل حلويات", "img": "img/kunafa_1.webp", "c": "loc", "j": 2, "q": 3},
+  {"n": "دلة قهوة نحاسية مع فناجين", "d": "طقم جديد", "img": "img/dallah_1.webp", "c": "loc", "j": 35, "q": 49},
+  {"n": "دلال ومهباش قديم", "d": "قطع تراثية", "img": "img/dallah_2.webp", "c": "loc", "j": 90, "q": 127},
+  {"n": "تنكة زيت زيتون بلدي", "d": "16 كيلو، موسم 2026", "img": "img/oil_0.webp", "c": "loc", "j": 100, "q": 141},
+  {"n": "خروف بلدي", "d": "جاهز للأضحية", "img": "img/sheep_1.webp", "c": "loc", "j": 230, "q": 324},
+  {"n": "قطيع أغنام، 20 رأساً", "d": "بلدي عواسي", "img": "img/sheep_0.webp", "c": "loc", "j": 4200, "q": 5924},
+  {"n": "كبسة لحم عائلية", "d": "تكفي خمسة أشخاص", "img": "img/kabsa_1.webp", "c": "loc", "m": {"sa": 90, "ae": 95, "kw": 8, "qa": 95, "bh": 9, "om": 9}, "o": ["sa", "ae", "kw", "qa", "bh", "om"]},
+  {"n": "علبة تمر مجدول", "d": "كيلو، نخب أول", "img": "img/dates_2.webp", "c": "loc", "m": {"sa": 45, "ae": 50, "jo": 7}, "q": 12},
+  {"n": "طبق كشري", "d": "حجم كبير", "img": "img/koshary_2.webp", "c": "loc", "m": {"eg": 60}, "o": ["eg"]},
+  {"n": "توك توك", "d": "مستعمل، يعمل جيداً", "img": "img/tuktuk_0.webp", "c": "loc", "m": {"eg": 140000}, "o": ["eg"]},
+  {"n": "طاجين باللحم", "d": "يكفي شخصين", "img": "img/tagine_0.webp", "c": "loc", "m": {"ma": 120}, "o": ["ma"]},
+  {"n": "سمك مسكوف", "d": "سمكة كبيرة مشوية", "img": "img/masgouf_2.webp", "c": "loc", "m": {"iq": 45000}, "o": ["iq"]},
+  {"n": "صابون غار حلبي", "d": "كيلو، زيت زيتون وغار", "img": "img/soap_0.webp", "c": "loc", "m": {"sy": 600}, "q": 8},
+  {"n": "منقوشة زعتر", "d": "من الفرن", "img": "img/manakish_0.webp", "c": "loc", "m": {"lb": 2, "ps": 8, "sy": 100, "jo": 1}, "o": ["lb", "ps", "sy", "jo"]},
+  {"n": "ثوب فلسطيني مطرز", "d": "تطريز يدوي", "img": "img/thobe_2.webp", "c": "loc", "m": {"ps": 900, "jo": 180}, "o": ["ps", "jo"]},
+  {"n": "طبق كسكسي", "d": "يكفي أربعة أشخاص", "img": "img/couscous_2.webp", "c": "loc", "m": {"tn": 35, "dz": 1800, "ma": 130, "ly": 50}, "o": ["tn", "dz", "ma", "ly"]},
+  {"n": "لبان عُماني", "d": "كيلو، نخب أول", "img": "img/incense_0.webp", "c": "loc", "m": {"om": 12}, "q": 30},
+  {"n": "عقد لؤلؤ", "d": "صناعة يدوية", "img": "img/pearl_1.webp", "c": "loc", "m": {"bh": 180, "kw": 150, "qa": 1700, "ae": 1750}, "o": ["bh", "kw", "qa", "ae"]},
+  {"n": "مرطبان عسل سدر", "d": "كيلو، نخب أول", "img": "img/honey_1.webp", "c": "loc", "m": {"ye": 40, "sa": 220}, "q": 45}
 ];
 let ROUNDS = 10, SECONDS = 30, CAT = "all", MKT = "us";
 // الأسواق: الاسم، العلم، العملة، سعر صرف الدولار (25-12-2026)
@@ -605,7 +555,7 @@ function render(s) {
   if (s.phase === "reveal") h = `<div class="top"><span>جولة ${s.round} من ${s.total}</span><span>مجموعك ${me.score || 0}</span></div>${pic}<div class="price">${jd(s.price)}</div><p class="say">${say(me.guess, s.price)}</p>` +
     (isHost ? `<button id="go">${s.round < s.total ? "السلعة التالية" : "النتيجة النهائية"}</button>` : wait("ننتظر صاحب الغرفة ليكمل"));
   if (s.phase === "end") h = `<h2>${daily ? "تحدي اليوم" : "النتيجة النهائية"}</h2><p class="say">${esc(s.titles[myId] || "")}</p>${record ? `<p class="dbl">${record}</p>` : ""}<img id="card" alt="صورة نتيجتك" hidden><button id="sto" class="alt" disabled>شارك نتيجتك في الستوري</button>` + (isHost && !daily ? `<button id="go">لعبة جديدة</button>` : "") + `<button id="home" class="alt">الصفحة الرئيسية</button>`;
-  $("view").innerHTML = `<div class="card center">${h}</div><div class="card" id="list">${list(s)}</div>`;
+  $("view").innerHTML = `<div class="card center">${h}</div><div class="card" id="list">${list(s)}</div>${s.phase === "end" ? "" : `<p class="links"><a href="./">خروج</a></p>`}`;
   if ($("home")) $("home").onclick = () => location.replace(location.pathname);
   if ($("om")) $("om").onchange = () => { MKT = $("om").value; if (CAT === "loc" && MKT === "us") CAT = "all"; $("oc").innerHTML = cats().map(([k, t]) => `<option value="${k}"${k === CAT ? " selected" : ""}>${t}</option>`).join(""); push(); };
   if ($("oc")) $("oc").onchange = $("or").onchange = $("os").onchange = () => { CAT = $("oc").value; ROUNDS = +$("or").value; SECONDS = +$("os").value; push(); };
@@ -636,6 +586,8 @@ setInterval(() => {
   lastTick = l;
 }, 250);
 home();
+Exit.set(() => S && (S.phase === "guess" || S.phase === "reveal" || !solo && S.phase === "lobby"), () => solo ? "" : isHost ? "أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع" : "ستخرج من الغرفة، ويمكنك العودة بنفس الرابط");
+addEventListener("load", () => setTimeout(() => { const q = document.createElement("script"); q.src = "qrcode.js?v=5"; document.head.append(q); }, 1200));
 </script>
 </body>
 </html>

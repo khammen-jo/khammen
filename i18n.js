@@ -421,7 +421,14 @@ const I18N = {
 "المتصفح لا يسمح بالمايك. افتح الرابط من كروم أو سفاري": "This browser can't use the mic. Open the link in Chrome or Safari",
 "المايك مفتوح، أصحابك يسمعونك": "Mic is on, your friends can hear you",
 "اسمح للموقع باستخدام المايك ثم جرّب مرة أخرى": "Allow the site to use the mic, then try again",
-"لم نجد مايكاً يعمل على هذا الجهاز": "No working mic found on this device"
+"لم نجد مايكاً يعمل على هذا الجهاز": "No working mic found on this device",
+"هل تريد الخروج من اللعبة؟": "Leave the game?",
+"ستخسر تقدمك في هذه اللعبة": "You will lose your progress in this game",
+"لا، أكمل اللعب": "No, keep playing",
+"نعم، اخرج": "Yes, leave",
+"أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع": "You are the host. If you leave, the room ends for everyone",
+"ستخرج من الغرفة، ويمكنك العودة بنفس الرابط": "You will leave the room. You can come back with the same link",
+"خروج": "Exit"
 },
 "fr": {
 "تويوتا كورولا 2015": "Toyota Corolla 2015",
@@ -844,7 +851,14 @@ const I18N = {
 "المتصفح لا يسمح بالمايك. افتح الرابط من كروم أو سفاري": "Ce navigateur bloque le micro. Ouvre le lien dans Chrome ou Safari",
 "المايك مفتوح، أصحابك يسمعونك": "Micro activé, tes amis t'entendent",
 "اسمح للموقع باستخدام المايك ثم جرّب مرة أخرى": "Autorise le micro pour ce site, puis réessaie",
-"لم نجد مايكاً يعمل على هذا الجهاز": "Aucun micro trouvé sur cet appareil"
+"لم نجد مايكاً يعمل على هذا الجهاز": "Aucun micro trouvé sur cet appareil",
+"هل تريد الخروج من اللعبة؟": "Quitter le jeu ?",
+"ستخسر تقدمك في هذه اللعبة": "Tu perdras ta progression",
+"لا، أكمل اللعب": "Non, continuer",
+"نعم، اخرج": "Oui, quitter",
+"أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع": "Tu es l'hôte. Si tu quittes, la partie s'arrête pour tous",
+"ستخرج من الغرفة، ويمكنك العودة بنفس الرابط": "Tu quitteras la salle. Tu peux revenir avec le même lien",
+"خروج": "Quitter"
 },
 "es": {
 "تويوتا كورولا 2015": "Toyota Corolla 2015",
@@ -1267,7 +1281,14 @@ const I18N = {
 "المتصفح لا يسمح بالمايك. افتح الرابط من كروم أو سفاري": "Este navegador no permite el micro. Abre el enlace en Chrome o Safari",
 "المايك مفتوح، أصحابك يسمعونك": "Micro encendido, tus amigos te oyen",
 "اسمح للموقع باستخدام المايك ثم جرّب مرة أخرى": "Permite el micro en este sitio e inténtalo otra vez",
-"لم نجد مايكاً يعمل على هذا الجهاز": "No encontramos un micro en este dispositivo"
+"لم نجد مايكاً يعمل على هذا الجهاز": "No encontramos un micro en este dispositivo",
+"هل تريد الخروج من اللعبة؟": "¿Salir del juego?",
+"ستخسر تقدمك في هذه اللعبة": "Perderás tu progreso en esta partida",
+"لا، أكمل اللعب": "No, seguir jugando",
+"نعم، اخرج": "Sí, salir",
+"أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع": "Eres el anfitrión. Si sales, la sala termina para todos",
+"ستخرج من الغرفة، ويمكنك العودة بنفس الرابط": "Saldrás de la sala. Puedes volver con el mismo enlace",
+"خروج": "Salir"
 },
 "tr": {
 "تويوتا كورولا 2015": "Toyota Corolla 2015",
@@ -1690,7 +1711,14 @@ const I18N = {
 "المتصفح لا يسمح بالمايك. افتح الرابط من كروم أو سفاري": "Bu tarayıcı mikrofonu desteklemiyor. Bağlantıyı Chrome veya Safari'de aç",
 "المايك مفتوح، أصحابك يسمعونك": "Mikrofon açık, arkadaşların seni duyuyor",
 "اسمح للموقع باستخدام المايك ثم جرّب مرة أخرى": "Siteye mikrofon izni ver, sonra tekrar dene",
-"لم نجد مايكاً يعمل على هذا الجهاز": "Bu cihazda çalışan mikrofon bulunamadı"
+"لم نجد مايكاً يعمل على هذا الجهاز": "Bu cihazda çalışan mikrofon bulunamadı",
+"هل تريد الخروج من اللعبة؟": "Oyundan çıkılsın mı?",
+"ستخسر تقدمك في هذه اللعبة": "Bu oyundaki ilerlemen kaybolacak",
+"لا، أكمل اللعب": "Hayır, devam et",
+"نعم، اخرج": "Evet, çık",
+"أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع": "Oda sahibisin. Çıkarsan oda herkes için kapanır",
+"ستخرج من الغرفة، ويمكنك العودة بنفس الرابط": "Odadan çıkacaksın. Aynı bağlantıyla dönebilirsin",
+"خروج": "Çıkış"
 }
 };
 const I18P = [["^جولة (\\d+) من (\\d+)$", ["Round $1 of $2", "Manche $1 sur $2", "Ronda $1 de $2", "Tur $1 / $2"]], ["^مجموعك (\\d+)$", ["Your total $1", "Ton total $1", "Tu total $1", "Toplamın $1"]], ["^(\\d+) نقطة$", ["$1 pts", "$1 pts", "$1 pts", "$1 puan"]], ["^(\\d+) ثانية$", ["$1 seconds", "$1 secondes", "$1 segundos", "$1 saniye"]], ["^(\\d+) جولات$", ["$1 rounds", "$1 manches", "$1 rondas", "$1 tur"]], ["^(\\d+) \\((\\d+) جولات\\)$", ["$1 ($2 rounds)", "$1 ($2 manches)", "$1 ($2 rondas)", "$1 ($2 tur)"]], ["^أفضل نتيجة لك: (\\d+) \\((\\d+) جولات\\)$", ["Your best: $1 ($2 rounds)", "Ton record : $1 ($2 manches)", "Tu récord: $1 ($2 rondas)", "En iyi skorun: $1 ($2 tur)"]], ["^تحدي اليوم (.+)$", ["Daily challenge $1", "Défi du jour $1", "Reto del día $1", "Günün mücadelesi $1"]], ["^(\\d+) أيام متتالية$", ["$1-day streak", "$1 jours d'affilée", "$1 días seguidos", "$1 gün üst üste"]], ["^لعبت تحدي اليوم وجمعت (\\d+) نقطة\\. عد غداً!$", ["You played today's challenge and scored $1. Come back tomorrow!", "Défi du jour joué : $1 points. Reviens demain !", "Ya jugaste el reto de hoy: $1 puntos. ¡Vuelve mañana!", "Bugünün mücadelesinde $1 puan topladın. Yarın gel!"]], ["^تعال وخمّن السعر معنا! الكود (\\w+)$", ["Come guess the price with us! Code $1", "Viens deviner le prix avec nous ! Code $1", "¡Ven a adivinar el precio con nosotros! Código $1", "Gel fiyatı birlikte tahmin edelim! Kod $1"]], ["^مشكلة في الاتصال: (.+)$", ["Connection problem: $1", "Problème de connexion : $1", "Problema de conexión: $1", "Bağlantı sorunu: $1"]]];
