@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خمّن السعر</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,Tahoma,sans-serif;background:#0f3d3e;color:#17302f;min-height:100vh;padding:16px;display:flex;justify-content:center}
+#app{width:100%;max-width:440px}
+h1{color:#ffd166;text-align:center;margin:10px 0 16px;font-size:30px}
+.card{background:#fffaf0;border-radius:18px;padding:18px;margin-bottom:14px}
+.center{text-align:center}
+input{width:100%;padding:14px;font-size:20px;border:2px solid #b9cbc6;border-radius:12px;text-align:center;margin:8px 0;background:#fff;color:#17302f}
+button{width:100%;padding:14px;font-size:18px;font-weight:700;border:0;border-radius:12px;background:#e4572e;color:#fff;margin-top:8px}
+button.alt{background:#17706e}
+button:disabled{opacity:.5}
+.code{font-size:44px;font-weight:800;letter-spacing:8px;direction:ltr}
+.pic{font-size:100px;line-height:1.25}
+.pic img{max-width:100%;max-height:240px;border-radius:12px}
+.price{font-size:36px;font-weight:800;color:#c23f19}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #e5dfd0}
+.row:last-child{border:0}
+.top{display:flex;justify-content:space-between;font-weight:700}
+.muted{color:#5c706d;font-size:14px;margin-top:6px}
+#msg{color:#ffd166;text-align:center;min-height:24px}
+</style>
+</head>
+<body>
+<div id="app"><h1>خمّن السعر</h1><div id="view"></div><p id="msg"></p></div>
+<script>
+// ====== السلع: عدّل عليها كما تريد ======
+// n الاسم، d الوصف، p السعر بالدولار (تقديري)، e رمز، img رابط صورة (اختياري)
+const ITEMS = [
+  {n:"دراجة هوائية للكبار", d:"مستعملة، 21 سرعة، حالة جيدة", p:100, e:"🚲", img:""},
+  {n:"غسالة أوتوماتيك 8 كيلو", d:"مستعملة سنتين، تعمل جيداً", p:180, e:"🧺", img:""},
+  {n:"كنبة ثلاثة مقاعد", d:"قماش، مستعملة ونظيفة", p:130, e:"🛋️", img:""},
+  {n:"شاشة ذكية 55 بوصة", d:"4K، مستعملة سنة", p:250, e:"📺", img:""},
+  {n:"جيتار أكوستيك", d:"للمبتدئين، مع حقيبة", p:70, e:"🎸", img:""},
+  {n:"حاسوب محمول للدراسة", d:"ذاكرة 8 جيجا، قرص SSD 256، مستعمل", p:280, e:"💻", img:""},
+  {n:"كاميرا احترافية", d:"مستعملة، مع عدسة وشاحن", p:370, e:"📷", img:""},
+  {n:"طاولة طعام", d:"خشب، مع 6 كراسي، مستعملة", p:240, e:"🪑", img:""},
+  {n:"مكيف هواء 1 طن", d:"مستعمل سنتين، تبريد فقط", p:200, e:"❄️", img:""},
+  {n:"سماعات بلوتوث", d:"عازلة للضجيج، جديدة", p:65, e:"🎧", img:""},
+  {n:"ثلاجة ببابين", d:"مستعملة 3 سنوات", p:310, e:"🧊", img:""},
+  {n:"سكوتر كهربائي", d:"مستعمل، بطارية جيدة", p:210, e:"🛴", img:""},
+  {n:"ساعة ذكية", d:"مستعملة، مع الشاحن", p:85, e:"⌚", img:""},
+  {n:"عربة أطفال", d:"قابلة للطي، مستعملة ونظيفة", p:55, e:"👶", img:""},
+  {n:"جهاز ألعاب مع يدي تحكم", d:"مستعمل، سعة 1 تيرا", p:350, e:"🎮", img:""}
+];
+const ROUNDS = 10, SECONDS = 30;
+
+// ====== اللعبة ======
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const msg = t => $("msg").textContent = t || "";
+const store = (k, v) => { try { return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); } catch (e) { return null; } };
+const myId = store("id") || Math.random().toString(36).slice(2);
+store("id", myId);
+const PRE = "khammen-jo-";
+let peer, isHost = false, code = "", myName = "", S = null, lastKey = "", endAt = 0;
+let conn = null, retry = null;                         // للضيف
+let conns = new Map(), players = [], deck = [], G = {phase: "lobby", round: 0}; // لصاحب الغرفة
+
+function home() {
+  const c = location.hash.slice(1).toUpperCase();
+  $("view").innerHTML = `<div class="card">
+    <input id="name" maxlength="15" placeholder="اسمك">
+    <input id="code" maxlength="5" placeholder="كود الغرفة" value="${esc(c)}">
+    <button id="join">ادخل الغرفة</button>
+    <button id="make" class="alt">أنشئ غرفة جديدة</button></div><p style="color:#cfe3de;text-align:center;font-size:14px">الأسعار تقديرية وللتسلية فقط</p>`;
+  const go = f => () => {
+    myName = $("name").value.trim();
+    if (!myName) return msg("اكتب اسمك أولاً");
+    if (!window.Peer) return msg("لم يتم تحميل مكتبة الاتصال، تأكد من الإنترنت وحدّث الصفحة");
+    f();
+  };
+  $("make").onclick = go(host);
+  $("join").onclick = go(() => {
+    code = $("code").value.trim().toUpperCase();
+    if (code.length !== 5) return msg("الكود من 5 خانات");
+    guest();
+  });
+}
+function lock() { document.querySelectorAll("#view button").forEach(b => b.disabled = true); }
+
+// --- صاحب الغرفة ---
+function host() {
+  lock(); msg("لحظة من فضلك...");
+  const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  code = Array.from({length: 5}, () => abc[Math.floor(Math.random() * abc.length)]).join("");
+  peer = new Peer(PRE + code);
+  peer.on("open", () => {
+    if (isHost) return msg("");
+    isHost = true; msg("");
+    players = [{id: myId, name: myName, score: 0, on: true}];
+    setInterval(tick, 300);
+    push();
+  });
+  peer.on("connection", c => {
+    c.on("data", m => onGuest(c, m));
+    c.on("close", () => {
+      const id = conns.get(c); conns.delete(c);
+      if ([...conns.values()].includes(id)) return;
+      const p = players.find(p => p.id === id);
+      if (p) p.on = false;
+      push();
+    });
+  });
+  peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
+  peer.on("error", e => {
+    if (e.type === "unavailable-id" && !isHost) { peer.destroy(); return host(); }
+    msg("مشكلة في الاتصال: " + e.type);
+    if (!isHost) document.querySelectorAll("#view button").forEach(b => b.disabled = false);
+  });
+}
+function onGuest(c, m) {
+  if (!m || typeof m !== "object") return;
+  if (m.t === "join") {
+    const id = String(m.id).slice(0, 30);
+    conns.set(c, id);
+    const p = players.find(p => p.id === id);
+    if (p) p.on = true;
+    else players.push({id, name: String(m.name).slice(0, 15), score: 0, on: true});
+    push();
+  }
+  if (m.t === "guess") takeGuess(conns.get(c), Number(m.v));
+}
+function takeGuess(id, v) {
+  const p = players.find(p => p.id === id);
+  if (G.phase !== "guess" || !p || p.guess != null || !(v > 0 && v < 1e7)) return;
+  p.guess = v;
+  if (players.every(p => !p.on || p.guess != null)) reveal(); else push();
+}
+function start() {
+  deck = ITEMS.slice();
+  for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  deck = deck.slice(0, ROUNDS);
+  players = players.filter(p => p.on);
+  players.forEach(p => p.score = 0);
+  G.round = 0; next();
+}
+function next() {
+  if (G.round >= deck.length) { G.phase = "end"; return push(); }
+  G.round++; G.phase = "guess"; G.end = Date.now() + SECONDS * 1000;
+  players.forEach(p => { p.guess = null; p.pts = 0; });
+  push();
+}
+function tick() { if (G.phase === "guess" && Date.now() >= G.end) reveal(); }
+function reveal() {
+  const price = deck[G.round - 1].p;
+  const err = p => Math.abs(p.guess - price);
+  const best = Math.min(...players.filter(p => p.guess != null).map(err));
+  players.forEach(p => {
+    if (p.guess == null) return;
+    p.pts = Math.max(0, Math.round(100 * (1 - err(p) / price))) + (err(p) === best ? 50 : 0);
+    p.score += p.pts;
+  });
+  G.phase = "reveal"; push();
+}
+function push() {
+  const show = G.phase === "reveal", it = deck[G.round - 1];
+  const s = {
+    phase: G.phase, round: G.round, total: deck.length,
+    left: G.phase === "guess" ? Math.max(0, G.end - Date.now()) : 0,
+    item: it && {n: it.n, d: it.d, e: it.e, img: it.img},
+    price: show ? it.p : null,
+    players: players.map(p => ({id: p.id, name: p.name, score: p.score, on: p.on, done: p.guess != null, guess: show ? p.guess : null, pts: show ? p.pts : 0}))
+  };
+  conns.forEach((id, c) => { if (c.open) c.send(s); });
+  render(s);
+}
+
+// --- الضيف ---
+function guest() {
+  lock(); msg("جارٍ دخول الغرفة...");
+  peer = new Peer();
+  peer.on("open", connect);
+  peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
+  peer.on("error", e => {
+    if (e.type === "peer-unavailable" && !S) { peer.destroy(); clearInterval(retry); retry = null; home(); $("name").value = myName; $("code").value = code; return msg("لم نجد الغرفة، تأكد من الكود"); }
+    msg("مشكلة في الاتصال، نحاول مرة أخرى...");
+  });
+  retry = setInterval(() => { if ((!conn || !conn.open) && !peer.disconnected && !peer.destroyed) connect(); }, 8000);
+}
+function connect() {
+  if (conn && conn.open) return;
+  if (conn) conn.close();
+  const c = conn = peer.connect(PRE + code, {reliable: true});
+  c.on("open", () => { msg(""); c.send({t: "join", id: myId, name: myName}); });
+  c.on("data", s => { if (c === conn) render(s); });
+  c.on("close", () => { if (c === conn) msg("انقطع الاتصال، نحاول العودة..."); });
+}
+function sendGuess() {
+  const t = $("g").value.trim().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace("٫", ".").replace(/[,٬]/g, "");
+  const v = Number(t);
+  if (!(v > 0 && v < 1e7)) return msg("اكتب رقماً صحيحاً");
+  if (!isHost && !(conn && conn.open)) return msg("لم يعد الاتصال بعد، جرّب بعد قليل");
+  msg("");
+  if (isHost) takeGuess(myId, v); else conn.send({t: "guess", v});
+}
+
+// --- العرض ---
+const jd = n => Number(n).toLocaleString("en") + " دولار";
+function list(s) {
+  const a = s.players.slice().sort((x, y) => s.phase === "reveal" ? y.pts - x.pts : y.score - x.score);
+  return a.map((p, i) => {
+    let r = p.score + " نقطة";
+    if (s.phase === "lobby") r = p.on ? "جاهز" : "غادر";
+    if (s.phase === "guess") r = p.done ? "خمّن" : p.on ? "يفكر..." : "غادر";
+    if (s.phase === "reveal") r = (p.guess == null ? "لم يخمّن" : jd(p.guess)) + " | +" + p.pts;
+    return `<div class="row"><b>${s.phase === "end" ? (["🥇", "🥈", "🥉"][i] || i + 1) + " " : ""}${esc(p.name)}</b><span>${r}</span></div>`;
+  }).join("");
+}
+function render(s) {
+  S = s;
+  const me = s.players.find(p => p.id === myId) || {};
+  endAt = Date.now() + s.left;
+  const key = s.phase + s.round + !!me.done;
+  if (key === lastKey && $("list")) { $("list").innerHTML = list(s); return; }
+  lastKey = key; msg("");
+  const wait = t => `<p class="muted">${t}</p>`;
+  const pic = s.item ? `<div class="pic">${s.item.img ? `<img src="${esc(s.item.img)}" alt="">` : esc(s.item.e)}</div><h2>${esc(s.item.n)}</h2><p>${esc(s.item.d)}</p>` : "";
+  let h = "";
+  if (s.phase === "lobby") h = `<p>كود الغرفة</p><div class="code">${esc(code)}</div>
+    <button id="share" class="alt">أرسل الرابط عبر واتساب</button>` + (isHost ? `<button id="go">ابدأ اللعب</button>` + wait("أبقِ صفحتك مفتوحة طوال اللعبة، لأن الغرفة تعمل من هاتفك") : wait("ننتظر صاحب الغرفة ليبدأ"));
+  if (s.phase === "guess") h = `<div class="top"><span>جولة ${s.round} من ${s.total}</span><span id="clock"></span></div>${pic}` +
+    (me.done ? wait("وصل تخمينك، ننتظر الباقين") : `<input id="g" inputmode="decimal" placeholder="كم السعر بالدولار؟"><button id="send">ثبّت التخمين</button>`);
+  if (s.phase === "reveal") h = `<div class="top"><span>جولة ${s.round} من ${s.total}</span><span>مجموعك ${me.score || 0}</span></div>${pic}<div class="price">${jd(s.price)}</div>` +
+    (isHost ? `<button id="go">${s.round < s.total ? "السلعة التالية" : "النتيجة النهائية"}</button>` : wait("ننتظر صاحب الغرفة ليكمل"));
+  if (s.phase === "end") h = `<h2>النتيجة النهائية</h2>` + (isHost ? `<button id="go">لعبة جديدة</button>` : "");
+  $("view").innerHTML = `<div class="card center">${h}</div><div class="card" id="list">${list(s)}</div>`;
+  if ($("go")) $("go").onclick = s.phase === "reveal" ? next : start;
+  if ($("send")) { $("send").onclick = sendGuess; $("g").onkeydown = e => { if (e.key === "Enter") sendGuess(); }; }
+  if ($("share")) $("share").onclick = () => {
+    const link = location.href.split("#")[0] + "#" + code;
+    window.open("https://wa.me/?text=" + encodeURIComponent("تعال وخمّن السعر معنا! الكود " + code + "\n" + link), "_blank");
+  };
+}
+setInterval(() => { if ($("clock")) $("clock").textContent = "⏱ " + Math.max(0, Math.ceil((endAt - Date.now()) / 1000)); }, 250);
+home();
+</script>
+</body>
+</html>
