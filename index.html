@@ -8,8 +8,12 @@
 <script>if (/^#\w{5}$/.test(location.hash)) location.replace("price.html" + location.hash); else if (/^#\w{6}$/.test(location.hash)) location.replace("laser.html" + location.hash); else if (/^#\w{4}$/.test(location.hash)) location.replace("play.html" + location.hash);</script>
 <link rel="preload" href="lalezar-ar.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#0b2f30">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon/192.png">
+<link rel="apple-touch-icon" href="icon/180.png">
+<meta name="apple-mobile-web-app-title" content="خمّن">
 <link rel="prefetch" href="play.html">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <div id="app" class="hub"><h1 hidden>خمّن</h1><div id="view"></div><p id="msg"></p></div>
@@ -28,8 +32,10 @@ let G = "ar"; try { G = JSON.parse(localStorage.getItem("kh-lang")) || (navigato
 if (!T[G]) G = "en";
 const t = T[G], $ = id => document.getElementById(id);
 document.documentElement.lang = G; document.documentElement.dir = G === "ar" ? "rtl" : "ltr"; document.querySelector("h1").textContent = t[6];
+const I = {ar: ["ثبّت خمّن على هاتفك", "إخفاء"], en: ["Install the app", "Hide"], fr: ["Installer l'appli", "Masquer"], es: ["Instalar la app", "Ocultar"], tr: ["Uygulamayı yükle", "Gizle"]}[G];
 const tag = g => g.page ? "هاتف واحد" : g.solo ? "وحدك أو أصحابك" : "مع أصحابك";
 $("view").innerHTML = `<header class="hd"><div class="logo">${t[6]}</div><button id="cube" type="button" aria-label="${t[7]}" title="${t[7]}"><span class="cb">${["🏷️", "🕵️", "🎨", "🌍", "🧠", "✍️"].map(x => `<i>${x}</i>`).join("")}</span></button><select id="lang" aria-label="Language">${Object.entries({ar: "العربية", en: "English", fr: "Français", es: "Español", tr: "Türkçe"}).map(([k, n]) => `<option value="${k}"${k === G ? " selected" : ""}>${n}</option>`).join("")}</select></header>
+<div id="ins" hidden><button id="insb" type="button">📲 ${I[0]}</button><button id="insx" type="button" aria-label="${I[1]}">✕</button></div>
 <a class="lz" href="laser.html"><img src="laser/r.webp" alt=""><span><b>${t[11]}</b><small>${t[12]}</small></span><em>${t[13]}</em></a>
 <div class="top2"><a href="price.html" style="--k:#e4572e"><span class="ic">🏷️</span><span><b>${t[0]}</b><small>${t[8]}</small></span></a><a href="play.html?pub=1" style="--k:#1583a8"><span class="ic">🌐</span><span><b>${t[9]}</b><small>${t[10]}</small></span></a></div>
 <p class="gt">${t[5]}</p>
@@ -42,6 +48,22 @@ $("cube").onclick = () => {
   $("cube").classList.add("go"); setTimeout(() => { location.href = x === "price" ? "price.html" : "play.html?g=" + x; }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 750);
 };
 addEventListener("pageshow", () => $("cube").classList.remove("go"));
+// التثبيت على الشاشة الرئيسية
+(() => {
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent), inapp = /Instagram|FBAN|FBAV|Snapchat|TikTok|musical_ly/i.test(navigator.userAgent); let ev = null, hid = false;
+  try { hid = Date.now() - (localStorage.getItem("kh-ins") || 0) < 6048e5; } catch (e) {}
+  if (matchMedia("(display-mode:standalone)").matches || navigator.standalone || hid) return;
+  const S = {ar: ["ثبّت خمّن على هاتفك", "تمام", ios ? ["اضغط زر المشاركة ⬆️ في سفاري", "انزل واختر «إضافة إلى الشاشة الرئيسية»", "اضغط «إضافة»"] : ["اضغط النقاط الثلاث ⋮ أعلى كروم", "اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»", "اضغط «تثبيت»"], "افتح الرابط أولاً من كروم أو سفاري، لأن هذا التطبيق لا يسمح بالتثبيت."],
+    en: [I[0], "OK", ios ? ["Tap Share ⬆️ in Safari", "Choose Add to Home Screen", "Tap Add"] : ["Tap ⋮ at the top of Chrome", "Choose Install app or Add to Home screen", "Tap Install"], "Open this link in Chrome or Safari first."]}, s = S[G] || S.en;
+  if (/Mobi|Android/i.test(navigator.userAgent) || ios) $("ins").hidden = false;
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); ev = e; $("ins").hidden = false; }); addEventListener("appinstalled", () => { $("ins").hidden = true; });
+  $("insx").onclick = () => { $("ins").hidden = true; try { localStorage.setItem("kh-ins", Date.now()); } catch (e) {} };
+  $("insb").onclick = async () => {
+    if (ev) { const e = ev; ev = null; e.prompt(); await e.userChoice; return; }
+    const d = document.createElement("div"); d.className = "ask"; d.innerHTML = `<div class="card center" role="dialog" aria-modal="true"><img src="icon/192.png" alt="" width="84" height="84" style="border-radius:20px"><h2>${s[0]}</h2>${inapp ? `<p>${s[3]}</p>` : `<ol class="how">${s[2].map(x => `<li>${x}</li>`).join("")}</ol>`}<button type="button">${s[1]}</button></div>`;
+    document.body.append(d); d.onclick = e => { if (e.target === d || e.target.tagName === "BUTTON") d.remove(); };
+  };
+})();
 $("jf").onsubmit = e => {
   e.preventDefault(); const c = $("code").value.trim().toUpperCase();
   if (c.length === 5) location.href = "price.html#" + c; else if (c.length === 6) location.href = "laser.html#" + c; else if (c.length === 4) location.href = "play.html#" + c; else $("code").focus();
