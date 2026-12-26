@@ -6,18 +6,19 @@
 <title>خمّن | ألعاب مع أصحابك</title>
 <link rel="preload" href="lalezar-ar.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#0b2f30">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
 <div id="app"><h1 id="ttl">خمّن</h1><div id="view"></div><p id="msg" role="status"></p></div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="ui.js?v=7"></script>
-<script src="snd.js?v=7"></script>
-<script src="voice.js?v=7"></script>
-<script src="games.js?v=7"></script>
-<script src="data.js?v=7"></script>
-<script src="places.js?v=7"></script>
+<script src="ui.js?v=8"></script>
+<script src="snd.js?v=8"></script>
+<script src="voice.js?v=8"></script>
+<script src="games.js?v=8"></script>
+<script src="data.js?v=8"></script>
+<script src="places.js?v=8"></script>
+<script src="quiz.js?v=8"></script>
 <script>
 const $ = id => document.getElementById(id), V = $("view");
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -68,7 +69,7 @@ function home() {
   if ($("make")) $("make").onclick = go(host);
   if ($("join")) $("join").onclick = go(() => { code = c; guest(); });
   if ($("solo")) $("solo").onclick = () => { isHost = solo = true; players = [{id: myId, name: "أنت", score: 0, pts: 0, on: true}]; setInterval(tick, 300); start(); };
-  if ($("num")) $("num").onclick = num;
+  if ($("num")) $("num").onclick = () => { $("num").disabled = true; Promise.race([Bank.load(), new Promise(r => setTimeout(r, 6000))]).then(num); };
   V.querySelectorAll("[data-p]").forEach(b => b.onclick = () => heads(b.dataset.p));
 }
 
@@ -96,7 +97,7 @@ function fromGuest(c, m) {
     if (!pub && Kick.refuse(m, c)) return;
     const id = String(m.id).slice(0, 30), p = players.find(p => p.id === id);
     if (pub && !(p && p.on) && players.filter(p => p.on).length >= 8) return c.send({full: 1});
-    conns.set(c, id);
+    conns.set(c, id); Seen.join(m.seen);
     if (p) p.on = true;
     else { if (players.length >= 20) return; players.push({id, name: pub ? nick(id) : String(m.name).slice(0, 15), score: 0, pts: 0, on: true}); }
     push(); Voice.sync(); if (strokes.length && G.phase === "play") c.send({st: strokes, all: 1}); return;
@@ -132,12 +133,16 @@ function tick() {
   if (pub && isHost && (G.phase === "reveal" || G.phase === "end")) { if (!G.nx) G.nx = Date.now() + (G.phase === "end" ? 8000 : 4500); else if (Date.now() >= G.nx) return G.phase === "end" ? pubStart() : next(); }
   if (G.phase === "play" && G.end && Date.now() >= G.end) reveal();
 }
-// اختيار بدون تكرار حتى تنتهي القائمة
-function fresh(k, list) {
-  const u = seen[k] = seen[k] || new Set(); if (u.size >= list.length) u.clear();
-  let i; do i = rnd(list.length); while (u.has(i)); u.add(i); return list[i];
-}
+// اختيار بدون تكرار: لا نعيد ما شاهده أي لاعب في الغرفة حتى تنتهي القائمة
+const txt = x => Array.isArray(x) ? x[x.length > 2 ? 0 : x.length - 1] + (x.length === 2 ? "/" + x[0] : "") : x.f || x;
+function fresh(k, list) { const x = pickNew(k, list, txt); R.id = k + ":" + txt(x); return x; }
+function letter() { const u = seen.l = seen.l || new Set(); if (u.size >= LETTERS.length) u.clear(); let l; do l = one(LETTERS); while (u.has(l)); u.add(l); return l; }
+let waiting = false;
 function start() {
+  if (Bank.ready()) return begin(); if (waiting) return; waiting = true; msg("نجهّز أسئلة جديدة...");
+  Promise.race([Bank.load(), new Promise(r => setTimeout(r, 6000))]).then(() => { waiting = false; if (isHost) { msg(""); begin(); } });
+}
+function begin() {
   const g = GAMES[gid]; players = players.filter(p => p.on);
   if (!solo && !pub && players.length < g.min) { push(); return msg("تحتاج هذه اللعبة إلى " + (g.min === 2 ? "لاعبَين" : g.min + " لاعبين") + " على الأقل"); }
   players.forEach(p => { p.score = 0; });
@@ -156,9 +161,9 @@ function next() {
   G.round++; G.phase = "play"; G.first = ""; G.feed = []; strokes = [];
   players.forEach(p => { p.a = null; p.draft = null; p.pts = 0; });
   const k = gid; R = {ids: on.map(p => p.id)};
-  if (k === "trivia") { const x = fresh(k, TRIVIA); R.q = x[0]; R.o = mix(x.slice(1)); R.c = R.o.indexOf(x[1]); }
-  if (k === "where") { const x = fresh(k, PLACES); R.q = "أين هذا المكان؟"; R.img = x.f; R.o = mix([x.n, ...mix(PLACES.filter(y => y !== x)).slice(0, 3).map(y => y.n)]); R.c = R.o.indexOf(x.n); }
-  if (k === "hilo") {
+  if (k === "trivia") { const own = TRIVIA.filter(x => !Seen.has(k + ":" + x[0])), z = Bank.ready() && (!own.length || Math.random() < .88) && Bank.trivia(); if (z) Object.assign(R, z); else { const x = fresh(k, TRIVIA); R.q = x[0]; R.o = mix(x.slice(1)); R.c = R.o.indexOf(x[1]); } }
+  if (k === "where") { const own = PLACES.filter(y => !Seen.has(k + ":" + y.f)), z = Bank.ready() && (!own.length || Math.random() < .75) && Bank.where(); if (z) Object.assign(R, z); else { const x = fresh(k, PLACES); R.q = "أين هذا المكان؟"; R.img = x.f; R.o = mix([x.n, ...mix(PLACES.filter(y => y !== x)).slice(0, 3).map(y => y.n)]); R.c = R.o.indexOf(x.n); } }
+  const hz = k === "hilo" && Bank.ready() && Math.random() < .93 && Bank.hilo(); if (hz) Object.assign(R, hz); else if (k === "hilo") {
     const f = one(Object.keys(FACTS)), F = FACTS[f]; let a, b;
     do { a = one(F.a); b = one(F.a); } while (a === b || (f === "year" ? Math.abs(a[1] - b[1]) < 2 : Math.max(a[1], b[1]) / Math.min(a[1], b[1]) < 1.08) || G.pair === a[0] + b[0]);
     G.pair = a[0] + b[0]; R.q = F.h; R.o = [a[0], b[0]]; R.c = a[1] > b[1] ? 0 : 1; R.x = [a, b].map(y => fmt(y[1], f) + (F.u ? " " + F.u : ""));
@@ -166,14 +171,14 @@ function next() {
   if (k === "rather") { R.q = "لو خيّروك..."; R.o = mix(fresh(k, RATHER)); }
   if (k === "who") R.q = "من أكثر واحد ممكن أن " + fresh(k, WHO);
   if (k === "fam") R.q = fresh(k, FAM);
-  if (k === "word") { const x = fresh(k, WORDS); R.q = x[0]; R.w = x[1]; const l = [...x[1].replace(/ /g, "")]; do R.l = mix(l); while (l.length > 2 && R.l.join("") === l.join("")); }
-  if (k === "stop") R.q = fresh(k, LETTERS);
+  if (k === "word") { const own = WORDS.filter(x => !Seen.has(k + ":" + txt(x))), z = Bank.ready() && (!own.length || Math.random() < .7) && Bank.word(), x = z || fresh(k, WORDS); if (z) R.id = "word:" + z[1]; R.q = x[0]; R.w = x[1]; const l = [...x[1].replace(/ /g, "")]; do R.l = mix(l); while (l.length > 2 && R.l.join("") === l.join("")); }
+  if (k === "stop") R.q = letter();
   if (k === "draw") { R.w = fresh(k, DRAW); const o = G.order.filter(id => R.ids.includes(id)); on.forEach(p => { if (!o.includes(p.id)) { o.push(p.id); G.order.push(p.id); } }); R.drawer = o[(G.round - 1) % o.length]; }
   if (k === "odd") {
     R.cat = one(Object.keys(PACKS)); R.w = fresh(R.cat, PACKS[R.cat]); R.odd = one(R.ids); R.words = mix([R.w, ...mix(PACKS[R.cat].filter(w => w !== R.w)).slice(0, 5)]);
     const o = mix(R.ids); R.ask = o.map((id, i) => who(id).name + " يسأل " + who(o[(i + 1) % o.length]).name);
   }
-  G.end = G.secs ? Date.now() + G.secs * 1000 : 0; push();
+  if (R.id) Seen.add(R.id); G.end = G.secs ? Date.now() + G.secs * 1000 : 0; push();
 }
 function vote() { G.phase = "vote"; push(); }
 function reveal() {
@@ -207,11 +212,11 @@ function view(id) {
   const s = {pub, game: gid, phase: G.phase, round: G.round, total: G.total, left: G.phase === "play" && G.end ? Math.max(0, G.end - Date.now()) : 0, timed: !!G.end, over: !!G.over, best,
     players: players.filter(p => !p.kicked).map(p => ({id: p.id, name: p.name, score: p.score, on: p.on, done: p.a != null, pts: show ? p.pts : 0, a: show ? p.a : null})), a: p.a};
   if (R && G.phase !== "end" && G.phase !== "lobby") {
-    const r = s.r = {q: R.q, o: R.o, img: R.img, l: R.l, drawer: R.drawer, in: R.ids.includes(id), ids: R.ids};
+    const r = s.r = {id: ["draw", "odd"].includes(k) && !show ? "" : R.id, e: R.e, q: R.q, o: R.o, img: R.img, l: R.l, drawer: R.drawer, in: R.ids.includes(id), ids: R.ids};
     if (k === "word") { r.w = R.w; }
     if (k === "draw") { r.feed = G.feed; if (id === R.drawer || show) r.w = R.w; else r.len = [...R.w].map(c => c === " " ? " " : "_").join(""); }
     if (k === "odd") { r.cat = R.cat; r.isOdd = id === R.odd; r.ask = R.ask; if (id !== R.odd) r.w = R.w; if (G.phase === "vote" && id === R.odd) r.words = R.words; if (show) { r.odd = R.odd; r.w = R.w; } }
-    if (show) { r.c = R.c; r.x = R.x; r.t = R.t; r.first = G.first; }
+    if (show) { r.by = R.by; r.c = R.c; r.x = R.x; r.t = R.t; r.first = G.first; }
   }
   return s;
 }
@@ -250,7 +255,7 @@ function enter(i) {
   const nextSlot = t => { if (!ok()) return; skip.set(i, Date.now() + t); match("", i + 1); }, tm = setTimeout(() => { if (!done) nextSlot(30000); }, 9000);
   p.on("open", () => {
     if (!ok() || conn) return; const c = conn = p.connect(PUB + i, {reliable: true});
-    c.on("open", () => { lastMsg = Date.now(); c.send({t: "join", id: myId}); });
+    c.on("open", () => { lastMsg = Date.now(); c.send({t: "join", id: myId, seen: Seen.recent()}); });
     c.on("data", m => { if (!ok()) return; if (m.full) { clearTimeout(tm); return nextSlot(8000); } lastMsg = Date.now(); if (m.hb || m.vo || m.st) return; done = true; clearTimeout(tm); render(m); });
     c.on("close", () => { if (ok() && done) match("خرج صاحب الغرفة، نبحث عن غرفة ثانية..."); });
   });
@@ -295,7 +300,7 @@ function guest() {
 function connect() {
   if (conn && conn.open) return; if (conn) conn.close();
   const c = conn = peer.connect(PRE + code, {reliable: true});
-  c.on("open", () => { msg(""); c.send({t: "join", id: myId, name: myName, dev: Kick.dev}); Voice.tell(); });
+  c.on("open", () => { msg(""); c.send({t: "join", id: myId, name: myName, dev: Kick.dev, seen: Seen.recent()}); Voice.tell(); });
   c.on("data", m => {
     if (c !== conn || Kick.got(m)) return;
     if (m.vo) return Voice.got(m.vo);
@@ -329,7 +334,7 @@ function render(s) {
   S = s; endAt = Date.now() + s.left; const me = s.players.find(p => p.id === myId) || {}, g = GAMES[s.game], r = s.r, k = s.game;
   Snd.mood(s.phase === "play" && s.timed ? "guess" : s.phase === "vote" ? "reveal" : s.phase === "play" ? "lobby" : s.phase, s.left / 1000 || 99);
   const dn = s.players.filter(p => p.done).length; if (dn > lastDone && (s.phase === "play" || s.phase === "vote")) Snd.play("guess", dn); lastDone = dn;
-  const ph = s.phase + s.round + k, key = ph + (me.done ? 1 : 0) + (r && r.in ? 1 : 0);
+  if (r && r.id) Seen.add(r.id); const ph = s.phase + s.round + k, key = ph + (me.done ? 1 : 0) + (r && r.in ? 1 : 0);
   if (key === lastKey && $("list")) { $("list").innerHTML = list(s); if ($("alone")) $("alone").textContent = crowd(s); if ($("feed")) $("feed").innerHTML = feed(r); if (k === "stop" && s.phase === "reveal") table(r); return; }
   const isNew = ph !== lastPh; if (isNew && lastPh) fx(s, me); if (isNew && s.phase === "play" && !isHost) strokes = [];
   lastPh = ph; lastKey = key; msg(""); title(k);
@@ -345,9 +350,9 @@ function render(s) {
   }
   else if (!r.in) h = top + `<p class="q">دخلت في منتصف الجولة</p>` + wait("ستلعب من الجولة القادمة");
   else if (["trivia", "where", "hilo", "rather"].includes(k)) {
-    h = top + (r.img ? `<img class="photo" src="${esc(r.img)}" alt="">` : "") + `<p class="q">${esc(r.q)}</p><div class="opts">` + r.o.map((o, i) => {
+    h = top + (r.img ? `<img class="photo" src="${esc(r.img)}" alt="">` : "") + (rev && r.by ? `<p class="muted" style="font-size:12px;margin-top:-14px" dir="auto">📷 ${esc(r.by)}</p>` : "") + (r.e ? `<div class="flag">${esc(r.e)}</div>` : "") + `<p class="q">${esc(r.q)}</p><div class="opts">` + r.o.map((o, i) => {
       const n = rev && k === "rather" ? s.players.filter(p => p.a === i) : null, tot = rev ? s.players.filter(p => p.a != null).length : 0;
-      return `<button data-o="${i}"${done || rev ? " disabled" : ""} class="${rev && i === r.c ? "ok" : rev && r.c != null && i === s.a ? "no" : ""}${i === s.a ? " me" : ""}">${esc(o)}${rev && r.x ? `<small>${r.x[i]}</small>` : ""}${n ? `<small>${tot ? Math.round(100 * n.length / tot) : 0}%${n.length ? "، " + n.map(p => esc(p.name)).join("، ") : ""}</small>` : ""}</button>`;
+      return `<button data-o="${i}"${done || rev ? " disabled" : ""} class="${/^\p{RI}/u.test(o) ? "fl " : ""}${rev && i === r.c ? "ok" : rev && r.c != null && i === s.a ? "no" : ""}${i === s.a ? " me" : ""}">${esc(o)}${rev && r.x ? `<small>${r.x[i]}</small>` : ""}${n ? `<small>${tot ? Math.round(100 * n.length / tot) : 0}%${n.length ? "، " + n.map(p => esc(p.name)).join("، ") : ""}</small>` : ""}</button>`;
     }).join("") + "</div>" + (rev ? (r.c != null ? `<p class="say">${s.a === r.c ? one(["صح! 👏", "ممتاز! 🔥", "عبقري! 🧠"]) : s.a == null ? "انتهى الوقت ⏰" : one(["للأسف خطأ 😅", "قريبة... لا، ليست قريبة 😂"])}</p>` : "") + nx : done ? wait("وصل اختيارك، ننتظر الباقين") : "");
   }
   else if (k === "who") {
@@ -487,7 +492,7 @@ function heads(p) {
 // ====== رقم اليوم ======
 function num() {
   const now = new Date(), day = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate(), n = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
-  const all = Object.entries(FACTS).flatMap(([k, f]) => f.a.map(x => [k, ...x])), [k, name, val] = all[(n * 31) % all.length], F = FACTS[k];
+  const B = Bank.d, all = [...Object.entries(FACTS).flatMap(([k, f]) => f.a.map(x => [k, ...x])), ...(B ? [...B.film.slice(0, 300).map(x => ["year", "صدور فيلم «" + x[0] + "»", x[2]]), ...B.game.slice(0, 150).map(x => ["year", "صدور لعبة «" + x[0] + "»", x[2]]), ...B.company.filter(x => x[2] > 1700).slice(0, 150).map(x => ["year", "تأسيس " + x[0], x[2]])] : [])], [k, name, val] = all[(n * 7919) % all.length], F = FACTS[k];
   let d = load("num"); if (!d || d.day !== day) d = {day, g: []};
   const err = v => k === "year" ? Math.abs(v - val) / 100 : Math.abs(v - val) / val, win = v => err(v) <= .03, near = v => err(v) <= .15;
   Snd.mood("lobby");
@@ -500,10 +505,10 @@ function num() {
     $("send").onclick = f; $("g").onkeydown = e => { if (e.key === "Enter") f(); }; if (fresh) $("g").focus();
   })();
 }
-home();
+home(); Bank.load().then(() => { if (!Bank.ready()) return; Object.assign(PACKS, Bank.packs()); if (gid === "head" && V.querySelector("[data-p]")) home(); });
 Kick.after = id => { if (R && G.phase === "play" && (R.drawer === id || R.odd === id)) reveal(); else check(); Voice.sync(); };
 Exit.set(() => !!document.querySelector(".head") || S && S.phase !== "end" && !(solo && S.over), () => S && !solo && !pub ? isHost ? "أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع" : "ستخرج من الغرفة، ويمكنك العودة بنفس الرابط" : "");
-addEventListener("load", () => setTimeout(() => { const q = document.createElement("script"); q.src = "qrcode.js?v=7"; document.head.append(q); }, 1200));
+addEventListener("load", () => setTimeout(() => { const q = document.createElement("script"); q.src = "qrcode.js?v=8"; document.head.append(q); }, 1200));
 </script>
 </body>
 </html>
