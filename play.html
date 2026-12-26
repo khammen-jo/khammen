@@ -10,12 +10,13 @@
 <link rel="icon" href="icon/192.png">
 <link rel="apple-touch-icon" href="icon/180.png">
 <meta name="apple-mobile-web-app-title" content="خمّن">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 <script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
 <div id="app"><h1 id="ttl">خمّن</h1><div id="view"></div><p id="msg" role="status"></p></div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
+<script src="lang2.js?v=10"></script>
 <script src="ui.js?v=8"></script>
 <script src="snd.js?v=8"></script>
 <script src="voice.js?v=8"></script>
@@ -57,7 +58,7 @@ function home() {
   let h;
   if (inv) h = `<div class="card center"><p class="sec">أصحابك ينتظرونك</p>${nm}<button id="join">ادخل الغرفة ${esc(c)}</button></div>`;
   else {
-    h = `<div class="card"><div class="big-ic center">${g.i}</div>${how(g)}`;
+    h = `<div class="card"><div class="big-ic center">${g.i}</div>${how(g)}${LN >= 0 ? wait("الأسئلة والكلمات بالعربية حالياً") : ""}`;
     if (gid === "head") h += `<p class="sec">اختر المجموعة</p><div class="cats">${["خليط", ...Object.keys(PACKS)].map(p => `<button data-p="${p}">${p}</button>`).join("")}</div>`;
     if (gid === "num") h += `<button id="num">ابدأ</button>`;
     if (g.solo) { const b = load("top-" + gid); h += `<button id="solo">العب وحدك</button>${b ? `<p class="muted center">أفضل نتيجة لك: ${b}</p>` : ""}`; }
@@ -404,7 +405,7 @@ function lobby(s) {
     (isHost ? `<button id="go">ابدأ اللعب</button>${wait("أبقِ صفحتك مفتوحة طوال اللعبة، لأن الغرفة تعمل من هاتفك")}` : wait("ننتظر صاحب الغرفة ليبدأ"));
 }
 async function tell(text, url) {
-  try { if (navigator.share) return await navigator.share({text, url}); await navigator.clipboard.writeText(text + "\n" + url); msg("تم النسخ، الصقه في أي تطبيق"); } catch (e) { if (e.name !== "AbortError") msg(url); }
+  try { if (navigator.share) return await navigator.share({text: tr(text), url}); await navigator.clipboard.writeText(tr(text) + "\n" + url); msg("تم النسخ، الصقه في أي تطبيق"); } catch (e) { if (e.name !== "AbortError") msg(url); }
 }
 function bind(s) {
   const on = (id, f) => { if ($(id)) $(id).onclick = f; }, r = s.r;
@@ -412,7 +413,7 @@ function bind(s) {
   on("lob", () => { G = {phase: "lobby", round: 0, total: 0}; players = players.filter(p => p.on); players.forEach(p => { p.a = null; p.score = 0; }); push(); });
   on("out", () => { location.href = "./"; });
   on("shr", () => tell(solo ? `جمعت ${S.players[0].score} في «${GAMES[s.game].n}»، من يغلبني؟` : `تعال نلعب «${GAMES[s.game].n}»`, location.origin + location.pathname + (s.pub ? "?pub=1" : "?g=" + s.game)));
-  on("share", () => window.open("https://wa.me/?text=" + encodeURIComponent(`تعال العب معنا «${GAMES[S.game].n}»! الكود ${code}\n${link()}`), "_blank"));
+  on("share", () => window.open("https://wa.me/?text=" + encodeURIComponent(tr(`تعال العب معنا «${GAMES[S.game].n}»! الكود ${code}`) + "\n" + link()), "_blank"));
   on("more", () => tell(`تعال العب معنا «${GAMES[S.game].n}»! الكود ${code}`, link()));
   on("qrb", () => { const b = $("qr"); if (!b.innerHTML && window.qrcode) { const q = qrcode(0, "M"); q.addData(link()); q.make(); b.innerHTML = q.createSvgTag({cellSize: 6, margin: 0, scalable: true}); } b.hidden = !b.hidden; $("qrb").textContent = b.hidden ? "اعرض الباركود" : "أخفِ الباركود"; });
   if ($("gs")) $("gs").onchange = () => { gid = $("gs").value; push(); };
@@ -504,7 +505,7 @@ function num() {
     const won = d.g.some(win), over = won || d.g.length >= 6;
     V.innerHTML = `<div class="card center"><p class="muted">${F.q}</p><p class="q">${name}</p>${d.g.map(v => `<div class="row"><b>${fmt(v, k)}</b><span>${win(v) ? "🎯 أصبت" : (v < val ? "⬆️ أعلى" : "⬇️ أقل") + (near(v) ? "، قريب جداً 🔥" : "")}</span></div>`).join("")}` +
       (over ? `<p class="muted">الجواب</p><div class="price">${fmt(val, k)} ${F.u}</div><p class="say">${won ? "أحسنت! من المحاولة " + d.g.length : "حظاً أوفر غداً 😅"}</p><button id="sh">شارك نتيجتك</button>${wait("رقم جديد غداً")}` : `<input id="g" inputmode="numeric" autocomplete="off" aria-label="تخمينك" placeholder="${F.u ? "الرقم (" + F.u + ")" : "السنة"}"><button id="send">خمّن</button>${wait("بقي لك " + (6 - d.g.length) + " من 6")}`) + `</div>` + back;
-    if (over) { if (fresh) { if (won) { Snd.play("champion"); confetti(); } else Snd.play("lose"); } $("sh").onclick = () => tell(`رقم اليوم ${won ? d.g.length : "✗"}/6\n${d.g.map(v => win(v) ? "🎯" : v < val ? "⬆️" : "⬇️").join("")}`, location.origin + location.pathname + "?g=num"); return; }
+    if (over) { if (fresh) { if (won) { Snd.play("champion"); confetti(); } else Snd.play("lose"); } $("sh").onclick = () => tell(`${tr("رقم اليوم")} ${won ? d.g.length : "✗"}/6\n${d.g.map(v => win(v) ? "🎯" : v < val ? "⬆️" : "⬇️").join("")}`, location.origin + location.pathname + "?g=num"); return; }
     const f = () => { const t = digits($("g").value), v = Number(t); if (!t || !(v > 0 && v < 1e9)) return msg("اكتب رقماً صحيحاً"); msg(""); d.g.push(v); keep("num", d); draw(true); };
     $("send").onclick = f; $("g").onkeydown = e => { if (e.key === "Enter") f(); }; if (fresh) $("g").focus();
   })();

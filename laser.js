@@ -214,8 +214,8 @@ function render(s) {
     if (!tie && w.id === myId) { Snd.play("champion"); confetti(); } else Sfx.play("dead");
   }
   bindGuns(); const link = location.origin + location.pathname + "#" + code, on = (i, f) => { if ($(i)) $(i).onclick = f; };
-  const tell = async (t, u) => { try { if (navigator.share) return await navigator.share({text: t, url: u}); await navigator.clipboard.writeText(t + "\n" + u); msg("تم النسخ، الصقه في أي تطبيق"); } catch (e) { if (e.name !== "AbortError") msg(u); } };
-  on("go", start); on("lob", () => { G.phase = "lobby"; push(); }); on("share", () => window.open("https://wa.me/?text=" + encodeURIComponent("تعال لمعركة ليزر! الكود " + code + "\n" + link), "_blank")); on("more", () => tell("تعال لمعركة ليزر! الكود " + code, link));
+  const tell = async (t, u) => { try { if (navigator.share) return await navigator.share({text: tr(t), url: u}); await navigator.clipboard.writeText(tr(t) + "\n" + u); msg("تم النسخ، الصقه في أي تطبيق"); } catch (e) { if (e.name !== "AbortError") msg(u); } };
+  on("go", start); on("lob", () => { G.phase = "lobby"; push(); }); on("share", () => window.open("https://wa.me/?text=" + encodeURIComponent(tr("تعال لمعركة ليزر! الكود " + code) + "\n" + link), "_blank")); on("more", () => tell("تعال لمعركة ليزر! الكود " + code, link));
   on("shr", () => tell("لعبت «طاخ طيخ»، هاتفك يصير مسدس ليزر. تتحداني؟", location.origin + location.pathname)); if ($("mn")) $("mn").onchange = () => { G.mins = +$("mn").value; push(); };
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-scan]"); if (b) scan(b.dataset.scan); });
@@ -280,7 +280,7 @@ function frame(t) {
     const r = 46 * (1 - q * .4), gr = x.createRadialGradient(b.x, b.y, 0, b.x, b.y, r); gr.addColorStop(0, `rgba(255,255,255,${b.l})`); gr.addColorStop(.3, `rgba(${b.c},${b.l * .8})`); gr.addColorStop(1, `rgba(${b.c},0)`); x.fillStyle = gr; x.fillRect(b.x - r, b.y - r, r * 2, r * 2);
   });
   bits = bits.filter(b => (b.l -= dt * b.d) > 0); bits.forEach(b => { b.vy += 420 * dt; b.x += b.vx * dt; b.y += b.vy * dt; x.fillStyle = `rgba(${b.c},${b.l})`; x.fillRect(b.x, b.y, b.r * 2, b.r * 2); });
-  x.globalCompositeOperation = "source-over"; nums = nums.filter(n => (n.l -= dt * 1.3) > 0); nums.forEach(n => { n.y -= 46 * dt; x.globalAlpha = n.l; x.font = `800 ${n.h ? 30 : 24}px system-ui`; x.lineWidth = 5; x.strokeStyle = "#000"; x.strokeText(n.t, n.x, n.y); x.fillStyle = n.h ? "#ffd166" : "#fff"; x.fillText(n.t, n.x, n.y); x.globalAlpha = 1; });
+  x.globalCompositeOperation = "source-over"; nums = nums.filter(n => (n.l -= dt * 1.3) > 0); nums.forEach(n => { n.y -= 46 * dt; x.globalAlpha = n.l; x.font = `800 ${n.h ? 30 : 24}px system-ui`; x.lineWidth = 5; x.strokeStyle = "#000"; x.strokeText(tr(String(n.t)), n.x, n.y); x.fillStyle = n.h ? "#ffd166" : "#fff"; x.fillText(tr(String(n.t)), n.x, n.y); x.globalAlpha = 1; });
 }
 function ray(a, b, c, d, w) { const k = Math.hypot(c - a, d - b) || 1, nx = -(d - b) / k, ny = (c - a) / k; x.beginPath(); x.moveTo(a + nx * w / 2, b + ny * w / 2); x.lineTo(c + nx * w * .12, d + ny * w * .12); x.lineTo(c - nx * w * .12, d - ny * w * .12); x.lineTo(a - nx * w / 2, b - ny * w / 2); x.fill(); }
 const press = e => { e.preventDefault(); if (mode === "scan") return; firing = true; shoot(); }, free = () => { firing = false; };
