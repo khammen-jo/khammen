@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon/180.png">
 <meta name="apple-mobile-web-app-title" content="خمّن">
 <link rel="prefetch" href="play.html">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <div id="app" class="hub"><h1 hidden>خمّن</h1><div id="view"></div><p id="msg"></p></div>
@@ -35,8 +35,10 @@ const t = T[G], $ = id => document.getElementById(id);
 document.documentElement.lang = G; document.documentElement.dir = G === "ar" ? "rtl" : "ltr"; document.querySelector("h1").textContent = t[6];
 const I = {ar: ["ثبّت خمّن على هاتفك", "إخفاء"], en: ["Install the app", "Hide"], fr: ["Installer l'appli", "Masquer"], es: ["Instalar la app", "Ocultar"], tr: ["Uygulamayı yükle", "Gizle"]}[G];
 const N = {ar: ["هيصة", "12 لعبة 3D: اركض ونُط وادفش"], en: ["Haysa", "12 wild 3D games: run, jump, push"], fr: ["Haysa", "12 jeux 3D : cours, saute, pousse"], es: ["Haysa", "12 juegos 3D: corre, salta, empuja"], tr: ["Haysa", "12 çılgın 3D oyun: koş, zıpla, it"]}[G];
+const VER = 13, U = {ar: ["تحديث", "في نسخة جديدة، اكبس للتحديث", "جارٍ التحديث...", "تم التحديث ✓", "لا يوجد إنترنت، جرّب بعد قليل"], en: ["Update", "New version ready. Tap to update", "Updating...", "Updated ✓", "No internet, try again soon"], fr: ["Mettre à jour", "Nouvelle version. Touche pour mettre à jour", "Mise à jour...", "À jour ✓", "Pas d'internet, réessaie bientôt"], es: ["Actualizar", "Hay una versión nueva. Toca para actualizar", "Actualizando...", "Actualizado ✓", "Sin internet, inténtalo pronto"], tr: ["Güncelle", "Yeni sürüm var. Güncellemek için dokun", "Güncelleniyor...", "Güncellendi ✓", "İnternet yok, birazdan dene"]}[G];
 const tag = g => g.page ? "هاتف واحد" : g.solo ? "وحدك أو أصحابك" : "مع أصحابك";
-$("view").innerHTML = `<header class="hd"><div class="logo">${t[6]}</div><button id="cube" type="button" aria-label="${t[7]}" title="${t[7]}"><span class="cb">${["🏷️", "🕵️", "🎨", "🌍", "🧠", "✍️"].map(x => `<i>${x}</i>`).join("")}</span></button><select id="lang" aria-label="Language">${Object.entries({ar: "العربية", en: "English", fr: "Français", es: "Español", tr: "Türkçe"}).map(([k, n]) => `<option value="${k}"${k === G ? " selected" : ""}>${n}</option>`).join("")}</select></header>
+$("view").innerHTML = `<header class="hd"><div class="logo">${t[6]}</div><button id="cube" type="button" aria-label="${t[7]}" title="${t[7]}"><span class="cb">${["🏷️", "🕵️", "🎨", "🌍", "🧠", "✍️"].map(x => `<i>${x}</i>`).join("")}</span></button><select id="lang" aria-label="Language">${Object.entries({ar: "العربية", en: "English", fr: "Français", es: "Español", tr: "Türkçe"}).map(([k, n]) => `<option value="${k}"${k === G ? " selected" : ""}>${n}</option>`).join("")}</select><button id="upd" type="button" aria-label="${U[0]}" title="${U[0]}">🔄</button></header>
+<button id="new" type="button" hidden>✨ ${U[1]}</button>
 <div id="ins" hidden><button id="insb" type="button">📲 ${I[0]}</button><button id="insx" type="button" aria-label="${I[1]}">✕</button></div>
 <a class="lz hy" href="party.html"><img src="party/team.webp?v=12" alt=""><span><b>${N[0]}</b><small>${N[1]}</small></span><em>${t[13]}</em></a>
 <div class="top2 top3"><a href="price.html" style="--k:#e4572e"><span class="ic">🏷️</span><b>${t[0]}</b></a><a href="play.html?pub=1" style="--k:#1583a8"><span class="ic">🌐</span><b>${t[9]}</b></a><a href="laser.html" style="--k:#3b2a78"><img src="laser/r.webp" alt=""><b>${t[11]}</b></a></div>
@@ -50,6 +52,22 @@ $("cube").onclick = () => {
   $("cube").classList.add("go"); setTimeout(() => { location.href = x === "price" || x === "party" ? x + ".html" : "play.html?g=" + x; }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 750);
 };
 addEventListener("pageshow", () => $("cube").classList.remove("go"));
+// التحديث: نمسح النسخة المحفوظة ونجلب الصفحات من جديد. الاسم والنقاط لا تُمس
+const say = t => { $("msg").textContent = t; };
+async function update() {
+  $("upd").disabled = $("new").disabled = true; $("upd").classList.add("spin"); say(U[2]);
+  try {
+    const r = await fetch("version.json?t=" + Date.now(), {cache: "no-store"}); if (!r.ok) throw 0;
+    await Promise.all(["./", "index.html", "play.html", "price.html", "party.html", "laser.html"].map(u => fetch(u, {cache: "reload"}).catch(() => {})));
+    if (window.caches) await Promise.all((await caches.keys()).filter(k => k.startsWith("khammen-")).map(k => caches.delete(k)));
+    if (navigator.serviceWorker) { const g = await navigator.serviceWorker.getRegistration(); if (g) await g.update().catch(() => {}); }
+    try { sessionStorage.setItem("kh-up", 1); } catch (e) {} location.replace("./?u=" + Date.now());
+  } catch (e) { $("upd").disabled = $("new").disabled = false; $("upd").classList.remove("spin"); say(U[4]); }
+}
+$("upd").onclick = $("new").onclick = update;
+const check = () => fetch("version.json?t=" + Date.now(), {cache: "no-store"}).then(r => r.json()).then(v => { $("new").hidden = !(v.v > VER); }).catch(() => {});
+check(); document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+try { if (sessionStorage.getItem("kh-up")) { sessionStorage.removeItem("kh-up"); say(U[3]); scrollTo(0, 0); $("upd").textContent = "✓"; setTimeout(() => { $("upd").textContent = "🔄"; say(""); }, 2500); history.replaceState(null, "", "./"); } } catch (e) {}
 // التثبيت على الشاشة الرئيسية
 (() => {
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent), inapp = /Instagram|FBAN|FBAV|Snapchat|TikTok|musical_ly/i.test(navigator.userAgent); let ev = null, hid = false;
