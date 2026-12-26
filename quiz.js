@@ -19,7 +19,7 @@ function pickNew(kind, list, text) {
 // ====== بنك المعلومات: من ويكي بيانات (CC0) ======
 const Bank = (() => {
   let d = null, w = null, p = null; const r = n => Math.floor(Math.random() * n), sh = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = r(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const load = () => p || (p = Promise.all([fetch("bank.json?v=9").then(x => x.json()), fetch("world.json?v=8").then(x => x.json()).catch(() => null)]).then(([b, wl]) => { d = b; w = wl; d.cn = {}; d.c.forEach(c => { d.cn[c[0]] = c; }); }).catch(() => { p = null; }));
+  const load = () => p || (p = Promise.all([fetch("bank.json?v=9").then(x => x.json()), fetch("world.json?v=8").then(x => x.json()).catch(() => null)]).then(async ([b, wl]) => { await Dict.load(); d = b; w = wl; d.cn = {}; d.c.forEach(c => { d.cn[c[0]] = c; }); }).catch(() => { p = null; }));
   const flag = i => String.fromCodePoint(...[...i].map(c => 127397 + c.charCodeAt(0))), cn = i => d.cn[i] ? d.cn[i][1] : "";
   // المشهور أكثر من النادر
   const at = l => { const t = Math.random(), n = l.length; return r(Math.max(1, Math.min(n, Math.ceil(n * (t < .5 ? .18 : t < .85 ? .5 : 1))))); };
@@ -69,7 +69,7 @@ const Bank = (() => {
   const plain = s => s.replace(/[\u064B-\u0652]/g, ""), fit = s => /^[\u0621-\u064A]{3,9}$/.test(s);
   let words = null;
   function word() {
-    if (!words) words = [...d.c.map(c => [`عاصمة ${c[1]}`, c[2]]), ...d.c.filter(c => c[2]).map(c => [`بلد عاصمته ${c[2]}`, c[1]]), ...d.city.slice(0, 700).map(x => [`مدينة في ${cn(x[1])}`, x[0]]), ...d.elem.slice(0, 60).map(x => [`عنصر كيميائي رمزه ${x[1]}`, x[0]]), ...d.pl.slice(0, 500).map(x => [`لاعب كرة قدم من ${x[1]}`, x[0].split(" ").length === 1 ? x[0] : ""]), ...d.company.slice(0, 250).map(x => [`شركة من ${cn(x[1])}`, x[0]])].map(x => [x[0], plain(x[1] || "")]).filter(x => fit(x[1]) && !x[0].includes(x[1]));
+    if (!words) words = [...d.c.map(c => [`عاصمة ${c[1]}`, c[2]]), ...d.c.filter(c => c[2]).map(c => [`بلد عاصمته ${c[2]}`, c[1]]), ...d.city.slice(0, 700).map(x => [`مدينة في ${cn(x[1])}`, x[0]]), ...d.elem.slice(0, 60).map(x => [`عنصر كيميائي رمزه ${x[1]}`, x[0]]), ...d.pl.slice(0, 500).map(x => [`لاعب كرة قدم من ${x[1]}`, x[0].split(" ").length === 1 ? x[0] : ""]), ...d.company.slice(0, 250).map(x => [`شركة من ${cn(x[1])}`, x[0]])].map(x => [x[0], plain(x[1] || "")]).filter(x => fit(x[1]) && !x[0].includes(x[1]) && (LN < 0 || /^[\p{L} ]{3,11}$/u.test(Dict.word({q: x[0], w: x[1]})) && !C(x[0]).toUpperCase().includes(Dict.word({q: x[0], w: x[1]})) && !/[\u0621-\u064a]/.test(Dict.word({q: x[0], w: x[1]}))));
     const f = words.filter(x => !Seen.has("word:" + x[1])); return f.length ? f[r(f.length)] : null;
   }
   const packs = () => ({"مدن العالم": d.city.slice(0, 90).map(x => x[0]), "نجوم كرة القدم": d.pl.slice(0, 60).map(x => x[0]), "أفلام مشهورة": d.film.slice(0, 70).map(x => x[0]), "شركات وماركات": d.company.slice(0, 60).map(x => x[0]), "عواصم": d.c.slice(0, 80).map(x => x[2]).filter(Boolean)});

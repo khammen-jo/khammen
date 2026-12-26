@@ -1544,11 +1544,11 @@ const X2 = {
 "Jugué a Laser Tag: tu móvil se vuelve un bláster. ¿Te atreves?",
 "Laser Tag oynadım: telefonun lazer tabancası oluyor. Var mısın?"
 ],
-"الأسئلة والكلمات بالعربية حالياً": [
-"Questions and words are in Arabic for now",
-"Questions et mots en arabe pour l'instant",
-"Preguntas y palabras en árabe por ahora",
-"Sorular ve kelimeler şimdilik Arapça"
+"الأسئلة والكلمات بالإنجليزية حالياً": [
+"Questions are in English for now",
+"Questions en anglais pour l’instant",
+"Preguntas en inglés por ahora",
+"Sorular şimdilik İngilizce"
 ],
 "لو خيّروك...": [
 "Would you rather...",

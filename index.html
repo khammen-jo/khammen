@@ -13,21 +13,21 @@
 <link rel="apple-touch-icon" href="icon/180.png">
 <meta name="apple-mobile-web-app-title" content="خمّن">
 <link rel="prefetch" href="play.html">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <div id="app" class="hub"><h1 hidden>خمّن</h1><div id="view"></div><p id="msg"></p></div>
-<script src="lang2.js?v=10"></script>
+<script src="lang2.js?v=11"></script>
 <script src="ui.js?v=8"></script>
 <script src="games.js?v=8"></script>
 <script>
 // اللعبة الأولى تعمل بخمس لغات، والباقي بالعربية
 const T = {
   ar: ["خمّن السعر", "سيارات وأجهزة وسلع بلدك، بكم؟", "عندك كود غرفة؟", "الكود", "ادخل", "اختر لعبة", "خمّن", "اضغط المكعب لنختار لك لعبة", "بكم هذه السلعة؟", "العب مع العامة", "ادخل والعب فوراً", "طاخ طيخ", "هاتفك مسدس ليزر، وصاحبك هو الهدف", "جديد"],
-  en: ["Guess the Price", "Cars, gadgets and more. How much?", "Have a room code?", "Code", "Join", "More games", "Khammen", "Tap the cube for a random game", "How much?", "Play online", "Anyone, in Arabic", "Laser Tag", "Your phone is the blaster", "New"],
-  fr: ["Devine le prix", "Voitures, gadgets et plus. Combien ?", "Tu as un code ?", "Code", "Entrer", "Autres jeux", "Khammen", "Touche le cube pour un jeu au hasard", "Combien ?", "En ligne", "En arabe", "Laser Tag", "Ton téléphone est le blaster", "New"],
-  es: ["Adivina el precio", "Coches, aparatos y más. ¿Cuánto?", "¿Tienes un código?", "Código", "Entrar", "Más juegos", "Khammen", "Toca el cubo para un juego al azar", "¿Cuánto?", "En línea", "En árabe", "Laser Tag", "Tu móvil es el láser", "New"],
-  tr: ["Fiyatı Tahmin Et", "Arabalar, cihazlar ve dahası. Kaç para?", "Oda kodun var mı?", "Kod", "Gir", "Diğer oyunlar", "Khammen", "Rastgele oyun için küpe dokun", "Kaç para?", "Çevrimiçi", "Arapça", "Laser Tag", "Telefonun lazer silahı", "Yeni"]
+  en: ["Guess the Price", "Cars, gadgets and more. How much?", "Have a room code?", "Code", "Join", "More games", "Khammen", "Tap the cube for a random game", "How much?", "Play online", "With anyone, anywhere", "Laser Tag", "Your phone is the blaster", "New"],
+  fr: ["Devine le prix", "Voitures, gadgets et plus. Combien ?", "Tu as un code ?", "Code", "Entrer", "Autres jeux", "Khammen", "Touche le cube pour un jeu au hasard", "Combien ?", "En ligne", "Avec tout le monde", "Laser Tag", "Ton téléphone est le blaster", "New"],
+  es: ["Adivina el precio", "Coches, aparatos y más. ¿Cuánto?", "¿Tienes un código?", "Código", "Entrar", "Más juegos", "Khammen", "Toca el cubo para un juego al azar", "¿Cuánto?", "En línea", "Con cualquiera", "Laser Tag", "Tu móvil es el láser", "New"],
+  tr: ["Fiyatı Tahmin Et", "Arabalar, cihazlar ve dahası. Kaç para?", "Oda kodun var mı?", "Kod", "Gir", "Diğer oyunlar", "Khammen", "Rastgele oyun için küpe dokun", "Kaç para?", "Çevrimiçi", "Herkesle oyna", "Laser Tag", "Telefonun lazer silahı", "Yeni"]
 };
 let G = "ar"; try { G = JSON.parse(localStorage.getItem("kh-lang")) || (navigator.language || "ar").slice(0, 2); } catch (e) {}
 if (!T[G]) G = "en";
