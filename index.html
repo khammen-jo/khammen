@@ -13,12 +13,12 @@
 <link rel="apple-touch-icon" href="icon/180.png">
 <meta name="apple-mobile-web-app-title" content="خمّن">
 <link rel="prefetch" href="play.html">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <div id="app" class="hub"><h1 hidden>خمّن</h1><div id="view"></div><p id="msg"></p></div>
 <script src="lang2.js?v=12"></script>
-<script src="ui.js?v=8"></script>
+<script src="ui.js?v=14"></script>
 <script src="games.js?v=8"></script>
 <script>
 // اللعبة الأولى تعمل بخمس لغات، والباقي بالعربية
@@ -35,7 +35,7 @@ const t = T[G], $ = id => document.getElementById(id);
 document.documentElement.lang = G; document.documentElement.dir = G === "ar" ? "rtl" : "ltr"; document.querySelector("h1").textContent = t[6];
 const I = {ar: ["ثبّت خمّن على هاتفك", "إخفاء"], en: ["Install the app", "Hide"], fr: ["Installer l'appli", "Masquer"], es: ["Instalar la app", "Ocultar"], tr: ["Uygulamayı yükle", "Gizle"]}[G];
 const N = {ar: ["هيصة", "12 لعبة 3D: اركض ونُط وادفش"], en: ["Haysa", "12 wild 3D games: run, jump, push"], fr: ["Haysa", "12 jeux 3D : cours, saute, pousse"], es: ["Haysa", "12 juegos 3D: corre, salta, empuja"], tr: ["Haysa", "12 çılgın 3D oyun: koş, zıpla, it"]}[G];
-const VER = 13, U = {ar: ["تحديث", "في نسخة جديدة، اكبس للتحديث", "جارٍ التحديث...", "تم التحديث ✓", "لا يوجد إنترنت، جرّب بعد قليل"], en: ["Update", "New version ready. Tap to update", "Updating...", "Updated ✓", "No internet, try again soon"], fr: ["Mettre à jour", "Nouvelle version. Touche pour mettre à jour", "Mise à jour...", "À jour ✓", "Pas d'internet, réessaie bientôt"], es: ["Actualizar", "Hay una versión nueva. Toca para actualizar", "Actualizando...", "Actualizado ✓", "Sin internet, inténtalo pronto"], tr: ["Güncelle", "Yeni sürüm var. Güncellemek için dokun", "Güncelleniyor...", "Güncellendi ✓", "İnternet yok, birazdan dene"]}[G];
+const VER = 14, U = {ar: ["تحديث", "في نسخة جديدة، اكبس للتحديث", "جارٍ التحديث...", "تم التحديث ✓", "لا يوجد إنترنت، جرّب بعد قليل"], en: ["Update", "New version ready. Tap to update", "Updating...", "Updated ✓", "No internet, try again soon"], fr: ["Mettre à jour", "Nouvelle version. Touche pour mettre à jour", "Mise à jour...", "À jour ✓", "Pas d'internet, réessaie bientôt"], es: ["Actualizar", "Hay una versión nueva. Toca para actualizar", "Actualizando...", "Actualizado ✓", "Sin internet, inténtalo pronto"], tr: ["Güncelle", "Yeni sürüm var. Güncellemek için dokun", "Güncelleniyor...", "Güncellendi ✓", "İnternet yok, birazdan dene"]}[G];
 const tag = g => g.page ? "هاتف واحد" : g.solo ? "وحدك أو أصحابك" : "مع أصحابك";
 $("view").innerHTML = `<header class="hd"><div class="logo">${t[6]}</div><button id="cube" type="button" aria-label="${t[7]}" title="${t[7]}"><span class="cb">${["🏷️", "🕵️", "🎨", "🌍", "🧠", "✍️"].map(x => `<i>${x}</i>`).join("")}</span></button><select id="lang" aria-label="Language">${Object.entries({ar: "العربية", en: "English", fr: "Français", es: "Español", tr: "Türkçe"}).map(([k, n]) => `<option value="${k}"${k === G ? " selected" : ""}>${n}</option>`).join("")}</select><button id="upd" type="button" aria-label="${U[0]}" title="${U[0]}">🔄</button></header>
 <button id="new" type="button" hidden>✨ ${U[1]}</button>

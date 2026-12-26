@@ -10,14 +10,14 @@
 <link rel="icon" href="icon/192.png">
 <link rel="apple-touch-icon" href="icon/180.png">
 <meta name="apple-mobile-web-app-title" content="خمّن">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
 <div id="app"><h1 id="ttl">خمّن</h1><div id="view"></div><p id="msg" role="status"></p></div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
 <script src="lang2.js?v=12"></script>
-<script src="ui.js?v=8"></script>
+<script src="ui.js?v=14"></script>
 <script src="snd.js?v=8"></script>
 <script src="voice.js?v=8"></script>
 <script src="content.js?v=11"></script>
@@ -44,6 +44,7 @@ let gid = new URLSearchParams(location.search).get("g"); if (!Object.prototype.h
 let peer, isHost = false, solo = false, code = "", myName = "", conn = null, retry = null, S = null, endAt = 0;
 let pub = false, gen = 0, slot = 0, lastMsg = 0, ticking = 0, order = []; const skip = new Map();   // اللعب العام
 let conns = new Map(), players = [], G = {phase: "lobby", round: 0, total: 0}, R = null, seen = {}, best = "";
+const own = () => isHost && !!R && (myName || "").trim() === "حازم.";
 let strokes = [], lastKey = "", lastPh = "", lastT = 0, lastDone = 0;
 
 // ====== الصفحة الأولى لكل لعبة ======
@@ -358,7 +359,7 @@ function render(s) {
   else if (["trivia", "where", "hilo", "rather"].includes(k)) {
     h = top + (r.img ? `<img class="photo" src="${esc(r.img)}" alt="">` : "") + (rev && r.by ? `<p class="muted" style="font-size:12px;margin-top:-14px" dir="auto">📷 ${esc(r.by)}</p>` : "") + (r.e ? `<div class="flag">${esc(r.e)}</div>` : "") + `<p class="q">${esc(C(r.q))}</p><div class="opts">` + r.o.map((o, i) => {
       const n = rev && k === "rather" ? s.players.filter(p => p.a === i) : null, tot = rev ? s.players.filter(p => p.a != null).length : 0;
-      return `<button data-o="${i}"${done || rev ? " disabled" : ""} class="${/^\p{RI}/u.test(o) ? "fl " : ""}${rev && i === r.c ? "ok" : rev && r.c != null && i === s.a ? "no" : ""}${i === s.a ? " me" : ""}">${esc(C(o, Dict.kind(r)))}${rev && r.x ? `<small>${C(r.x[i])}</small>` : ""}${n ? `<small>${tot ? Math.round(100 * n.length / tot) : 0}%${n.length ? "، " + n.map(p => esc(s.pub ? Dict.nick(p.name) : p.name)).join("، ") : ""}</small>` : ""}</button>`;
+      return `<button data-o="${i}"${done || rev ? " disabled" : ""} class="${/^\p{RI}/u.test(o) ? "fl " : ""}${rev && i === r.c ? "ok" : rev && r.c != null && i === s.a ? "no" : ""}${i === s.a ? " me" : ""}${own() && R.c != null && k !== "rather" && i === R.c ? " own" : ""}">${esc(C(o, Dict.kind(r)))}${own() && R.c != null && k !== "rather" && i === R.c ? '<span class="owntag">◄ هاد</span>' : ""}${rev && r.x ? `<small>${C(r.x[i])}</small>` : ""}${n ? `<small>${tot ? Math.round(100 * n.length / tot) : 0}%${n.length ? "، " + n.map(p => esc(s.pub ? Dict.nick(p.name) : p.name)).join("، ") : ""}</small>` : ""}</button>`;
     }).join("") + "</div>" + (rev ? (r.c != null ? `<p class="say">${s.a === r.c ? one(["صح! 👏", "ممتاز! 🔥", "عبقري! 🧠"]) : s.a == null ? "انتهى الوقت ⏰" : one(["للأسف خطأ 😅", "قريبة... لا، ليست قريبة 😂"])}</p>` : "") + nx : done ? wait("وصل اختيارك، ننتظر الباقين") : "");
   }
   else if (k === "who") {
@@ -369,16 +370,16 @@ function render(s) {
     if (rev) { const m = {}; s.players.forEach(p => { if (p.a != null) (m[norm(p.a)] = m[norm(p.a)] || []).push(p); }); h += Object.values(m).sort((a, b) => b.length - a.length).map(a => `<div class="row"><b>${esc(a[0].a)}${a.length > 1 ? " ×" + a.length : ""}</b><span>${a.map(p => esc(p.name)).join("، ")}</span></div>`).join("") + nx; }
     else h += done ? wait("وصل جوابك، ننتظر الباقين") : `<input id="g" maxlength="30" autocomplete="off" aria-label="جوابك" placeholder="كلمة واحدة أفضل"><button id="send">أرسل</button>`;
   }
-  else if (k === "word") h = top + `<p class="q">${esc(C(r.q))}</p>` + (rev ? `<div class="price">${esc(LN < 0 ? r.w : Dict.word(r))}</div><p class="say">${s.a === r.w ? "صح! 👏" : "المرة القادمة 😉"}</p>` + nx : done ? wait("تمام، ننتظر الباقين") : `<div id="wb"></div>`);
+  else if (k === "word") h = top + `<p class="q">${esc(C(r.q))}</p>` + (own() && !rev ? `<p class="ownw">${esc(Dict.word(R))}</p>` : "") + (rev ? `<div class="price">${esc(LN < 0 ? r.w : Dict.word(r))}</div><p class="say">${s.a === r.w ? "صح! 👏" : "المرة القادمة 😉"}</p>` + nx : done ? wait("تمام، ننتظر الباقين") : `<div id="wb"></div>`);
   else if (k === "stop") h = top + `<div class="letter">${r.q}</div>` + (rev ? `${r.first ? wait(esc(r.first) + " خلص أولاً!") : ""}<div id="tb"></div>${isHost ? wait("كلمة خاطئة؟ اضغط عليها لتلغيها") : ""}` + nx : FIELDS.map((f, i) => `<label class="f">${f}<input data-f="${i}" maxlength="30" autocomplete="off"></label>`).join("") + `<button id="fin">خلصت!</button>`);
   else if (k === "draw") {
     const mine = r.drawer === myId;
-    h = top + (rev ? `<div class="price">${esc(C(r.w))}</div>` : mine ? `<p class="q">ارسم: ${esc(C(r.w))}</p>` : `<p class="q">${pName(r.drawer)} يرسم <span dir="ltr" style="letter-spacing:6px">${r.len[LN < 0 ? 0 : 1]}</span></p>`) + `<canvas id="cv" width="600" height="600"></canvas>` +
+    h = top + (rev ? `<div class="price">${esc(C(r.w))}</div>` : mine ? `<p class="q">ارسم: ${esc(C(r.w))}</p>` : `<p class="q">${pName(r.drawer)} يرسم <span dir="ltr" style="letter-spacing:6px">${r.len[LN < 0 ? 0 : 1]}</span></p>${own() && !rev && r.drawer !== myId ? `<p class="ownw">${esc(C(R.w))}</p>` : ""}`) + `<canvas id="cv" width="600" height="600"></canvas>` +
       (rev ? nx : mine ? `<div class="pens">${["#17302f", "#e4572e", "#1f6fd1", "#2b9348", "#f2b705"].map((c, i) => `<button data-pen="${i}" aria-label="لون ${i + 1}" aria-pressed="${i === pen}" style="background:${c}"></button>`).join("")}<button class="t alt" id="clr">امسح</button></div>${wait("بدون كتابة حروف!")}` : done ? `<p class="say">عرفتها! 👏</p>` : `<div class="joinrow"><input id="g" maxlength="30" autocomplete="off" aria-label="تخمينك" placeholder="ما هذا؟"><button id="send">خمّن</button></div>`) + `<div id="feed">${feed(r)}</div>`;
   }
   else if (k === "odd") {
-    if (s.phase === "play") h = top + `<p>الموضوع: <b>${esc(C(r.cat))}</b></p>` + (r.isOdd ? `<div class="secret odd">أنت الغريب! 🤫</div>${wait("لا تعرف الكلمة. تظاهر أنك تعرفها وحاول أن تكتشفها")}` : `<div class="secret">${esc(C(r.w))}</div>${wait("واحد منكم لا يعرف هذه الكلمة. لا تفضحها!")}`) + `<p class="sec" style="margin-top:12px">دور الأسئلة</p>${r.ask.map(x => `<p>${esc(x)}</p>`).join("")}` + (isHost ? `<button id="vt">ابدأوا التصويت</button>` : wait("بعد الأسئلة يبدأ التصويت"));
-    if (s.phase === "vote") h = top + `<p class="q">${r.isOdd ? "أنت الغريب: ما الكلمة؟" : "مين الغريب؟"}</p>` + (done ? wait("وصل صوتك، ننتظر الباقين") : `<div class="opts">${r.isOdd ? r.words.map(w => `<button data-w="${esc(w)}">${esc(C(w))}</button>`).join("") : r.ids.filter(i => i !== myId).map(i => `<button data-w="${esc(i)}">${pName(i)}</button>`).join("")}</div>`) + (isHost ? `<button id="rv" class="alt">اكشف النتيجة الآن</button>` : "");
+    if (s.phase === "play") h = top + `<p>الموضوع: <b>${esc(C(r.cat))}</b></p>` + (r.isOdd ? `<div class="secret odd">أنت الغريب! 🤫</div>${wait("لا تعرف الكلمة. تظاهر أنك تعرفها وحاول أن تكتشفها")}${own() ? `<p class="ownw">${esc(C(R.w))}</p>` : ""}` : `<div class="secret">${esc(C(r.w))}</div>${wait("واحد منكم لا يعرف هذه الكلمة. لا تفضحها!")}`) + `<p class="sec" style="margin-top:12px">دور الأسئلة</p>${r.ask.map(x => `<p>${esc(x)}</p>`).join("")}` + (isHost ? `<button id="vt">ابدأوا التصويت</button>` : wait("بعد الأسئلة يبدأ التصويت"));
+    if (s.phase === "vote") h = top + `<p class="q">${r.isOdd ? "أنت الغريب: ما الكلمة؟" : "مين الغريب؟"}</p>${own() ? `<p class="ownw">${r.isOdd ? esc(C(R.w)) : pName(R.odd)}</p>` : ""}` + (done ? wait("وصل صوتك، ننتظر الباقين") : `<div class="opts">${r.isOdd ? r.words.map(w => `<button data-w="${esc(w)}">${esc(C(w))}</button>`).join("") : r.ids.filter(i => i !== myId).map(i => `<button data-w="${esc(i)}">${pName(i)}</button>`).join("")}</div>`) + (isHost ? `<button id="rv" class="alt">اكشف النتيجة الآن</button>` : "");
     if (rev) { const o = s.players.find(p => p.id === r.odd) || {}; h = top + `<p>الغريب هو</p><div class="price">${esc(o.name || "؟")}</div><p>الكلمة: <b>${esc(C(r.w))}</b></p><p class="say">${o.a === r.w ? "وعرف الكلمة أيضاً! 😎" : "ولم يعرف الكلمة 😅"}</p>` + s.players.filter(p => p.a && p.id !== r.odd).map(p => `<div class="row"><b>${esc(p.name)}</b><span>صوّت على ${pName(p.a)}</span></div>`).join("") + nx; }
   }
   V.innerHTML = `<div class="card center">${h}</div>${solo ? "" : `<div class="card" id="list">${list(s)}</div>`}${s.pub ? `<p id="alone" style="color:#ffd166;text-align:center">${crowd(s)}</p>` : ""}${s.phase === "end" && !s.pub ? "" : `<p class="links"><a href="./">خروج</a></p>`}`;
