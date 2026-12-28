@@ -1946,6 +1946,10 @@ const X2 = {
 "Salma",
 "Selma"
 ],
+"سيف": ["Saif", "Saïf", "Saif", "Seyf"],
+"بدر": ["Badr", "Badr", "Badr", "Bedir"],
+"فهد": ["Fahd", "Fahd", "Fahd", "Fahd"],
+"حسن": ["Hassan", "Hassan", "Hasan", "Hasan"],
 "جدو سليم": [
 "Grandpa Salim",
 "Papi Salim",
