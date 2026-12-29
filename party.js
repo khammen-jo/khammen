@@ -365,7 +365,11 @@ function sendInput(now) { const v = [r2(inp.x), r2(inp.z), inp.j, inp.b]; if (is
 // ====== الرسم ======
 let T3 = null, gfxP = null, ren, scene, cam, sun, chars = [], root = null, objs = [], F = null, raf = 0, tiles = null, tcol = "", plat = null, puffs = null, camZ = 0, shake = 0, sea, tq = null;
 const loadErr = "جهازك لا يدعم الرسم ثلاثي الأبعاد، جرّب كروم أو سفاري";
+// بدون WebGL2 أو بذاكرة 1 جيجا: نستعمل الرسم الخفيف party2d.js
+const FLAT = (() => { if (/[?&]flat=1/.test(location.search) || (navigator.deviceMemory || 8) <= 1) return true; try { const g = document.createElement("canvas").getContext("webgl2"); if (!g) return true; const x = g.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); return false; } catch (e) { return true; } })();
+let d2P = null; const flatLoad = () => d2P || (d2P = new Promise((ok, no) => { const x = document.createElement("script"); x.src = "party2d.js?v=18"; x.onload = ok; x.onerror = no; document.head.append(x); }).then(() => D2.load()).catch(e => { console.log(e); d2P = null; msg("تعذر تحميل اللعبة، تأكد من الإنترنت"); return false; }));
 function gfx() {
+  if (FLAT) return flatLoad();
   return gfxP || (gfxP = import("./party/three.js?v=17").then(async t => {
     T3 = t; await Promise.all(HERO.map((_, i) => HD[i] || loadHuman(i))); ren = new t.WebGLRenderer({canvas: $("cv3"), antialias: true, powerPreference: "high-performance"}); ren.setPixelRatio(pr = Math.min(1.75, devicePixelRatio || 1)); ren.toneMapping = t.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05; scene = new t.Scene(); cam = new t.PerspectiveCamera(36, 1, 1, 420);
     hemi = new t.HemisphereLight(0xffffff, 0xa08a78, 2.1); scene.add(hemi); sun = new t.DirectionalLight(0xfff2d8, 2.6); sun.position.set(-6, 14, 8); scene.add(sun);
@@ -531,6 +535,9 @@ function effects(dt) {
 }
 let built = "";
 function world(s) {
+  if (FLAT) {
+    if (typeof D2 === "undefined") { gfx().then(ok => ok && S === s && world(s)); return; } const id = s.phase + "|" + s.k + s.r + s.players.map(p => p.id + p.c); if (id.replace(/^(intro|play|res)/, "") === built) return; built = id.replace(/^(intro|play|res)/, ""); F = null; hudK = ""; D2.reset(); root = {}; chars = s.players.map(() => ({x: 0, y: 0, z: 0})); if (isHost && W) take(frameData()); return;
+  }
   if (!T3) { gfx().then(ok => ok && S === s && world(s)); return; } const id = s.phase === "end" ? "pod" + s.r + s.players.map(p => p.star) : s.k + s.r + s.players.map(p => p.id + p.c); if (id === built) return; built = id; F = null; tq = null; tiles = plat = null; tcol = ""; objs = []; hudK = "";
   if (root) { scene.remove(root); const kept = new Set(Object.values(gc)); root.traverse(o => { if (o.skeleton) o.skeleton.dispose(); if (o.isInstancedMesh) o.dispose(); else if (o.geometry && !o.isSprite && !kept.has(o.geometry)) o.geometry.dispose(); if (o.material && o.isSprite) { o.material.map.dispose(); o.material.dispose(); } }); } root = new T3.Group(); scene.add(root);
   const pod = s.phase === "end", m = pod ? {f: "c", c: "#f7e9c8", rim: "#c9d1d6", th: "tent"} : MG[s.k], f = m.f; useSky(m.th); sea.material.color.set(THEME[m.th][1]); sea.position.y = -10.3; fit.k = "";
@@ -580,8 +587,8 @@ const EV = {
   j: () => Snd.play("pop"), p: e => burst(e, 0xffffff, 5, 2), h: e => { burst(e, 0xffd166, 8, 3); Snd.play("boing"); }, o: e => { burst(e, 0xff5a4d, 14, 5); Snd.play("boing"); shake = .25; }, c: e => { burst(e, 0xffc531, 7, 3); Snd.play("pop"); }, t: e => burst(e, 0x4fc3e8, 3, 1.5),
   b: e => { burst(e, 0xff8a2b, 16, 6); shake = .4; Snd.play("tick", 5); }, g: e => { burst(e, 0xffffff, 26, 7); shake = .4; big(tr("هدف!"), "", 1100); Snd.play("claps", 0, 14); }, w: e => { burst(e, 0xffd166, 26, 7); big(tr("نقطة!"), "", 1100); Snd.play("claps", 0, 12); }, q: e => { burst(e, 0xe4392f, 12, 3); Snd.play("pop"); }, k: () => { shake = Math.max(shake, .12); Snd.play("tick", 4); }, r: () => Snd.play("tick", 1), n: () => Snd.play("pop")
 };
-function burst(e, c, n, v) { for (const q of puffs) { if (n <= 0) break; if (q.l > 0) continue; n--; q.l = rnd(.4, .8); q.c = c; q.p.set(e[1], e[2] + .4, e[3]); q.v = [rnd(-v, v), rnd(1, v + 1), rnd(-v, v)]; } }
-function take(f) { if (!S || !T3 || !root || f.p.length !== chars.length) return; const first = !F; F = f; if (first) chars.forEach((c, i) => { const p = f.p[i]; c.x = p[0]; c.y = p[1]; c.z = p[2]; c.a = p[3]; }); f.ev.forEach(e => EV[e[0]] && EV[e[0]](e)); const me = S.players.findIndex(p => p.id === myId), d = me >= 0 && f.p[me][4]; if (f.ev.some(e => "ogcb".includes(e[0]))) cheer = Math.max(cheer, 1.3); if (S.phase === "play" && d & 1 && !take.d) { big(tr("طلعت!"), tr("شجّع الباقين"), 1500); buzz(150); } if (S.phase === "play" && d & 2 && !take.d) big("🏁", tr("وصلت!"), 1500); take.d = d & 3; hud(f); }
+function burst(e, c, n, v) { if (FLAT) return D2.burst(e, c, n, v); for (const q of puffs) { if (n <= 0) break; if (q.l > 0) continue; n--; q.l = rnd(.4, .8); q.c = c; q.p.set(e[1], e[2] + .4, e[3]); q.v = [rnd(-v, v), rnd(1, v + 1), rnd(-v, v)]; } }
+function take(f) { if (!S || !T3 && !FLAT || !root || f.p.length !== chars.length) return; const first = !F; F = f; if (first) chars.forEach((c, i) => { const p = f.p[i]; c.x = p[0]; c.y = p[1]; c.z = p[2]; c.a = p[3]; }); f.ev.forEach(e => EV[e[0]] && EV[e[0]](e)); const me = S.players.findIndex(p => p.id === myId), d = me >= 0 && f.p[me][4]; if (f.ev.some(e => "ogcb".includes(e[0]))) cheer = Math.max(cheer, 1.3); if (S.phase === "play" && d & 1 && !take.d) { big(tr("طلعت!"), tr("شجّع الباقين"), 1500); buzz(150); } if (S.phase === "play" && d & 2 && !take.d) big("🏁", tr("وصلت!"), 1500); take.d = d & 3; hud(f); }
 const dm = () => dm.o || (dm.o = new T3.Object3D());
 function paint(q, dt, now) {
   if (q === tcol && !/s/.test(q) && !tiles.mv && tiles.rdy) return; tiles.mv = false; tiles.rdy = 1; const m = dm(), c = dm.c || (dm.c = new T3.Color()); let ch = q !== tcol; tcol = q; for (let i = 0; i < NX * NZ; i++) { const s = q[i] || "."; const u = tiles.u[i] = s === "x" ? Math.min(12, tiles.u[i] + dt * 14 + tiles.u[i] * dt * 3) : s === "s" ? Math.sin(now / 22 + i) * .05 + .06 : s === "v" ? .16 : 0; if (s === "x" && u < 12) tiles.mv = true; m.position.set(tx(i), -.4 - u, tz(i)); const z = s === "x" ? Math.max(.001, 1 - u / 12) : 1; m.scale.set((TS - .07) * z, .8 * z, (TS - .07) * z); m.updateMatrix(); tiles.setMatrixAt(i, m.matrix); if (ch) { const k = (i % NX + Math.floor(i / NX)) % 2; c.set(s === "s" ? "#ff8a5c" : s === "v" ? "#ff2a00" : s >= "a" && s <= "d" ? CLR[s.charCodeAt(0) - 97] : s >= "0" && s <= "7" ? COL[(S.players[+s] || {c: 0}).c] : k ? MG[S.k].c : dark(MG[S.k].c)); if (S.k === "paint" && s === ".") c.set(k ? "#efe9db" : "#dcd4c2"); tiles.setColorAt(i, c); } } tiles.instanceMatrix.needsUpdate = true; if (ch && tiles.instanceColor) tiles.instanceColor.needsUpdate = true;
@@ -602,6 +609,7 @@ function loop(now) {
     if (S.phase === "play") { acc += dt; while (acc > 1 / 60 && G.phase === "play") { acc -= 1 / 60; step(1 / 60); } }
     if (now - net > 48) { net = now; const f = frameData(); conns.forEach((id, c) => { const q = c.dataChannel; if (c.open && !(q && q.bufferedAmount > 30000)) c.send({f}); }); take(f); }
   }
+  if (FLAT) { if (root && F) D2.draw(now, dt); return; }
   if (!T3 || !root || !F) return; const e = 1 - Math.exp(-dt * (isHost ? 22 : 15)), pod = S.phase === "end";
   chars.forEach((c, i) => {
     const p = F.p[i], fl = p[4] || 0, dead = fl & 1; let tx = p[0], ty = p[1], tz = p[2]; if (hyp(tx - c.x, tz - c.z) > 6) { c.x = tx; c.y = ty; c.z = tz; } const ox = c.x, oz = c.z; c.x += (tx - c.x) * e; c.y += (ty - c.y) * Math.min(1, e * 1.4); c.z += (tz - c.z) * e; c.q.setFromAxisAngle(IK.up, p[3]);
@@ -631,4 +639,4 @@ Kick.after = id => { const q = P.find(q => q.id === id); if (q) { if (MG[W.k]) o
 Exit.set(() => !!S && S.phase !== "end", () => solo ? "" : isHost ? "أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع" : "ستخرج من الغرفة، ويمكنك العودة بنفس الرابط");
 home();
 // نجهّز الملفات بهدوء واللاعب يختار شخصيته، فتبدأ اللعبة أسرع
-if (!(navigator.connection && navigator.connection.saveData)) setTimeout(() => { import("./party/three.js?v=17").catch(() => {}); HERO.forEach((_, i) => ["bin", "webp"].forEach(x => fetch(`party/c${i}.${x}?v=17`).catch(() => {}))); }, 500);
+if (FLAT) flatLoad(); else if (!(navigator.connection && navigator.connection.saveData)) setTimeout(() => { import("./party/three.js?v=17").catch(() => {}); HERO.forEach((_, i) => ["bin", "webp"].forEach(x => fetch(`party/c${i}.${x}?v=17`).catch(() => {}))); }, 500);

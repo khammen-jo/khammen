@@ -16,6 +16,8 @@ function pickNew(kind, list, text) {
   const id = x => kind + ":" + text(x), left = list.filter(x => !Seen.has(id(x))); if (!left.length) { Seen.forget(list.map(id)); return list[Math.floor(Math.random() * list.length)]; }
   return left[Math.floor(Math.random() * left.length)];
 }
+// أندرويد 4 لا يرسم الأعلام، فنتجاوز أسئلتها
+const NOFLAG = /Android 4\./.test(navigator.userAgent);
 // ====== بنك المعلومات: من ويكي بيانات (CC0) ======
 const Bank = (() => {
   let d = null, w = null, p = null; const r = n => Math.floor(Math.random() * n), sh = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = r(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -51,7 +53,7 @@ const Bank = (() => {
   };
   const bag = Object.entries(T).flatMap(([k, t]) => Array(t[0]).fill(k)); let lastK = "";
   function trivia() {
-    for (let t = 0; t < 300; t++) { const k = bag[r(bag.length)]; if (k === lastK && t < 60) continue; const x = T[k][1](); if (!x || !x[2] || x[3].length < 3) continue; const id = k + ":" + x[0]; if (Seen.has(id)) continue; lastK = k; const o = sh([x[2], ...x[3].slice(0, 3)]); return {id, q: x[1], o, c: o.indexOf(x[2]), e: x[4]}; }
+    for (let t = 0; t < 300; t++) { const k = bag[r(bag.length)]; if (k === lastK && t < 60) continue; if (NOFLAG && k.startsWith("flag")) continue; const x = T[k][1](); if (!x || !x[2] || x[3].length < 3) continue; const id = k + ":" + x[0]; if (Seen.has(id)) continue; lastK = k; const o = sh([x[2], ...x[3].slice(0, 3)]); return {id, q: x[1], o, c: o.indexOf(x[2]), e: x[4]}; }
     return null;
   }
   // أعلى ولا أقل: كل زوجين سؤال جديد، والمجموع بالملايين
