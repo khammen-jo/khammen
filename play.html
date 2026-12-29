@@ -10,21 +10,22 @@
 <link rel="icon" href="icon/192.png">
 <link rel="apple-touch-icon" href="icon/180.png">
 <meta name="apple-mobile-web-app-title" content="خمّن">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=17">
 <script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
 <div id="app"><h1 id="ttl">خمّن</h1><div id="view"></div><p id="msg" role="status"></p></div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="lang2.js?v=16"></script>
+<script src="lang2.js?v=17"></script>
 <script src="ui.js?v=14"></script>
 <script src="snd.js?v=8"></script>
 <script src="voice.js?v=8"></script>
-<script src="content.js?v=11"></script>
-<script src="games.js?v=8"></script>
-<script src="data.js?v=11"></script>
+<script src="content.js?v=17"></script>
+<script src="games.js?v=17"></script>
+<script src="data.js?v=17"></script>
 <script src="places.js?v=8"></script>
 <script src="quiz.js?v=11"></script>
+<script src="lex.js?v=17"></script>
 <script>
 const $ = id => document.getElementById(id), V = $("view");
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -36,6 +37,8 @@ const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const
 // توحيد الكتابة: الهمزات والتشكيل والتاء المربوطة وأل التعريف
 const flat = s => String(s || "").trim().toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").replace(/^[^\u0621-\u064a]+$/, x => x.replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
 const norm = s => flat(s).split(" ").map(w => w.length > 4 ? w.replace(/^ال/, "") : w).join(" ");
+// نفس الجواب ولو فيه خطأ إملائي بحرف
+const alike = (a, b) => { const x = norm(a), y = norm(b); return x === y || x.length > 4 && y.length > 4 && Judge.near(x, y); };
 const digits = s => s.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[,٬\s]/g, "").replace("٫", ".");
 const fmt = (n, k) => k === "year" ? String(n) : n.toLocaleString("en");
 let myId; try { myId = sessionStorage.getItem("id") || Math.random().toString(36).slice(2); sessionStorage.setItem("id", myId); } catch (e) { myId = Math.random().toString(36).slice(2); }
@@ -46,6 +49,17 @@ let pub = false, gen = 0, slot = 0, lastMsg = 0, ticking = 0, order = []; const 
 let conns = new Map(), players = [], G = {phase: "lobby", round: 0, total: 0}, R = null, seen = {}, best = "";
 const own = () => isHost && !!R && (myName || "").trim() === "حازم.";
 let strokes = [], lastKey = "", lastPh = "", lastT = 0, lastDone = 0;
+
+// ====== إعدادات الجولة: عدد الأسئلة والوقت، محفوظة لكل لعبة ======
+const NR = [3, 5, 8, 10, 15, 20, 30, 50], NS = [10, 15, 20, 30, 45, 60, 75, 90, 120, 180];
+const cfg = k => { const c = load("cfg-" + k) || {}, g = GAMES[k] || {}; return {r: NR.includes(c.r) ? c.r : g.rounds || 0, s: g.secs ? NS.includes(c.s) ? c.s : g.secs : 0}; };
+function cfgUI(k, one) {
+  const g = GAMES[k], c = cfg(k), opt = (l, v, u) => [...new Set([...l, v])].sort((a, b) => a - b).map(x => `<option value="${x}"${x === v ? " selected" : ""}>${x ? x + u : "تلقائي"}</option>`).join("");
+  const a = one && k === "hilo" ? "" : `<label>${["stop", "draw", "odd"].includes(k) ? "عدد الجولات" : "عدد الأسئلة"}<select data-cf="r">${opt(k === "draw" ? [0, ...NR] : NR, c.r, "")}</select></label>`, b = g.secs ? `<label>${k === "stop" || k === "draw" ? "وقت الجولة" : "وقت السؤال"}<select data-cf="s">${opt(NS, c.s, " ث")}</select></label>` : "";
+  return `<div class="cfg">${a}${b}</div>`;
+}
+function cfgBind(k, f) { V.querySelectorAll("[data-cf]").forEach(x => x.onchange = () => { const c = load("cfg-" + k) || {}; c[x.dataset.cf] = +x.value; keep("cfg-" + k, c); if (f) f(); }); }
+const cfgTxt = c => c ? [c.r ? "الجولات: " + c.r : "", c.s ? "الوقت: " + c.s : ""].filter(Boolean).map(x => `<span>${x}</span>`).join(" ") : "";
 
 // ====== الصفحة الأولى لكل لعبة ======
 const how = g => `<ol class="how">${g.how.map(h => `<li>${h}</li>`).join("")}</ol>`;
@@ -63,11 +77,12 @@ function home() {
     h = `<div class="card"><div class="big-ic center">${g.i}</div>${how(g)}${LN > 0 && ["odd", "fam", "word", "head", "rather", "draw", "who"].includes(gid) ? wait("الأسئلة والكلمات بالإنجليزية حالياً") : ""}`;
     if (gid === "head") h += `<p class="sec">اختر المجموعة</p><div class="cats">${["خليط", ...Object.keys(PACKS)].map(p => `<button data-p="${p}">${p}</button>`).join("")}</div>`;
     if (gid === "num") h += `<button id="num">ابدأ</button>`;
+    if (g.solo) h += cfgUI(gid, true);
     if (g.solo) { const b = load("top-" + gid); h += `<button id="solo">العب وحدك</button>${b ? `<p class="muted center">أفضل نتيجة لك: ${b}</p>` : ""}`; }
     h += "</div>";
     if (g.room) h += `<div class="card"><p class="sec">مع أصحابك</p><p class="muted center">كل واحد من هاتفه${g.min > 2 ? "، 3 لاعبين أو أكثر" : ""}</p>${nm}<button id="make"${g.solo ? ' class="alt"' : ""}>أنشئ غرفة</button></div>`;
   }
-  V.innerHTML = h + back;
+  V.innerHTML = h + back; if (g && !inv) cfgBind(gid);
   const go = f => () => {
     myName = $("name").value.trim(); if (!myName) return msg("اكتب اسمك أولاً");
     if (!window.Peer) return msg("لم يتم تحميل مكتبة الاتصال، تأكد من الإنترنت وحدّث الصفحة");
@@ -115,7 +130,7 @@ function fromGuest(c, m) {
 }
 const who = id => players.find(p => p.id === id);
 const inR = () => players.filter(p => p.on && !(pub && p.miss > 1) && R.ids.includes(p.id) && p.id !== R.drawer);
-function draft(id, v, r) { const p = who(id); if (p && r === G.round && G.phase === "play" && Array.isArray(v)) p.draft = v.slice(0, 5).map(x => String(x).slice(0, 30)); }
+function draft(id, v, r) { const p = who(id); if (p && r === G.round && G.phase === "play" && Array.isArray(v)) p.draft = v.slice(0, 6).map(x => String(x).slice(0, 30)); }
 function answer(id, v, r) {
   const p = who(id); if (!p || r !== G.round || !R || !R.ids.includes(id)) return;
   if (!(G.phase === "play" || G.phase === "vote") || p.a != null || G.game === "odd" && G.phase !== "vote") return;
@@ -125,10 +140,10 @@ function answer(id, v, r) {
   else if (k === "odd") { if (id === R.odd ? !R.words.includes(v) : !R.ids.includes(v) || v === id) return; }
   else if (k === "fam") { v = String(v).trim().slice(0, 30); if (!v) return; }
   else if (k === "word") { if (v !== "" && v !== R.w) return; }
-  else if (k === "stop") { draft(id, v, r); if (!p.draft || p.draft.some(x => !x.trim())) return; G.first = p.name; return reveal(); }
+  else if (k === "stop") { draft(id, v, r); if (!p.draft || p.draft.length < R.fi.length || p.draft.some(x => !x.trim() || !Judge.letterOk(x, R.q) && LN < 0)) return; G.first = p.name; return reveal(); }
   else if (k === "draw") {
     if (id === R.drawer) return; v = String(v).trim().slice(0, 30); if (!v) return;
-    if (norm(v) !== norm(R.w) && norm(v) !== norm(HE[R.w])) { G.feed.push([p.name, v]); G.feed = G.feed.slice(-5); return push(); }
+    if (norm(v) !== norm(R.w) && norm(v) !== norm(HE[R.w]) && !alike(v, R.w)) { G.feed.push([p.name, v + (Judge.near(norm(v), norm(R.w)) || norm(v).length > 2 && norm(R.w).includes(norm(v)) ? " 🔥" : "")]); G.feed = G.feed.slice(-5); return push(); }
   }
   p.a = v; p.sp = left; check();
 }
@@ -153,11 +168,12 @@ function begin() {
   const g = GAMES[gid]; players = players.filter(p => p.on);
   if (!solo && !pub && players.length < g.min) { push(); return msg("تحتاج هذه اللعبة إلى " + (g.min === 2 ? "لاعبَين" : g.min + " لاعبين") + " على الأقل"); }
   players.forEach(p => { p.score = 0; });
-  G = {game: gid, phase: "", round: 0, secs: g.secs, total: gid === "draw" ? Math.min(12, players.length * (players.length < 5 ? 2 : 1)) : solo && gid === "hilo" ? 999 : pub ? 5 : g.rounds};
+  G = {game: gid, phase: "", round: 0, secs: pub ? g.secs : cfg(gid).s, total: solo && gid === "hilo" ? 999 : pub ? 5 : cfg(gid).r || Math.min(12, players.length * (players.length < 5 ? 2 : 1))};
   G.order = mix(players.map(p => p.id)); best = ""; next();
 }
 function next() {
   G.nx = 0; if (pub) players = players.filter(p => p.on);
+  if (R && R.t && R.k) R.t.forEach(x => x.w.forEach((w, i) => { if (w[1] && R.k[i] !== "land") said.add(x.id + "|" + Judge.key(w[0])); }));   // ما انحكى مرة لا يُحسب مرة ثانية
   if (G.round >= G.total || G.over) {
     G.phase = "end"; R = null;
     if (solo) { const sc = players[0].score, o = load("top-" + gid) || 0; if (sc > o) { keep("top-" + gid, sc); best = o ? "رقم قياسي جديد! 🎉" : ""; } }
@@ -179,7 +195,7 @@ function next() {
   if (k === "who") R.q = "من أكثر واحد ممكن أن " + fresh(k, WHO);
   if (k === "fam") R.q = fresh(k, FAM);
   if (k === "word") { const own = WORDS.filter(x => !Seen.has(k + ":" + txt(x))), z = Bank.ready() && (!own.length || Math.random() < .7) && Bank.word(), x = z || fresh(k, WORDS); if (z) R.id = "word:" + z[1]; R.q = x[0]; R.w = x[1]; const l = [...x[1].replace(/ /g, "")]; do R.l = mix(l); while (l.length > 2 && R.l.join("") === l.join("")); }
-  if (k === "stop") R.q = letter();
+  if (k === "stop") { R.q = letter(); R.k = LN < 0 ? Judge.fields(R.q) : null; R.fi = R.k ? R.k.map(Judge.name) : FIELDS; }
   if (k === "draw") { R.w = fresh(k, DRAW); const o = G.order.filter(id => R.ids.includes(id)); on.forEach(p => { if (!o.includes(p.id)) { o.push(p.id); G.order.push(p.id); } }); R.drawer = o[(G.round - 1) % o.length]; }
   if (k === "odd") {
     R.cat = one(Object.keys(PACKS)); R.w = fresh(R.cat, PACKS[R.cat]); R.odd = one(R.ids); R.words = mix([R.w, ...mix(PACKS[R.cat].filter(w => w !== R.w)).slice(0, 5)]);
@@ -195,7 +211,7 @@ function reveal() {
   if (k === "word") a.forEach(p => { if (p.a === R.w) p.pts = 50 + Math.round(50 * p.sp); });
   if (k === "rather") { const n = [0, 1].map(i => got.filter(p => p.a === i).length); got.forEach(p => { if (n[p.a] >= n[1 - p.a]) p.pts = 50; }); }
   if (k === "who") got.forEach(p => { who(p.a).pts += 1; });
-  if (k === "fam") got.forEach(p => { p.pts = 50 * got.filter(q => q !== p && norm(q.a) === norm(p.a)).length; });
+  if (k === "fam") got.forEach(p => { p.pts = 50 * got.filter(q => q !== p && alike(q.a, p.a)).length; });
   if (k === "draw") { const n = got.length; got.forEach(p => { p.pts = 50 + Math.round(50 * p.sp); }); const d = who(R.drawer); if (d) d.pts = 25 * n; }
   if (k === "odd") {
     const v = a.filter(p => p.id !== R.odd); let miss = 0;
@@ -206,24 +222,37 @@ function reveal() {
   players.forEach(p => { p.score += p.pts; p.miss = p.a == null ? (p.miss || 0) + 1 : 0; });
   G.phase = "reveal"; push();
 }
-function stopScore() {
-  const a = players.filter(p => R.ids.includes(p.id)), L0 = flat(R.q);
-  const good = (p, i) => { const w = flat((p.draft || [])[i]); return w.length > 1 && !R.bad[p.id + i] && (w[0] === L0 || w.startsWith("ال") && w[2] === L0) ? norm(w) : ""; };
-  R.t = a.map(p => ({id: p.id, w: FIELDS.map((_, i) => { const g = good(p, i); return [(p.draft || [])[i] || "", g ? (a.some(q => q !== p && good(q, i) === g) ? 5 : 10) : 0]; })}));
-  R.t.forEach(x => { who(x.id).pts = x.w.reduce((s, y) => s + y[1], 0); });
+const said = new Set(), MYW = new Set(load("okw") || []);   // كلمات قبلها صاحب الغرفة بنفسه فنتذكرها
+function judge(p, i) {
+  const w = (p.draft || [])[i] || "", f = R.bad[p.id + "|" + i]; if (!w.trim()) return {w, no: 1};
+  if (!R.k) { const x = flat(w), l = flat(R.q), ok = x.length > 1 && (x[0] === l || x.startsWith("ال") && x[2] === l); return {w, k: norm(w), no: !ok || f === 0, why: ""}; }
+  const c = Judge.check(R.k[i], w, R.q), k = Judge.key(w); let why = c.why || "", fin = c.final;
+  if (why && !fin && MYW.has(R.k[i] + ":" + k)) why = ""; if (!why && said.has(p.id + "|" + k)) { why = "انحكت قبل"; fin = 1; }
+  if (f === 1 && !fin) why = ""; if (f === 0 && !why) why = "ملغاة"; return {w, k, no: !!why, why, fin};
 }
-function strike(id, i) { const o = players.map(p => p.pts); if (R.bad[id + i]) delete R.bad[id + i]; else R.bad[id + i] = 1; stopScore(); players.forEach((p, j) => { p.score += p.pts - o[j]; }); push(); }
+function stopScore() {
+  const a = players.filter(p => R.ids.includes(p.id)), J = a.map(p => R.fi.map((_, i) => judge(p, i)));
+  R.t = a.map((p, n) => ({id: p.id, w: J[n].map((x, i) => [x.w, x.no ? 0 : J.some((y, m) => m !== n && !y[i].no && (y[i].k === x.k || x.k.length > 4 && LN < 0 && Judge.near(y[i].k, x.k))) ? 5 : 10, x.why || "", x.fin ? 1 : 0])}));
+  R.t.forEach(x => { who(x.id).pts = x.w.reduce((s, y) => s + y[1], 0); });
+  if (R.k && !R.sol) { const used = new Set(J.flat().map(x => x.k)); R.sol = R.k.map(k => Judge.sample(k, R.q, used)); }
+}
+// صاحب الغرفة يضغط على الكلمة ليلغيها أو يقبلها
+function strike(id, i) {
+  const x = R.t.find(x => x.id === id), w = x && x.w[i]; if (!w || w[3]) return; const o = players.map(p => p.pts), up = !w[1]; R.bad[id + "|" + i] = up ? 1 : 0;
+  if (R.k) { const q = R.k[i] + ":" + Judge.key(w[0]); if (!up) MYW.delete(q); else if (w[2] === "مش بالقاموس") MYW.add(q); keep("okw", [...MYW].slice(-500)); }
+  stopScore(); players.forEach((p, j) => { p.score += p.pts - o[j]; }); push();
+}
 // ما يراه كل لاعب
 function view(id) {
   const show = G.phase === "reveal", k = G.game, p = who(id) || {};
-  const s = {pub, game: gid, phase: G.phase, round: G.round, total: G.total, left: G.phase === "play" && G.end ? Math.max(0, G.end - Date.now()) : 0, timed: !!G.end, over: !!G.over, best,
+  const s = {pub, game: gid, phase: G.phase, round: G.round, total: G.total, left: G.phase === "play" && G.end ? Math.max(0, G.end - Date.now()) : 0, timed: !!G.end, cf: G.phase === "lobby" ? cfg(gid) : null, over: !!G.over, best,
     players: players.filter(p => !p.kicked).map(p => ({id: p.id, name: p.name, score: p.score, on: p.on, done: p.a != null, pts: show ? p.pts : 0, a: show ? p.a : null})), a: p.a};
   if (R && G.phase !== "end" && G.phase !== "lobby") {
     const r = s.r = {id: ["draw", "odd"].includes(k) && !show ? "" : R.id, e: R.e, q: R.q, o: R.o, img: R.img, l: R.l, drawer: R.drawer, in: R.ids.includes(id), ids: R.ids};
-    if (k === "word") { r.w = R.w; }
+    if (k === "word") { r.w = R.w; } if (k === "stop") r.fi = R.fi;
     if (k === "draw") { r.feed = G.feed; if (id === R.drawer || show) r.w = R.w; else r.len = [R.w, HE[R.w] || R.w].map(w => [...w].map(c => c === " " ? " " : "_").join("")); }
     if (k === "odd") { r.cat = R.cat; r.isOdd = id === R.odd; r.ask = R.ask; if (id !== R.odd) r.w = R.w; if (G.phase === "vote" && id === R.odd) r.words = R.words; if (show) { r.odd = R.odd; r.w = R.w; } }
-    if (show) { r.by = R.by; r.c = R.c; r.x = R.x; r.t = R.t; r.first = G.first; }
+    if (show) { r.by = R.by; r.c = R.c; r.x = R.x; r.t = R.t; r.sol = R.sol; r.first = G.first; }
   }
   return s;
 }
@@ -342,7 +371,7 @@ function render(s) {
   Snd.mood(s.phase === "play" && s.timed ? "guess" : s.phase === "vote" ? "reveal" : s.phase === "play" ? "lobby" : s.phase, s.left / 1000 || 99);
   const dn = s.players.filter(p => p.done).length; if (dn > lastDone && (s.phase === "play" || s.phase === "vote")) Snd.play("guess", dn); lastDone = dn;
   if (r && r.id) Seen.add(r.id); const ph = s.phase + s.round + k, key = ph + (me.done ? 1 : 0) + (r && r.in ? 1 : 0);
-  if (key === lastKey && $("list")) { $("list").innerHTML = list(s); if ($("alone")) $("alone").textContent = crowd(s); if ($("feed")) $("feed").innerHTML = feed(r); if (k === "stop" && s.phase === "reveal") table(r); return; }
+  if (key === lastKey && $("list")) { $("list").innerHTML = list(s); if ($("cfv")) $("cfv").innerHTML = cfgTxt(s.cf); if ($("alone")) $("alone").textContent = crowd(s); if ($("feed")) $("feed").innerHTML = feed(r); if (k === "stop" && s.phase === "reveal") table(r); return; }
   const isNew = ph !== lastPh; if (isNew && lastPh) fx(s, me); if (isNew && s.phase === "play" && !isHost) strokes = [];
   lastPh = ph; lastKey = key; msg(""); title(k);
   const top = `<div class="top"><span>${solo && k === "hilo" ? "السلسلة: " + me.score : "جولة " + s.round + " من " + s.total}</span><span id="${s.phase === "play" && s.timed ? "clock" : "x"}"></span></div>`;
@@ -367,11 +396,11 @@ function render(s) {
   }
   else if (k === "fam") {
     h = top + `<p class="q">${esc(C(r.q))}</p>`;
-    if (rev) { const m = {}; s.players.forEach(p => { if (p.a != null) (m[norm(p.a)] = m[norm(p.a)] || []).push(p); }); h += Object.values(m).sort((a, b) => b.length - a.length).map(a => `<div class="row"><b>${esc(a[0].a)}${a.length > 1 ? " ×" + a.length : ""}</b><span>${a.map(p => esc(p.name)).join("، ")}</span></div>`).join("") + nx; }
+    if (rev) { const m = {}; s.players.forEach(p => { if (p.a == null) return; const k = Object.keys(m).find(k => alike(m[k][0].a, p.a)) || norm(p.a); (m[k] = m[k] || []).push(p); }); h += Object.values(m).sort((a, b) => b.length - a.length).map(a => `<div class="row"><b>${esc(a[0].a)}${a.length > 1 ? " ×" + a.length : ""}</b><span>${a.map(p => esc(p.name)).join("، ")}</span></div>`).join("") + nx; }
     else h += done ? wait("وصل جوابك، ننتظر الباقين") : `<input id="g" maxlength="30" autocomplete="off" aria-label="جوابك" placeholder="كلمة واحدة أفضل"><button id="send">أرسل</button>`;
   }
   else if (k === "word") h = top + `<p class="q">${esc(C(r.q))}</p>` + (own() && !rev ? `<p class="ownw">${esc(Dict.word(R))}</p>` : "") + (rev ? `<div class="price">${esc(LN < 0 ? r.w : Dict.word(r))}</div><p class="say">${s.a === r.w ? "صح! 👏" : "المرة القادمة 😉"}</p>` + nx : done ? wait("تمام، ننتظر الباقين") : `<div id="wb"></div>`);
-  else if (k === "stop") h = top + `<div class="letter">${r.q}</div>` + (rev ? `${r.first ? wait(esc(r.first) + " خلص أولاً!") : ""}<div id="tb"></div>${isHost ? wait("كلمة خاطئة؟ اضغط عليها لتلغيها") : ""}` + nx : FIELDS.map((f, i) => `<label class="f">${f}<input data-f="${i}" maxlength="30" autocomplete="off"></label>`).join("") + `<button id="fin">خلصت!</button>`);
+  else if (k === "stop") h = top + `<div class="letter">${r.q}</div>` + (rev ? `${r.first ? wait(esc(r.first) + " خلص أولاً!") : ""}${r.sol ? `<div class="sol"><b>أجوبة صحيحة</b>${r.fi.map((f, i) => `<p><span>${f}</span><span data-s="">${esc(r.sol[i])}</span></p>`).join("")}</div>` : ""}<div id="tb"></div>${isHost ? wait("اضغط على أي كلمة لتلغيها أو تقبلها") : ""}` + nx : r.fi.map((f, i) => `<label class="f">${f}<input data-f="${i}" maxlength="30" autocomplete="off"></label>`).join("") + `<button id="fin">خلصت!</button>`);
   else if (k === "draw") {
     const mine = r.drawer === myId;
     h = top + (rev ? `<div class="price">${esc(C(r.w))}</div>` : mine ? `<p class="q">ارسم: ${esc(C(r.w))}</p>` : `<p class="q">${pName(r.drawer)} يرسم <span dir="ltr" style="letter-spacing:6px">${r.len[LN < 0 ? 0 : 1]}</span></p>${own() && !rev && r.drawer !== myId ? `<p class="ownw">${esc(C(R.w))}</p>` : ""}`) + `<canvas id="cv" width="600" height="600"></canvas>` +
@@ -387,7 +416,7 @@ function render(s) {
 }
 const feed = r => (r.feed || []).map(f => `<p class="muted"><b>${esc(f[0])}:</b> ${esc(f[1])}</p>`).join("");
 function table(r) {
-  $("tb").innerHTML = r.t.map(x => `<div class="ans"><b>${pName(x.id)}</b><br>${x.w.map((w, i) => w[0].trim() ? `<button data-s="${esc(x.id)}|${i}" class="${w[1] ? "v" : "x"}"${isHost ? "" : " disabled"}>${esc(w[0])} ${w[1]}</button>` : "").join("") || `<span class="muted">لم يكتب شيئاً</span>`}</div>`).join("");
+  $("tb").innerHTML = r.t.map(x => `<div class="ans"><b>${pName(x.id)}</b><br>${x.w.map((w, i) => w[0].trim() ? `<button data-s="${esc(x.id)}|${i}" class="${w[1] ? "v" : "x"}"${isHost && !w[3] ? "" : " disabled"}><s>${esc(w[0])}</s> ${w[1] || "✗"}${w[2] ? `<small>${tr(w[2])}</small>` : ""}</button>` : "").join("") || `<span class="muted">لم يكتب شيئاً</span>`}</div>`).join("");
   if (isHost) $("tb").querySelectorAll("[data-s]").forEach(b => b.onclick = () => { const [id, i] = b.dataset.s.split("|"); strike(id, i); });
 }
 function fx(s, me) {
@@ -403,7 +432,7 @@ const link = () => location.origin + location.pathname + "#" + code;
 function lobby(s) {
   const g = GAMES[s.game];
   return `<p>كود الغرفة</p><div class="code">${esc(code)}</div><button id="share">أرسل الرابط عبر واتساب</button><button id="more" class="alt">تطبيقات أخرى أو نسخ الرابط</button><button id="qrb" class="alt">اعرض الباركود</button><div id="qr" hidden></div>` +
-    (isHost ? `<label style="display:block;margin-top:14px;font-weight:700">اللعبة<select id="gs">${Object.entries(GAMES).filter(([, x]) => x.room).map(([k, x]) => `<option value="${k}"${k === s.game ? " selected" : ""}>${x.i} ${x.n}</option>`).join("")}</select></label>` : `<p class="sec" style="margin-top:14px">${g.i} ${g.n}</p>`) + how(g) +
+    (isHost ? `<label style="display:block;margin-top:14px;font-weight:700">اللعبة<select id="gs">${Object.entries(GAMES).filter(([, x]) => x.room).map(([k, x]) => `<option value="${k}"${k === s.game ? " selected" : ""}>${x.i} ${x.n}</option>`).join("")}</select></label>` + cfgUI(s.game) : `<p class="sec" style="margin-top:14px">${g.i} ${g.n}</p><p class="muted" id="cfv">${cfgTxt(s.cf)}</p>`) + how(g) +
     (isHost ? `<button id="go">ابدأ اللعب</button>${wait("أبقِ صفحتك مفتوحة طوال اللعبة، لأن الغرفة تعمل من هاتفك")}` : wait("ننتظر صاحب الغرفة ليبدأ"));
 }
 async function tell(text, url) {
@@ -419,6 +448,7 @@ function bind(s) {
   on("more", () => tell(`تعال العب معنا «${GAMES[S.game].n}»! الكود ${code}`, link()));
   on("qrb", () => { const b = $("qr"); if (!b.innerHTML && window.qrcode) { const q = qrcode(0, "M"); q.addData(link()); q.make(); b.innerHTML = q.createSvgTag({cellSize: 6, margin: 0, scalable: true}); } b.hidden = !b.hidden; $("qrb").textContent = b.hidden ? "اعرض الباركود" : "أخفِ الباركود"; });
   if ($("gs")) $("gs").onchange = () => { gid = $("gs").value; push(); };
+  if (s.phase === "lobby" && isHost) cfgBind(s.game, push);
   V.querySelectorAll("[data-o]").forEach(b => b.onclick = () => send("a", +b.dataset.o));
   V.querySelectorAll("[data-w]").forEach(b => b.onclick = () => send("a", b.dataset.w));
   if ($("send")) {
@@ -430,7 +460,7 @@ function bind(s) {
   if ($("fin")) {
     const F = [...V.querySelectorAll("[data-f]")], val = () => F.map(x => x.value); let t;
     F.forEach((x, i) => { x.oninput = () => { clearTimeout(t); t = setTimeout(() => { if (S.phase === "play") send("d", val()); }, 250); }; x.onkeydown = e => { if (e.key === "Enter") (F[i + 1] || $("fin")).focus(); }; });
-    $("fin").onclick = () => { if (F.some(x => !x.value.trim())) { return msg("املأ كل الخانات أولاً"); } if (F.some(x => { const w = flat(x.value), l = flat(r.q); return !(w[0] === l || w.startsWith("ال") && w[2] === l); })) return msg("كل الكلمات يجب أن تبدأ بحرف " + r.q); send("a", val()); };
+    $("fin").onclick = () => { if (F.some(x => !x.value.trim())) { return msg("املأ كل الخانات أولاً"); } if (F.some(x => { const w = flat(x.value), l = flat(r.q); return LN < 0 ? !Judge.letterOk(x.value, r.q) : !(w[0] === l || w.startsWith("ال") && w[2] === l); })) return msg("كل الكلمات يجب أن تبدأ بحرف " + r.q); send("a", val()); };
   }
   if ($("cv")) board(s);
 }

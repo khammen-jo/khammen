@@ -2,6 +2,64 @@
 let LANG2 = "ar"; try { LANG2 = JSON.parse(localStorage.getItem("kh-lang")) || (navigator.language || "ar").slice(0, 2); } catch (e) {}
 if (!["ar", "en", "fr", "es", "tr"].includes(LANG2)) LANG2 = "en";
 const X2 = {
+"ولد": ["Boy", "Garçon", "Niño", "Erkek"],
+"بنت": ["Girl", "Fille", "Niña", "Kız"],
+"بلد": ["Country", "Pays", "País", "Ülke"],
+"أجوبة صحيحة": ["Correct answers", "Bonnes réponses", "Respuestas correctas", "Doğru cevaplar"],
+"مدينة": ["city", "ville", "ciudad", "şehir"],
+"اسم ولد": ["boy's name", "prénom de garçon", "nombre de niño", "erkek adı"],
+"اسم بنت": ["girl's name", "prénom de fille", "nombre de niña", "kız adı"],
+"ناقصة": ["incomplete", "incomplet", "incompleta", "eksik"],
+"حرف غلط": ["wrong letter", "mauvaise lettre", "letra incorrecta", "yanlış harf"],
+"مش بالقاموس": ["not in dictionary", "hors dictionnaire", "no está en el diccionario", "sözlükte yok"],
+"مش بلد": ["not a country", "pas un pays", "no es un país", "ülke değil"],
+"انحكت قبل": ["already used", "déjà dit", "ya usada", "daha önce söylendi"],
+"ملغاة": ["cancelled", "annulé", "anulada", "iptal"],
+"اضغط على أي كلمة لتلغيها أو تقبلها": ["Tap any word to reject or accept it", "Touche un mot pour le refuser ou l'accepter", "Toca una palabra para anularla o aceptarla", "Bir kelimeyi iptal veya kabul için dokun"],
+"عدد الأسئلة": ["Questions", "Questions", "Preguntas", "Soru sayısı"],
+"وقت السؤال": ["Time per question", "Temps par question", "Tiempo por pregunta", "Soru süresi"],
+"وقت الجولة": ["Round time", "Temps par manche", "Tiempo por ronda", "Tur süresi"],
+"وقت كل لعبة": ["Time per game", "Temps par jeu", "Tiempo por juego", "Oyun süresi"],
+"تلقائي": ["Auto", "Auto", "Auto", "Otomatik"],
+"حرف واحد، والتصحيح علينا": ["One letter, we do the marking", "Une lettre, on corrige", "Una letra, corregimos nosotros", "Tek harf, puanlama bizden"],
+"يظهر حرف، فاكتب ولداً وبنتاً وحيواناً وجماداً ونباتاً وبلداً تبدأ به.": ["A letter appears. Write a name, animal, thing, plant and country starting with it.", "Une lettre apparaît : écris un prénom, un animal, un objet, une plante et un pays.", "Sale una letra: escribe un nombre, animal, cosa, planta y país.", "Bir harf çıkar: isim, hayvan, eşya, bitki ve ülke yaz."],
+"اللعبة تصحح وحدها: المدينة ليست بلداً، والكلمة التي قلتها قبل لا تُحسب.": ["The host can tap a wrong word to cancel it.", "L'hôte peut toucher un mot faux pour l'annuler.", "El anfitrión puede tocar una palabra errónea para anularla.", "Oda sahibi yanlış kelimeye dokunup iptal edebilir."],
+"كلمة لم يكتبها غيرك 10 نقاط، والمكررة 5، والغلط صفر.": ["A unique word scores 10, a shared one 5, a wrong one 0.", "Mot unique : 10, partagé : 5, faux : 0.", "Palabra única 10, repetida 5, errónea 0.", "Tek kelime 10, ortak 5, yanlış 0 puan."],
+"اضغط على أي لعبة لتشيلها أو ترجعها": ["Tap a game to remove it or bring it back", "Touche un jeu pour l'enlever ou le remettre", "Toca un juego para quitarlo o volver a ponerlo", "Çıkarmak veya geri almak için oyuna dokun"],
+"خلّي لعبة وحدة على الأقل": ["Keep at least one game", "Garde au moins un jeu", "Deja al menos un juego", "En az bir oyun bırak"],
+"أسرع": ["Faster", "Plus vite", "Más rápido", "Hızlan"],
+"ارمِ": ["Throw", "Lance", "Lanza", "At"],
+"نقطة!": ["Point!", "Point !", "¡Punto!", "Sayı!"],
+"اقعد!": ["Sit!", "Assis !", "¡Siéntate!", "Otur!"],
+"الموسيقى شغالة": ["Music is playing", "La musique joue", "Suena la música", "Müzik çalıyor"],
+"أحمر": ["Red", "Rouge", "Rojo", "Kırmızı"],
+"أزرق": ["Blue", "Bleu", "Azul", "Mavi"],
+"أصفر": ["Yellow", "Jaune", "Amarillo", "Sarı"],
+"أخضر": ["Green", "Vert", "Verde", "Yeşil"],
+"كراسي موسيقية": ["Musical Chairs", "Chaises musicales", "Sillas musicales", "Sandalye Kapmaca"],
+"لما توقف الموسيقى، اركض على كرسي! دايماً في كرسي ناقص.": ["When the music stops, run to a chair! There is always one short.", "Quand la musique s'arrête, cours vers une chaise ! Il en manque toujours une.", "Cuando pare la música, corre a una silla. Siempre falta una.", "Müzik durunca sandalyeye koş! Hep bir eksik."],
+"خطف الراية": ["Flag Grab", "Vol de drapeau", "Roba la bandera", "Bayrak Kapmaca"],
+"فريقان! خذ الراية من النص ووصّلها لقاعدتك. ادفش حاملها لتوقع منه.": ["Two teams! Grab the flag and bring it to your base. Push the carrier to drop it.", "Deux équipes ! Prends le drapeau et ramène-le. Pousse le porteur pour qu'il le lâche.", "¡Dos equipos! Lleva la bandera a tu base. Empuja al que la lleva.", "İki takım! Bayrağı üssüne götür. Taşıyanı it, düşürsün."],
+"العدوى": ["Infection", "Contagion", "Infección", "Salgın"],
+"واحد معدي بيلحق الكل، واللي بينمسك بيصير معدي زيه. اصمد أطول وقت!": ["One infected player chases everyone. Get caught and you join. Survive the longest!", "Un infecté poursuit tout le monde. Attrapé, tu le rejoins. Survis le plus longtemps !", "Un infectado persigue a todos. Si te atrapa, te unes. ¡Sobrevive!", "Bir hastalıklı herkesi kovalar. Yakalanan ona katılır. En uzun dayan!"],
+"سباق الهجن": ["Camel Race", "Course de chameaux", "Carrera de camellos", "Deve Yarışı"],
+"اضغط «أسرع» ليطير جملك، بس لا تكثر، الجمل بيتعب! ونُط عن الحواجز.": ["Tap Faster to sprint, but not too often: camels get tired! Jump the barriers.", "Touche Plus vite pour sprinter, mais pas trop : le chameau fatigue ! Saute les barrières.", "Toca Más rápido para esprintar, sin abusar: ¡el camello se cansa! Salta las vallas.", "Hızlan'a bas ama abartma: deve yorulur! Engellerden atla."],
+"اللون الصح": ["Right Colour", "La bonne couleur", "El color correcto", "Doğru Renk"],
+"بنقلك لون، اركض عليه بسرعة! باقي الأرض بتوقع.": ["We call a colour, run to it! The rest of the floor falls.", "On annonce une couleur, cours-y ! Le reste du sol tombe.", "Decimos un color, ¡corre a él! El resto del suelo cae.", "Bir renk söyleriz, oraya koş! Zeminin kalanı düşer."],
+"الأرض نار": ["Floor Is Lava", "Le sol brûle", "El suelo es lava", "Yer Lav"],
+"البلاط اللي بيولّع رح يصير نار! اهرب منه أو نُط فوقه.": ["Glowing tiles turn to fire! Get off them or jump over.", "Les dalles qui brillent prennent feu ! Fuis ou saute.", "Las baldosas que brillan arderán. ¡Huye o salta!", "Parlayan karolar alev alır! Kaç ya da üstünden atla."],
+"حرب البالونات": ["Balloon War", "Guerre des ballons", "Guerra de globos", "Balon Savaşı"],
+"معك 3 بالونات. كل دفشة بتفقع وحدة! آخر واحد معه بالون بيفوز.": ["You have 3 balloons. Each push pops one! Last with a balloon wins.", "Tu as 3 ballons. Chaque poussée en crève un ! Le dernier gagne.", "Tienes 3 globos. Cada empujón revienta uno. ¡Gana el último!", "3 balonun var. Her itiş birini patlatır! Son kalan kazanır."],
+"حرب البندورة": ["Tomato War", "Guerre des tomates", "Guerra de tomates", "Domates Savaşı"],
+"اضغط «ارمِ» وصيب غيرك. كل إصابة بنقطة!": ["Tap Throw and hit the others. A point per hit!", "Touche Lance et vise les autres. Un point par tir réussi !", "Toca Lanza y dales a los demás. ¡Un punto por acierto!", "At'a bas ve diğerlerini vur. Her isabet bir puan!"],
+"الحيط الماشي": ["Moving Walls", "Murs mobiles", "Muros móviles", "Yürüyen Duvar"],
+"الحيطان جاية عليك! مرّ من الفتحة، والحيط الواطي نُط فوقه.": ["Walls are coming! Go through the gap and jump the low ones.", "Les murs arrivent ! Passe par le trou et saute les murs bas.", "¡Vienen los muros! Pasa por el hueco y salta los bajos.", "Duvarlar geliyor! Boşluktan geç, alçaklardan atla."],
+"هوش الجاج": ["Chicken Chase", "Attrape-poules", "Caza de gallinas", "Tavuk Kovalamaca"],
+"الجاج فلت! امسك أكثر عدد. الذهبية بثلاثة.": ["The chickens are loose! Catch the most. Gold counts as three.", "Les poules se sont échappées ! Attrapes-en le plus. La dorée vaut trois.", "¡Las gallinas escaparon! Atrapa más. La dorada vale tres.", "Tavuklar kaçtı! En çoğunu yakala. Altın olan üç sayılır."],
+"الثور الهايج": ["Angry Bull", "Taureau furieux", "Toro furioso", "Kızgın Boğa"],
+"الخط الأحمر يعني الثور جاي! ابعد عن طريقه.": ["The red line means the bull is coming! Get out of its way.", "La ligne rouge annonce le taureau ! Écarte-toi.", "La línea roja avisa del toro. ¡Apártate!", "Kırmızı çizgi boğa geliyor demek! Yolundan çekil."],
+"وصّل المنسف": ["Mansaf Delivery", "Livraison de mansaf", "Reparte el mansaf", "Mansaf Servisi"],
+"خذ سدر من المطبخ بالنص ووصّله للطاولة. إذا اندفشت بيوقع منك!": ["Take a tray from the middle kitchen to a table. Get pushed and you drop it!", "Prends un plateau au centre et porte-le à une table. Poussé, tu le lâches !", "Lleva una bandeja del centro a una mesa. ¡Si te empujan, se cae!", "Ortadaki mutfaktan tepsiyi masaya götür. İtilirsen düşer!"],
 "مين الغريب؟": [
 "Who's the Odd One?",
 "Qui est l'intrus ?",
@@ -1886,11 +1944,11 @@ const X2 = {
 "Elige tu personaje",
 "Karakterini seç"
 ],
-"12 لعبة، وكل جولة لعبة": [
-"12 games, a new one each round",
-"12 jeux, un nouveau à chaque manche",
-"12 juegos, uno nuevo cada ronda",
-"12 oyun, her tur yenisi"
+"24 لعبة، وكل جولة لعبة": [
+"24 games, a new one each round",
+"24 jeux, un nouveau à chaque manche",
+"24 juegos, uno nuevo cada ronda",
+"24 oyun, her tur yenisi"
 ],
 "عدد الجولات": [
 "Rounds",
@@ -1922,11 +1980,11 @@ const X2 = {
 "Este dispositivo no admite 3D. Prueba Chrome o Safari",
 "Bu cihaz 3D göstermiyor. Chrome veya Safari dene"
 ],
-"لعبت «هيصة»، 12 لعبة مجنونة مع الشلة. تتحداني؟": [
-"I played Haysa: 12 wild party games. Up for it?",
-"J'ai joué à Haysa : 12 jeux déjantés. Tu me défies ?",
-"Jugué a Haysa: 12 juegos locos. ¿Te atreves?",
-"Haysa oynadım: 12 çılgın oyun. Var mısın?"
+"لعبت «هيصة»، 24 لعبة مجنونة مع الشلة. تتحداني؟": [
+"I played Haysa: 24 wild party games. Up for it?",
+"J'ai joué à Haysa : 24 jeux déjantés. Tu me défies ?",
+"Jugué a Haysa: 24 juegos locos. ¿Te atreves?",
+"Haysa oynadım: 24 çılgın oyun. Var mısın?"
 ],
 "أبو محمود": [
 "Abu Mahmoud",
@@ -1981,7 +2039,7 @@ const X2 = {
 "Zeyd"
 ]
 };
-const P2 = [["^جولة (\\d+) من (\\d+)$", ["Round $1 of $2", "Manche $1 sur $2", "Ronda $1 de $2", "Tur $1 / $2"]], ["^السلسلة: (\\d+)$", ["Streak: $1", "Série : $1", "Racha: $1", "Seri: $1"]], ["^أفضل نتيجة لك: (\\d+)$", ["Your best: $1", "Ton record : $1", "Tu récord: $1", "En iyi skorun: $1"]], ["^ادخل الغرفة (\\w+)$", ["Join room $1", "Entrer dans la salle $1", "Entrar en la sala $1", "$1 odasına gir"]], ["^ادخل المعركة (\\w+)$", ["Join battle $1", "Rejoindre le combat $1", "Entrar en la batalla $1", "$1 savaşına katıl"]], ["^(\\d+) نقطة$", ["$1 pts", "$1 pts", "$1 pts", "$1 puan"]], ["^(\\d+) صوت$", ["$1 votes", "$1 votes", "$1 votos", "$1 oy"]], ["^(\\d+) صح$", ["$1 right", "$1 justes", "$1 aciertos", "$1 doğru"]], ["^(\\d+) كلمات$", ["$1 words", "$1 mots", "$1 palabras", "$1 kelime"]], ["^لم تُعرف: (.+)$", ["Missed: $1", "Ratés : $1", "Falladas: $1", "Bilinemeyenler: $1"]], ["^الفائز: (.+)$", ["Winner: $1", "Vainqueur : $1", "Ganador: $1", "Kazanan: $1"]], ["^نجم السهرة: (.+)$", ["Star of the night: $1", "Star de la soirée : $1", "Estrella de la noche: $1", "Gecenin yıldızı: $1"]], ["^بطل المعركة: (.+)$", ["Battle champion: $1", "Champion : $1", "Campeón: $1", "Savaşın şampiyonu: $1"]], ["^صوّت له: (.+)$", ["Voted by: $1", "Votes de : $1", "Votado por: $1", "Oy verenler: $1"]], ["^صوّت على (.+)$", ["Voted for $1", "A voté pour $1", "Votó por $1", "$1 için oy verdi"]], ["^(.+) خلص أولاً!$", ["$1 finished first!", "$1 a fini en premier !", "¡$1 terminó primero!", "İlk bitiren: $1!"]], ["^(.+) يرسم$", ["$1 is drawing", "$1 dessine", "$1 dibuja", "$1 çiziyor"]], ["^ارسم: (.+)$", ["Draw: $1", "Dessine : $1", "Dibuja: $1", "Çiz: $1"]], ["^(.+) يسأل (.+)$", ["$1 asks $2", "$1 interroge $2", "$1 pregunta a $2", "$1, $2 kişisine soruyor"]], ["^كل الكلمات يجب أن تبدأ بحرف (.+)$", ["All words must start with $1", "Tous les mots doivent commencer par $1", "Todas deben empezar por $1", "Tüm kelimeler $1 ile başlamalı"]], ["^تحتاج هذه اللعبة إلى لاعبَين على الأقل$", ["This game needs at least 2 players", "Ce jeu demande au moins 2 joueurs", "Este juego necesita al menos 2 jugadores", "Bu oyun için en az 2 oyuncu gerekli"]], ["^تحتاج هذه اللعبة إلى (\\d+) لاعبين على الأقل$", ["This game needs at least $1 players", "Ce jeu demande au moins $1 joueurs", "Este juego necesita al menos $1 jugadores", "Bu oyun için en az $1 oyuncu gerekli"]], ["^مشكلة في الاتصال: (.+)$", ["Connection problem: $1", "Problème de connexion : $1", "Problema de conexión: $1", "Bağlantı sorunu: $1"]], ["^🌐 (\\d+) يلعبون الآن$", ["🌐 $1 playing now", "🌐 $1 en jeu", "🌐 $1 jugando ahora", "🌐 $1 kişi oynuyor"]], ["^أحسنت! من المحاولة (\\d+)$", ["Well done! On try $1", "Bravo ! À l'essai $1", "¡Bien hecho! En el intento $1", "Tebrikler! $1. denemede"]], ["^بقي لك (\\d+) من 6$", ["$1 of 6 left", "Il te reste $1 sur 6", "Te quedan $1 de 6", "6 denemeden $1 kaldı"]], ["^الرقم \\((.+)\\)$", ["Number ($1)", "Nombre ($1)", "Número ($1)", "Sayı ($1)"]], ["^لون (\\d)$", ["Color $1", "Couleur $1", "Color $1", "Renk $1"]], ["^تدرّب وحدك ضد الدرونز \\(رقمك (\\d+)\\)$", ["Train solo against drones (best $1)", "Contre des drones (record $1)", "Contra drones (récord $1)", "Dronlara karşı (rekor $1)"]], ["^(\\d+) إصابة قاضية \\| خسر (\\d+)$", ["$1 kills / $2 downs", "$1 éliminations / $2 chutes", "$1 bajas / $2 caídas", "$1 leş / $2 düşüş"]], ["^يجهّز (\\d+)%$", ["Loading $1%", "Chargement $1%", "Cargando $1%", "Yükleniyor %$1"]], ["^(\\d+) دقائق$", ["$1 minutes", "$1 minutes", "$1 minutos", "$1 dakika"]], ["^ننتظر تجهيز: (.+)$", ["Waiting for: $1", "En attente de : $1", "Esperando a: $1", "Bekleniyor: $1"]], ["^امسحوا لون قميص: (.+)$", ["Scan the shirt of: $1", "Scannez le haut de : $1", "Escaneen la camiseta de: $1", "Tişörtü taranacak: $1"]], ["^قميص (.+) يشبه قميص (.+)، غيّروا أحدهما ثم امسحوه من جديد$", ["$1 and $2 have similar shirts. Change one and rescan", "Les hauts de $1 et $2 se ressemblent. Changez-en un et rescannez", "Las camisetas de $1 y $2 se parecen. Cambien una y reescaneen", "$1 ile $2 benzer giyinmiş. Birini değiştirip tekrar tarayın"]], ["^ترجع بعد (\\d+)$", ["Back in $1", "Retour dans $1", "Vuelves en $1", "$1 sn sonra dönersin"]], ["^صوّب على (.+)$", ["Aim at $1", "Vise $1", "Apunta a $1", "$1 kişisine nişan al"]], ["^الموجة (\\d+)$", ["Wave $1", "Vague $1", "Oleada $1", "$1. dalga"]], ["^وصلت الموجة (\\d+)$", ["You reached wave $1", "Tu as atteint la vague $1", "Llegaste a la oleada $1", "$1. dalgaya ulaştın"]], ["^(\\d+) درون$", ["$1 drones", "$1 drones", "$1 drones", "$1 dron"]], ["^تعال لمعركة ليزر! الكود (\\w+)$", ["Join my laser battle! Code $1", "Rejoins mon combat laser ! Code $1", "¡Ven a mi batalla láser! Código $1", "Lazer savaşıma gel! Kod $1"]], ["^تعال نلعب «(.+)»$", ["Let's play \"$1\"", "Jouons à « $1 »", "Juguemos a «$1»", "Hadi \"$1\" oynayalım"]], ["^تعال العب معنا «(.+)»! الكود (\\w+)$", ["Come play \"$1\" with us! Code $2", "Viens jouer à « $1 » ! Code $2", "¡Ven a jugar a «$1»! Código $2", "Bizimle \"$1\" oyna! Kod $2"]], ["^جمعت (\\d+) في «(.+)»، من يغلبني؟$", ["I scored $1 in \"$2\". Who can beat me?", "J'ai fait $1 à « $2 ». Qui me bat ?", "Hice $1 en «$2». ¿Quién me gana?", "\"$2\" oyununda $1 yaptım. Beni kim geçer?"]]];
+const P2 = [["^(\\d+) ث$", ["$1 s", "$1 s", "$1 s", "$1 sn"]], ["^الجولات: (\\d+)$", ["Rounds: $1", "Manches : $1", "Rondas: $1", "Tur: $1"]], ["^الوقت: (\\d+)$", ["Time: $1 s", "Temps : $1 s", "Tiempo: $1 s", "Süre: $1 sn"]], ["^جولة (\\d+) من (\\d+)$", ["Round $1 of $2", "Manche $1 sur $2", "Ronda $1 de $2", "Tur $1 / $2"]], ["^السلسلة: (\\d+)$", ["Streak: $1", "Série : $1", "Racha: $1", "Seri: $1"]], ["^أفضل نتيجة لك: (\\d+)$", ["Your best: $1", "Ton record : $1", "Tu récord: $1", "En iyi skorun: $1"]], ["^ادخل الغرفة (\\w+)$", ["Join room $1", "Entrer dans la salle $1", "Entrar en la sala $1", "$1 odasına gir"]], ["^ادخل المعركة (\\w+)$", ["Join battle $1", "Rejoindre le combat $1", "Entrar en la batalla $1", "$1 savaşına katıl"]], ["^(\\d+) نقطة$", ["$1 pts", "$1 pts", "$1 pts", "$1 puan"]], ["^(\\d+) صوت$", ["$1 votes", "$1 votes", "$1 votos", "$1 oy"]], ["^(\\d+) صح$", ["$1 right", "$1 justes", "$1 aciertos", "$1 doğru"]], ["^(\\d+) كلمات$", ["$1 words", "$1 mots", "$1 palabras", "$1 kelime"]], ["^لم تُعرف: (.+)$", ["Missed: $1", "Ratés : $1", "Falladas: $1", "Bilinemeyenler: $1"]], ["^الفائز: (.+)$", ["Winner: $1", "Vainqueur : $1", "Ganador: $1", "Kazanan: $1"]], ["^نجم السهرة: (.+)$", ["Star of the night: $1", "Star de la soirée : $1", "Estrella de la noche: $1", "Gecenin yıldızı: $1"]], ["^بطل المعركة: (.+)$", ["Battle champion: $1", "Champion : $1", "Campeón: $1", "Savaşın şampiyonu: $1"]], ["^صوّت له: (.+)$", ["Voted by: $1", "Votes de : $1", "Votado por: $1", "Oy verenler: $1"]], ["^صوّت على (.+)$", ["Voted for $1", "A voté pour $1", "Votó por $1", "$1 için oy verdi"]], ["^(.+) خلص أولاً!$", ["$1 finished first!", "$1 a fini en premier !", "¡$1 terminó primero!", "İlk bitiren: $1!"]], ["^(.+) يرسم$", ["$1 is drawing", "$1 dessine", "$1 dibuja", "$1 çiziyor"]], ["^ارسم: (.+)$", ["Draw: $1", "Dessine : $1", "Dibuja: $1", "Çiz: $1"]], ["^(.+) يسأل (.+)$", ["$1 asks $2", "$1 interroge $2", "$1 pregunta a $2", "$1, $2 kişisine soruyor"]], ["^كل الكلمات يجب أن تبدأ بحرف (.+)$", ["All words must start with $1", "Tous les mots doivent commencer par $1", "Todas deben empezar por $1", "Tüm kelimeler $1 ile başlamalı"]], ["^تحتاج هذه اللعبة إلى لاعبَين على الأقل$", ["This game needs at least 2 players", "Ce jeu demande au moins 2 joueurs", "Este juego necesita al menos 2 jugadores", "Bu oyun için en az 2 oyuncu gerekli"]], ["^تحتاج هذه اللعبة إلى (\\d+) لاعبين على الأقل$", ["This game needs at least $1 players", "Ce jeu demande au moins $1 joueurs", "Este juego necesita al menos $1 jugadores", "Bu oyun için en az $1 oyuncu gerekli"]], ["^مشكلة في الاتصال: (.+)$", ["Connection problem: $1", "Problème de connexion : $1", "Problema de conexión: $1", "Bağlantı sorunu: $1"]], ["^🌐 (\\d+) يلعبون الآن$", ["🌐 $1 playing now", "🌐 $1 en jeu", "🌐 $1 jugando ahora", "🌐 $1 kişi oynuyor"]], ["^أحسنت! من المحاولة (\\d+)$", ["Well done! On try $1", "Bravo ! À l'essai $1", "¡Bien hecho! En el intento $1", "Tebrikler! $1. denemede"]], ["^بقي لك (\\d+) من 6$", ["$1 of 6 left", "Il te reste $1 sur 6", "Te quedan $1 de 6", "6 denemeden $1 kaldı"]], ["^الرقم \\((.+)\\)$", ["Number ($1)", "Nombre ($1)", "Número ($1)", "Sayı ($1)"]], ["^لون (\\d)$", ["Color $1", "Couleur $1", "Color $1", "Renk $1"]], ["^تدرّب وحدك ضد الدرونز \\(رقمك (\\d+)\\)$", ["Train solo against drones (best $1)", "Contre des drones (record $1)", "Contra drones (récord $1)", "Dronlara karşı (rekor $1)"]], ["^(\\d+) إصابة قاضية \\| خسر (\\d+)$", ["$1 kills / $2 downs", "$1 éliminations / $2 chutes", "$1 bajas / $2 caídas", "$1 leş / $2 düşüş"]], ["^يجهّز (\\d+)%$", ["Loading $1%", "Chargement $1%", "Cargando $1%", "Yükleniyor %$1"]], ["^(\\d+) دقائق$", ["$1 minutes", "$1 minutes", "$1 minutos", "$1 dakika"]], ["^ننتظر تجهيز: (.+)$", ["Waiting for: $1", "En attente de : $1", "Esperando a: $1", "Bekleniyor: $1"]], ["^امسحوا لون قميص: (.+)$", ["Scan the shirt of: $1", "Scannez le haut de : $1", "Escaneen la camiseta de: $1", "Tişörtü taranacak: $1"]], ["^قميص (.+) يشبه قميص (.+)، غيّروا أحدهما ثم امسحوه من جديد$", ["$1 and $2 have similar shirts. Change one and rescan", "Les hauts de $1 et $2 se ressemblent. Changez-en un et rescannez", "Las camisetas de $1 y $2 se parecen. Cambien una y reescaneen", "$1 ile $2 benzer giyinmiş. Birini değiştirip tekrar tarayın"]], ["^ترجع بعد (\\d+)$", ["Back in $1", "Retour dans $1", "Vuelves en $1", "$1 sn sonra dönersin"]], ["^صوّب على (.+)$", ["Aim at $1", "Vise $1", "Apunta a $1", "$1 kişisine nişan al"]], ["^الموجة (\\d+)$", ["Wave $1", "Vague $1", "Oleada $1", "$1. dalga"]], ["^وصلت الموجة (\\d+)$", ["You reached wave $1", "Tu as atteint la vague $1", "Llegaste a la oleada $1", "$1. dalgaya ulaştın"]], ["^(\\d+) درون$", ["$1 drones", "$1 drones", "$1 drones", "$1 dron"]], ["^تعال لمعركة ليزر! الكود (\\w+)$", ["Join my laser battle! Code $1", "Rejoins mon combat laser ! Code $1", "¡Ven a mi batalla láser! Código $1", "Lazer savaşıma gel! Kod $1"]], ["^تعال نلعب «(.+)»$", ["Let's play \"$1\"", "Jouons à « $1 »", "Juguemos a «$1»", "Hadi \"$1\" oynayalım"]], ["^تعال العب معنا «(.+)»! الكود (\\w+)$", ["Come play \"$1\" with us! Code $2", "Viens jouer à « $1 » ! Code $2", "¡Ven a jugar a «$1»! Código $2", "Bizimle \"$1\" oyna! Kod $2"]], ["^جمعت (\\d+) في «(.+)»، من يغلبني؟$", ["I scored $1 in \"$2\". Who can beat me?", "J'ai fait $1 à « $2 ». Qui me bat ?", "Hice $1 en «$2». ¿Quién me gana?", "\"$2\" oyununda $1 yaptım. Beni kim geçer?"]]];
 const LN = ["en", "fr", "es", "tr"].indexOf(LANG2), AR2 = /[\u0621-\u064a]/; P2.forEach(p => { p[0] = new RegExp(p[0]); });
 function tr(t) {
   if (LN < 0 || !AR2.test(t)) return t; const s = t.trim(), d = X2[s]; if (d) return t.replace(s, () => d[LN]);

@@ -434,3 +434,59 @@ FAM.push(...L(`
 شيء تقوله على الهاتف
 `));
 DRAW.push(..."نجم بحر، قنفذ، حصان، خروف، ديك، بومة، تمساح، دلفين، قرش، ضفدع، نملة، نحلة، ببغاء، طاووس، ديناصور، تنين، أناناس، فراولة، عنب، بصلة، ذرة، برغر، بطاطا مقلية، دونات، شاي، دلة قهوة، فانوس، هلال، خيط وإبرة، مشط، فرشاة أسنان، صابون، دلو، مكنسة، غسالة، ثلاجة، مكواة، مدفأة، سجادة، ستارة، مرآة، وسادة، حقيبة سفر، محفظة، نظارة شمسية، ربطة عنق، كعب عالٍ، جورب، قفاز، ساعة يد، دراجة نارية، شاحنة، باص، سيارة إسعاف، هليكوبتر، منطاد، غواصة، قارب، إشارة مرور، محطة وقود، برج، خيمة سيرك، أرجوحة، زحليقة، كرة سلة، مضرب، شبكة، كأس، ميدالية، لوحة، ألوان، مزمار، عود، ميكروفون، سماعة، حاسوب، طابعة، قمر صناعي، رائد فضاء، صحن طائر، شبح، قرصان، ملك، مهرج، طبيب، شرطي، طباخ، نائم، سباحة، صيد سمك، تسلق، زلزال، إعصار، شلال، واحة، بئر، كهف، قفل، كنز، بوصلة، خريطة، رسالة، جرس، مسمار، مغناطيس، تلسكوب".split("، "));
+
+// ====== إضافات 2: مع الترجمة الإنجليزية ======
+(() => {
+  const add = (l, t, pair) => t.trim().split("\n").forEach(x => { const [a, e] = x.split("=").map(y => y.trim()); if (pair) { const A = a.split("|"), E = e.split("|"); l.push(A); A.forEach((y, i) => { HE[y] = E[i]; }); } else { l.push(a); HE[a] = e; } });
+  add(RATHER, `
+تعرف متى يكذب الناس|لا يكتشف أحد كذبك = Know when people lie|Never get caught lying
+تعيش بلا أرز|تعيش بلا خبز = Live without rice|Live without bread
+ترجع لآخر سنة وتعدّلها|تقفز خمس سنين للأمام = Redo the last year|Jump five years ahead
+تسمع أغنية واحدة طول السنة|تشاهد فيلماً واحداً طول السنة = Hear one song all year|Watch one film all year
+يصير بيتك مليان قطط|يصير بيتك مليان عصافير = A house full of cats|A house full of birds
+تمشي حافياً في الثلج|تمشي حافياً على رمل حار = Walk barefoot in snow|Walk barefoot on hot sand
+تعزم كل الشلة كل أسبوع|لا يعزمك أحد أبداً = Treat your friends weekly|Never get invited
+تطبخ كل يوم|تجلي كل يوم = Cook every day|Do the dishes every day
+تركب أعلى أفعوانية في العالم|تقفز بالمظلة = Ride the tallest roller coaster|Go skydiving
+هاتفك دائماً 5% شحن|إنترنتك دائماً بطيء = Phone always at 5%|Internet always slow
+تعيش في قصر مسكون|تعيش في خيمة هادئة = Live in a haunted palace|Live in a quiet tent
+تعرف يوم زواجك|تعرف من ستتزوج = Know your wedding day|Know who you will marry
+تلبس بدلة رسمية كل يوم|تلبس بيجامة كل يوم = Wear a suit every day|Wear pajamas every day
+تكون الأول وتتعب|تكون الأخير وترتاح = Come first and struggle|Come last and relax
+تفهم كلام الأطفال الرضع|تفهم كلام القطط = Understand babies|Understand cats
+رحلة إلى القمر|رحلة إلى قاع المحيط = Trip to the moon|Trip to the ocean floor`, 1);
+  add(WHO, `
+يضغط زر المصعد عشر مرات؟ = press the lift button ten times
+يعمل نفسه فاهم وهو مش فاهم؟ = pretend to understand
+يتخانق مع الجي بي إس؟ = argue with the GPS
+يرجع البيت ليتأكد أنه قفل الباب؟ = go back to check the door is locked
+يشرب قهوة بعد منتصف الليل؟ = drink coffee after midnight
+يحضّر كلاماً للمكالمة قبل أن يتصل؟ = rehearse before a phone call
+يخسر الرهان ولا يدفع؟ = lose a bet and never pay
+يأكل من صحن غيره؟ = eat from someone else's plate
+يفتح الثلاجة كل خمس دقائق؟ = open the fridge every five minutes
+يحكي نفس القصة كل مرة؟ = tell the same story every time
+يوقع هاتفه كل يوم؟ = drop their phone every day
+يصدّق أي خبر على الإنترنت؟ = believe anything online
+يرقص أول واحد في العرس؟ = dance first at a wedding
+يضيّع الريموت وهو جالس عليه؟ = lose the remote while sitting on it
+يعمل خطة سفر من سنين ولا يسافر؟ = plan a trip for years and never go
+يفوز لو علقنا في متاهة؟ = get us out of a maze`);
+  add(FAM, `
+شيء تأخذه معك إلى الرحلة = Something you take on a picnic
+شيء يوجد منه اثنان = Something that comes in pairs
+كلمة نقولها على الهاتف أول شيء = First word we say on the phone
+شيء تفعله وأنت زهقان = Something you do when bored
+شيء يكبر ولا يصغر = Something that grows but never shrinks
+أكلة رمضانية مشهورة = A famous Ramadan dish
+شيء تجده في جيبك = Something in your pocket
+شيء يذوب = Something that melts
+شيء له أسنان ولا يأكل = Something with teeth that never eats
+شيء تنتظره طويلاً = Something you wait a long time for
+مشروب بارد = A cold drink
+شيء تفعله الأم ولا يفعله الأب = Something mums do and dads don't
+شيء تشتريه للعيد = Something you buy for Eid
+حيوان سريع = A fast animal
+شيء تلبسه في قدمك = Something you wear on your feet
+شيء تجده عند الحلاق = Something at the barber's`);
+})();
