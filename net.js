@@ -4,7 +4,7 @@
 (() => {
   const Real = window.Peer, cs = window.crypto && crypto.subtle;
   if (!Real || !cs || !window.WebSocket || !window.TextEncoder) return;
-  const HUBS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+  const HUBS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://mqtt.eclipseprojects.io:443/mqtt"];
   const ONLY = /[?&]relay=1/.test(location.search);   // للفحص: الطريق الاحتياطي وحده
   const WAIT = 2000, CHUNK = 40000, DEAD = 30000, enc = new TextEncoder(), dec = new TextDecoder();
   const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), b => ("0" + b.toString(16)).slice(-2)).join("");
