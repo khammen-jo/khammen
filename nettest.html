@@ -1,0 +1,17 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>فحص الاتصال</title>
+<style>body{font:18px/1.7 sans-serif;background:#0e3b3a;color:#fff8e8;margin:0;padding:20px}p{margin:8px 0;padding:10px 14px;background:#17706e;border-radius:12px}b{direction:ltr;unicode-bidi:isolate}</style>
+<h1>فحص الاتصال</h1><p>صوّر هذه الصفحة بعد عشر ثوانٍ</p><div id="o"></div>
+<script>
+const row = n => { const p = document.createElement("p"), b = document.createElement("b"); b.textContent = n; const s = document.createElement("span"); s.textContent = " ... "; p.append(b, " ", s); document.getElementById("o").append(p); return t => s.textContent = t; };
+const E = new TextEncoder(), str = s => [s.length >> 8, s.length & 255, ...E.encode(s)], pk = (h, d) => new Uint8Array([h, d.length, ...d]);
+["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://mqtt.eclipseprojects.io:443/mqtt", "wss://test.mosquitto.org:8081/mqtt"].forEach(u => {
+  const set = row(new URL(u).host), t = Date.now(), id = Math.random().toString(36).slice(2, 12); let w; try { w = new WebSocket(u, "mqtt"); } catch (e) { return set("✗ " + e.message); } w.binaryType = "arraybuffer"; let s = "لا رد"; const end = setTimeout(() => { set("✗ " + s); w.close(); }, 9000);
+  w.onopen = () => { s = "فتح ولم يرد"; w.send(pk(0x10, [...str("MQTT"), 4, 2, 0, 60, ...str("kh" + id)])); };
+  w.onmessage = e => { const d = new Uint8Array(e.data), k = d[0] >> 4; if (k === 2) { s = "رد " + d[3]; w.send(pk(0x82, [0, 1, ...str("khm1/" + id), 0])); } else if (k === 9) { s = "اشتراك " + d[4]; w.send(pk(0x30, [...str("khm1/" + id), 1, 2, 3])); } else if (k === 3) { clearTimeout(end); set("✓ " + (Date.now() - t) + "ms"); w.close(); } };
+  w.onclose = e => { if (e.code !== 1005 && e.code !== 1000) { clearTimeout(end); set("✗ مغلق " + e.code + " " + s); } };
+});
+const sg = row("0.peerjs.com"), t0 = Date.now(); fetch("https://0.peerjs.com/peerjs/id").then(r => sg("✓ " + (Date.now() - t0) + "ms")).catch(() => sg("✗"));
+[["STUN", {urls: "stun:stun.l.google.com:19302"}, "srflx"], ["TURN", {urls: ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"], username: "peerjs", credential: "peerjsp"}, "relay"]].forEach(([n, s, k]) => {
+  const set = row(n); try { const p = new RTCPeerConnection({iceServers: [s]}); let ok = 0; p.createDataChannel("x"); p.onicecandidate = e => { if (e.candidate && e.candidate.candidate.includes("typ " + k)) { ok = 1; set("✓"); } }; p.createOffer().then(o => p.setLocalDescription(o)); setTimeout(() => { if (!ok) set("✗"); p.close(); }, 9000); } catch (e) { set("✗"); }
+});
+</script></html>
