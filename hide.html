@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script src="compat.js?v=20"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تمويه | خمّن</title>
+<meta name="description" content="لوّن جسمك مثل الجدار واختفِ، وأصحابك يبحثون عنك. ببلاش وبدون تحميل.">
+<link rel="preload" href="lalezar-ar.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#0b2f30">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon/192.png">
+<link rel="apple-touch-icon" href="icon/180.png">
+<meta name="apple-mobile-web-app-title" content="خمّن">
+<link rel="stylesheet" href="style.css?v=20">
+<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+#arena{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:#0b2324;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#arena[hidden]{display:none}
+#hud{flex:none;padding:calc(10px + env(safe-area-inset-top)) 12px 6px;color:#fff;text-align:center}
+#hud div{display:flex;direction:ltr;align-items:center;height:42px}
+#qt{flex:none;width:42px;height:40px;min-height:40px;margin:0;padding:0;background:#17706e;--d:#0b4745}
+#tm{flex:1;font:400 30px/42px Lalezar,system-ui;color:#ffd166;padding-right:64px;font-variant-numeric:tabular-nums}.solo #tm{padding-right:42px}#tm.hot{color:#ff7b5a}
+#inf{font-size:15.5px;font-weight:700;line-height:1.4;min-height:22px;margin-top:4px}
+#box{flex:1;min-height:0;position:relative;touch-action:none}
+#cv{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;border:0;border-radius:0;background:none;aspect-ratio:auto;touch-action:none}
+#zm{position:absolute;bottom:10px;left:10px;display:flex;flex-direction:column}#zm button{width:46px;height:44px;min-height:44px;margin:8px 0 0;padding:0;font-size:24px;line-height:1;background:rgba(11,47,48,.86);--d:rgba(0,0,0,.45)}
+#tst{position:absolute;top:10px;left:50%;transform:translateX(-50%);max-width:92%;background:rgba(11,47,48,.92);color:#fff;font-weight:800;font-size:16px;border-radius:12px;padding:7px 16px;pointer-events:none;text-align:center}#tst[hidden]{display:none}#tst.bad{background:#b5341a}#tst.ok{background:#1f8a4c}
+#tls{flex:none;padding:6px 12px calc(12px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto}#tls:empty{display:none}
+#tls .r{display:flex;align-items:center;margin-top:8px}#tls .r>*{margin:0 3px}#tls button{min-height:46px;margin-top:0;padding:6px;font-size:15px}
+#tls .c button{flex:1;padding:0;min-width:0;height:44px;min-height:44px;border:3px solid rgba(255,255,255,.35);border-radius:12px;box-shadow:none}#tls .c button.on{border-color:#ffd166;transform:translateY(-3px)}
+#now{flex:none;width:54px;height:54px;border-radius:50%;border:4px solid #ffd166;box-shadow:0 0 0 2px #0b2324 inset}
+.dk{background:#1c4b4c;--d:#0a2a2b}.dk[aria-pressed=true]{background:#ffd166;color:#17302f;--d:#c9973a}
+#tls canvas{display:block;margin:0 auto;width:40px;height:40px}#tls .p button{padding:4px 0}
+#ovl{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,24,25,.6);z-index:3}#ovl[hidden]{display:none}#ovl.low{align-items:flex-end;background:none;pointer-events:none;padding-bottom:calc(14px + env(safe-area-inset-bottom))}#ovl.low .card{pointer-events:auto}
+#ovl .card{width:100%;max-width:380px;margin:0;text-align:center;max-height:100%;overflow:auto}#ovl .row{padding:6px 0;font-size:15.5px}#ovl h2{font:400 28px/1.25 Lalezar,system-ui}
+#arena~#mic{z-index:30;top:calc(11px + env(safe-area-inset-top))}
+.sw{display:inline-block;width:16px;height:16px;border-radius:5px;margin-inline-end:6px;vertical-align:-3px;border:2px solid rgba(0,0,0,.2)}
+.st{color:#c98a00;font-weight:800}.hero{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:10px}
+#qr{max-width:220px}#qr[hidden]{display:none}#qr img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.code{letter-spacing:6px;font-size:32px}
+@media(orientation:landscape) and (max-height:560px){#arena{flex-direction:row;flex-wrap:wrap}#hud{width:210px;order:1}#box{height:100%;order:2}#tls{width:290px;order:3;margin:0;align-self:center}#tls .r button{font-size:13px;min-width:0;padding:4px 2px}}
+</style>
+</head>
+<body>
+<div id="app"><h1 id="ttl">تمويه</h1><div id="view"></div><p id="msg" role="status"></p></div>
+<div id="arena" hidden>
+  <div id="hud"><div><button id="qt" type="button" aria-label="خروج">✕</button><span id="tm"></span></div><p id="inf"></p></div>
+  <div id="box"><canvas id="cv"></canvas><div id="zm"><button id="zi" type="button" aria-label="تكبير">+</button><button id="zo" type="button" aria-label="تصغير">−</button></div><p id="tst" role="status" hidden></p></div>
+  <div id="tls"></div>
+  <div id="ovl" hidden></div>
+</div>
+<button id="mute" type="button"></button><canvas id="fx"></canvas>
+<script src="lang2.js?v=20"></script>
+<script src="ui.js?v=14"></script>
+<script src="snd.js?v=8"></script>
+<script src="voice.js?v=8"></script>
+<script src="qrcode.js?v=8"></script>
+<script src="scenes.js?v=20"></script>
+<script src="hide.js?v=20"></script>
+</body>
+</html>

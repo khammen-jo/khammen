@@ -13,7 +13,7 @@
   def(Object, "fromEntries", function (e) { var o = {}; Array.from(e).forEach(function (x) { o[x[0]] = x[1]; }); return o; });
   if (!w.globalThis) w.globalThis = w;
   // مكتبة الغرف بنسخة تفهمها المتصفحات القديمة
-  if (!modern && /(play|price|party|laser)\.html/.test(location.pathname)) d.write('<script defer src="peer-old.js?v=18"><\/script>');
+  if (!modern && /(play|price|party|laser|hide)\.html/.test(location.pathname)) d.write('<script defer src="peer-old.js?v=18"><\/script>');
   // جهاز ضعيف: نوقف الزينة المتحركة. لا يشمل الهواتف العادية
   w.LO = (navigator.deviceMemory || 8) <= 1 || /Android [1-6]\./.test(ua) || !modern; if (w.LO) h.className += " lo";
   d.addEventListener("DOMContentLoaded", function () { var x = d.createElement("div"); x.style.cssText = "display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden"; x.innerHTML = "<i></i><i></i>"; d.body.appendChild(x); if (x.scrollHeight !== 1) h.className += " ng"; d.body.removeChild(x); });

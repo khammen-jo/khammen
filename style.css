@@ -198,3 +198,5 @@ button.own{outline:3px dashed #e6b800;outline-offset:-3px}
 .lo #bg{display:none}.lo *,.lo *::before,.lo *::after{animation:none!important;text-shadow:none!important}.lo .card,.lo .games a,.lo #cube{transform:none!important;filter:none!important}
 .ng .joinrow>*+*,.ng .hd>*+*,.ng .sol p>*+*,.ng #sc>*+*,.ng .links>*+*,.ng .pens>*+*{-webkit-margin-start:8px;margin-inline-start:8px}.ng #sc>*{margin-bottom:4px}
 .ng .tiles>*,.ng .slots>*{margin:4px!important}.ng .top2 a>*+*,.ng .lz>*+*,.ng .cats button:first-child>*+*,.ng .row>*+*{-webkit-margin-start:8px;margin-inline-start:8px}
+
+.cm{height:112px;align-items:flex-end;padding-bottom:9px;background:#0d2b3a url(hide.jpg?v=20) center 38%/cover}.cm::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(rgba(5,20,25,0) 25%,rgba(5,20,25,.86))}.cm span,.cm em{z-index:1}.cm span{position:relative}.cm b{font-size:28px}

@@ -2,11 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="compat.js?v=18"></script>
+<script src="compat.js?v=20"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمّن | ألعاب مع أصحابك</title>
 <meta name="description" content="13 لعبة عربية مجانية تلعبها وحدك أو مع أصحابك، بدون تحميل أو تسجيل.">
-<script>if (/^#\w{5}$/.test(location.hash)) location.replace("price.html" + location.hash); else if (/^#\w{6}$/.test(location.hash)) location.replace("laser.html" + location.hash); else if (/^#\w{7}$/.test(location.hash)) location.replace("party.html" + location.hash); else if (/^#\w{4}$/.test(location.hash)) location.replace("play.html" + location.hash);</script>
+<script>if (/^#\w{5}$/.test(location.hash)) location.replace("price.html" + location.hash); else if (/^#\w{6}$/.test(location.hash)) location.replace("laser.html" + location.hash); else if (/^#\w{7}$/.test(location.hash)) location.replace("party.html" + location.hash); else if (/^#\w{8}$/.test(location.hash)) location.replace("hide.html" + location.hash); else if (/^#\w{4}$/.test(location.hash)) location.replace("play.html" + location.hash);</script>
 <link rel="preload" href="lalezar-ar.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#0b2f30">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,11 +14,11 @@
 <link rel="apple-touch-icon" href="icon/180.png">
 <meta name="apple-mobile-web-app-title" content="خمّن">
 <link rel="prefetch" href="play.html">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <div id="app" class="hub"><h1 hidden>خمّن</h1><div id="view"></div><p id="msg"></p></div>
-<script src="lang2.js?v=19"></script>
+<script src="lang2.js?v=20"></script>
 <script src="ui.js?v=14"></script>
 <script src="games.js?v=17"></script>
 <script>
@@ -36,21 +36,23 @@ const t = T[G], $ = id => document.getElementById(id);
 document.documentElement.lang = G; document.documentElement.dir = G === "ar" ? "rtl" : "ltr"; document.querySelector("h1").textContent = t[6];
 const I = {ar: ["ثبّت خمّن على هاتفك", "إخفاء"], en: ["Install the app", "Hide"], fr: ["Installer l'appli", "Masquer"], es: ["Instalar la app", "Ocultar"], tr: ["Uygulamayı yükle", "Gizle"]}[G];
 const N = {ar: ["هيصة", "24 لعبة 3D: اركض ونُط وادفش"], en: ["Haysa", "24 wild 3D games: run, jump, push"], fr: ["Haysa", "24 jeux 3D : cours, saute, pousse"], es: ["Haysa", "24 juegos 3D: corre, salta, empuja"], tr: ["Haysa", "24 çılgın 3D oyun: koş, zıpla, it"]}[G];
-const VER = 19, U = {ar: ["تحديث", "في نسخة جديدة، اكبس للتحديث", "جارٍ التحديث...", "تم التحديث ✓", "لا يوجد إنترنت، جرّب بعد قليل"], en: ["Update", "New version ready. Tap to update", "Updating...", "Updated ✓", "No internet, try again soon"], fr: ["Mettre à jour", "Nouvelle version. Touche pour mettre à jour", "Mise à jour...", "À jour ✓", "Pas d'internet, réessaie bientôt"], es: ["Actualizar", "Hay una versión nueva. Toca para actualizar", "Actualizando...", "Actualizado ✓", "Sin internet, inténtalo pronto"], tr: ["Güncelle", "Yeni sürüm var. Güncellemek için dokun", "Güncelleniyor...", "Güncellendi ✓", "İnternet yok, birazdan dene"]}[G];
+const CM = {ar: ["تمويه", "لوّن حالك مثل الجدار واختفِ"], en: ["Camo", "Paint yourself like the wall and vanish"], fr: ["Camouflage", "Peins-toi comme le mur et disparais"], es: ["Camuflaje", "Píntate como la pared y desaparece"], tr: ["Kamuflaj", "Duvar gibi boyan ve kaybol"]}[G];
+const VER = 20, U = {ar: ["تحديث", "في نسخة جديدة، اكبس للتحديث", "جارٍ التحديث...", "تم التحديث ✓", "لا يوجد إنترنت، جرّب بعد قليل"], en: ["Update", "New version ready. Tap to update", "Updating...", "Updated ✓", "No internet, try again soon"], fr: ["Mettre à jour", "Nouvelle version. Touche pour mettre à jour", "Mise à jour...", "À jour ✓", "Pas d'internet, réessaie bientôt"], es: ["Actualizar", "Hay una versión nueva. Toca para actualizar", "Actualizando...", "Actualizado ✓", "Sin internet, inténtalo pronto"], tr: ["Güncelle", "Yeni sürüm var. Güncellemek için dokun", "Güncelleniyor...", "Güncellendi ✓", "İnternet yok, birazdan dene"]}[G];
 const tag = g => g.page ? "هاتف واحد" : g.solo ? "وحدك أو أصحابك" : "مع أصحابك";
 $("view").innerHTML = `<header class="hd"><div class="logo">${t[6]}</div><button id="cube" type="button" aria-label="${t[7]}" title="${t[7]}"><span class="cb">${["🏷️", "🕵️", "🎨", "🌍", "🧠", "✍️"].map(x => `<i>${x}</i>`).join("")}</span></button><select id="lang" aria-label="Language">${Object.entries({ar: "العربية", en: "English", fr: "Français", es: "Español", tr: "Türkçe"}).map(([k, n]) => `<option value="${k}"${k === G ? " selected" : ""}>${n}</option>`).join("")}</select><button id="upd" type="button" aria-label="${U[0]}" title="${U[0]}">🔄</button></header>
 <button id="new" type="button" hidden>✨ ${U[1]}</button>
 <div id="ins" hidden><button id="insb" type="button">📲 ${I[0]}</button><button id="insx" type="button" aria-label="${I[1]}">✕</button></div>
-<a class="lz hy" href="party.html"><img src="party/team.webp?v=16" alt=""><span><b>${N[0]}</b><small>${N[1]}</small></span><em>${t[13]}</em></a>
+<a class="lz cm" href="hide.html"><span><b>${CM[0]}</b><small>${CM[1]}</small></span><em>${t[13]}</em></a>
+<a class="lz hy" href="party.html"><img src="party/team.webp?v=16" alt=""><span><b>${N[0]}</b><small>${N[1]}</small></span></a>
 <div class="top2 top3"><a href="price.html" style="--k:#e4572e"><span class="ic">🏷️</span><b>${t[0]}</b></a><a href="play.html?pub=1" style="--k:#1583a8"><span class="ic">🌐</span><b>${t[9]}</b></a><a href="laser.html" style="--k:#3b2a78"><img src="laser/r.webp" alt=""><b>${t[11]}</b></a></div>
 <p class="gt">${t[5]}</p>
 <div class="games">${Object.entries(GAMES).map(([k, g]) => `<a href="play.html?g=${k}" style="--k:${g.k}"><span class="ic">${g.i}</span><b>${g.n}</b><small>${k === "num" ? "وحدك" : tag(g)}</small></a>`).join("")}</div>
-<form class="card" id="jf"><div class="joinrow"><input id="code" maxlength="7" autocomplete="off" aria-label="${t[2]}" placeholder="${t[2]}"><button>${t[4]}</button></div></form>
+<form class="card" id="jf"><div class="joinrow"><input id="code" maxlength="8" autocomplete="off" aria-label="${t[2]}" placeholder="${t[2]}"><button>${t[4]}</button></div></form>
 <p class="links"><a href="https://www.instagram.com/khammen.game/" target="_blank" rel="noopener">Instagram</a>${G === "ar" ? `<a href="how.html">طريقة اللعب</a><a href="contact.html">تواصل معنا</a><a href="privacy.html">الخصوصية</a><a href="credits.html">حقوق الصور</a>` : `<a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="credits.html">Photo credits</a>`}</p>`;
 $("lang").onchange = () => { try { localStorage.setItem("kh-lang", JSON.stringify($("lang").value)); } catch (e) {} location.reload(); };
 $("cube").onclick = () => {
-  const k = [...Object.keys(GAMES), "price", "party"], x = k[Math.floor(Math.random() * k.length)];
-  $("cube").classList.add("go"); setTimeout(() => { location.href = x === "price" || x === "party" ? x + ".html" : "play.html?g=" + x; }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 750);
+  const k = [...Object.keys(GAMES), "price", "party", "hide"], x = k[Math.floor(Math.random() * k.length)];
+  $("cube").classList.add("go"); setTimeout(() => { location.href = x === "price" || x === "party" || x === "hide" ? x + ".html" : "play.html?g=" + x; }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 750);
 };
 addEventListener("pageshow", () => $("cube").classList.remove("go"));
 // التحديث: نمسح النسخة المحفوظة ونجلب الصفحات من جديد. الاسم والنقاط لا تُمس
@@ -59,7 +61,7 @@ async function update() {
   $("upd").disabled = $("new").disabled = true; $("upd").classList.add("spin"); say(U[2]);
   try {
     const r = await fetch("version.json?t=" + Date.now(), {cache: "no-store"}); if (!r.ok) throw 0;
-    await Promise.all(["./", "index.html", "play.html", "price.html", "party.html", "laser.html"].map(u => fetch(u, {cache: "reload"}).catch(() => {})));
+    await Promise.all(["./", "index.html", "play.html", "price.html", "party.html", "laser.html", "hide.html"].map(u => fetch(u, {cache: "reload"}).catch(() => {})));
     if (window.caches) await Promise.all((await caches.keys()).filter(k => k.startsWith("khammen-")).map(k => caches.delete(k)));
     if (navigator.serviceWorker) { const g = await navigator.serviceWorker.getRegistration(); if (g) await g.update().catch(() => {}); }
     try { sessionStorage.setItem("kh-up", 1); } catch (e) {} location.replace("./?u=" + Date.now());
@@ -87,7 +89,7 @@ try { if (sessionStorage.getItem("kh-up")) { sessionStorage.removeItem("kh-up");
 })();
 $("jf").onsubmit = e => {
   e.preventDefault(); const c = $("code").value.trim().toUpperCase();
-  if (c.length === 5) location.href = "price.html#" + c; else if (c.length === 6) location.href = "laser.html#" + c; else if (c.length === 7) location.href = "party.html#" + c; else if (c.length === 4) location.href = "play.html#" + c; else $("code").focus();
+  if (c.length === 5) location.href = "price.html#" + c; else if (c.length === 6) location.href = "laser.html#" + c; else if (c.length === 7) location.href = "party.html#" + c; else if (c.length === 8) location.href = "hide.html#" + c; else if (c.length === 4) location.href = "play.html#" + c; else $("code").focus();
 };
 </script>
 </body>
