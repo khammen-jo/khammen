@@ -2,6 +2,16 @@
 let LANG2 = "ar"; try { LANG2 = JSON.parse(localStorage.getItem("kh-lang")) || (navigator.language || "ar").slice(0, 2); } catch (e) {}
 if (!["ar", "en", "fr", "es", "tr"].includes(LANG2)) LANG2 = "en";
 const X2 = {
+"فرشاة": ["Brush", "Pinceau", "Pincel", "Fırça"],
+"سحب لون": ["Pick", "Pipette", "Cuentagotas", "Renk al"],
+"ممحاة": ["Eraser", "Gomme", "Borrador", "Silgi"],
+"تدوير": ["Turn", "Tourner", "Girar", "Döndür"],
+"كل الألوان": ["All colours", "Toutes les couleurs", "Todos los colores", "Tüm renkler"],
+"ارسم على جسمك بإصبعك": ["Draw on your body with a finger", "Dessine sur ton corps", "Dibuja en tu cuerpo", "Parmağınla vücuduna çiz"],
+"المس أي مكان لتأخذ لونه": ["Touch anything to take its colour", "Touche un endroit pour prendre sa couleur", "Toca algo para tomar su color", "Rengini almak için dokun"],
+"امسح ما لوّنته": ["Wipe off your paint", "Efface ta peinture", "Borra lo pintado", "Boyayı sil"],
+"اسحب لتدور حول جسمك": ["Drag to turn around your body", "Glisse pour tourner autour", "Arrastra para girar", "Dönmek için sürükle"],
+"أخذت اللون ✓ لوّن الآن": ["Colour taken ✓ Now paint", "Couleur prise ✓ Peins", "Color tomado ✓ Pinta", "Renk alındı ✓ Şimdi boya"],
 "امشِ في الغرف واختر مكانك ووضعيتك.": ["Walk around the rooms, pick a spot and a pose.", "Marche dans les pièces, choisis une place et une pose.", "Camina por las salas, elige sitio y pose.", "Odalarda yürü, yerini ve pozunu seç."],
 "خذ ألوان المكان ولوّن جسمك حتى تختفي.": ["Take the colours around you and paint your body until you vanish.", "Prends les couleurs du lieu et peins ton corps pour disparaître.", "Toma los colores del lugar y pinta tu cuerpo hasta desaparecer.", "Çevrendeki renkleri al, kaybolana kadar vücudunu boya."],
 "الباحث يمشي ويبحث، ومن لا يكشفه أحد يربح.": ["The seeker walks and searches. Stay unseen to win.", "Le chercheur fouille. Si personne ne te trouve, tu gagnes.", "El buscador recorre las salas. Si nadie te ve, ganas.", "Ebe dolaşıp arar. Bulunmayan kazanır."],

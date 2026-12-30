@@ -101,8 +101,8 @@ const House = (() => {
   }
 
   // ====== الشعاع والضوء ======
-  function hitBox(ox, oy, oz, dx, dy, dz, max, skip) {   // أقرب صندوق
-    let best = max; const ix = 1 / (dx || 1e-9), iy = 1 / (dy || 1e-9), iz = 1 / (dz || 1e-9); for (let i = 0; i < boxes.length; i++) { const b = boxes[i]; let a = (b[0] - ox) * ix, c = (b[3] - ox) * ix, lo = a < c ? a : c, hi = a < c ? c : a; a = (b[1] - oy) * iy; c = (b[4] - oy) * iy; lo = Math.max(lo, a < c ? a : c); hi = Math.min(hi, a < c ? c : a); a = (b[2] - oz) * iz; c = (b[5] - oz) * iz; lo = Math.max(lo, a < c ? a : c); hi = Math.min(hi, a < c ? c : a); if (hi >= Math.max(lo, 0) && lo > (skip || 0) && lo < best) best = lo; } return best;
+  function hitBox(ox, oy, oz, dx, dy, dz, max, skip, cnt) {   // أقرب صندوق
+    let best = max; const ix = 1 / (dx || 1e-9), iy = 1 / (dy || 1e-9), iz = 1 / (dz || 1e-9); for (let i = 0, N = cnt || boxes.length; i < N; i++) { const b = boxes[i]; let a = (b[0] - ox) * ix, c = (b[3] - ox) * ix, lo = a < c ? a : c, hi = a < c ? c : a; a = (b[1] - oy) * iy; c = (b[4] - oy) * iy; lo = Math.max(lo, a < c ? a : c); hi = Math.min(hi, a < c ? c : a); a = (b[2] - oz) * iz; c = (b[5] - oz) * iz; lo = Math.max(lo, a < c ? a : c); hi = Math.min(hi, a < c ? c : a); if (hi >= Math.max(lo, 0) && lo > (skip || 0) && lo < best) best = lo; } return best;
   }
   function light(x, y, z, nx, ny, nz, sh, out) {
     let k = .3 + .1 * ny, r = k * 1.02, g = k * .97, b = k * 1.0; for (const l of lamps) { let dx = l[0] - x, dy = l[1] - y, dz = l[2] - z; const d2 = dx * dx + dy * dy + dz * dz; if (d2 > 30) continue; const d = Math.sqrt(d2) || .01; dx /= d; dy /= d; dz /= d; const n = nx * dx + ny * dy + nz * dz; const w = (n * .75 + .25); if (w <= 0) continue; if (sh && hitBox(x + nx * .03, y + ny * .03, z + nz * .03, dx, dy, dz, d - .12, .01) < d - .13) continue; const p = l[3] * w / (1 + d2 * .42); r += p * l[4][0]; g += p * l[4][1]; b += p * l[4][2]; }
@@ -138,9 +138,10 @@ const House = (() => {
     return [r, g, k].map((v, j) => Math.round(255 * cl(srgb(lin(v / n / 255) * m.alb[a * 3 + j]), 0, 1)));
   }
   // حركة مع انزلاق على الجدران والأثاث
-  function move(p, dx, dz, r, h) { const n = Math.ceil(Math.hypot(dx, dz) / .06) || 1; for (let s = 0; s < n; s++) { p.x += dx / n; p.z += dz / n; for (let k = 0; k < 2; k++) for (const b of boxes) { if (p.y >= b[4] - .04 || p.y + h <= b[1] + .02) continue; const cx = cl(p.x, b[0], b[3]), cz = cl(p.z, b[2], b[5]), ex = p.x - cx, ez = p.z - cz, d = ex * ex + ez * ez; if (d >= r * r) continue; if (d > 1e-8) { const q = Math.sqrt(d), m = (r - q) / q; p.x += ex * m; p.z += ez * m; } else { const a = [p.x - b[0], b[3] - p.x, p.z - b[2], b[5] - p.z], i = a.indexOf(Math.min(...a)); if (i === 0) p.x = b[0] - r; else if (i === 1) p.x = b[3] + r; else if (i === 2) p.z = b[2] - r; else p.z = b[5] + r; } } } return p; }
+  const core = (p, h, st) => boxes.some(b => p.y + st < b[4] - .04 && p.y + h > b[1] + .02 && p.x > b[0] + .01 && p.x < b[3] - .01 && p.z > b[2] + .01 && p.z < b[5] - .01);
+  function move(p, dx, dz, r, h, st = 0) { const n = Math.ceil(Math.hypot(dx, dz) / .06) || 1; for (let s = 0; s < n; s++) { const ox = p.x, oz = p.z, was = core(p, h, st); p.x += dx / n; p.z += dz / n; for (let k = 0; k < 2; k++) for (const b of boxes) { if (p.y + st >= b[4] - .04 || p.y + h <= b[1] + .02) continue; const cx = cl(p.x, b[0], b[3]), cz = cl(p.z, b[2], b[5]), ex = p.x - cx, ez = p.z - cz, d = ex * ex + ez * ez; if (d >= r * r) continue; if (d > 1e-8) { const q = Math.sqrt(d), m = (r - q) / q; p.x += ex * m; p.z += ez * m; } else { const a = [p.x - b[0], b[3] - p.x, p.z - b[2], b[5] - p.z], i = a.indexOf(Math.min(...a)); if (i === 0) p.x = b[0] - r; else if (i === 1) p.x = b[3] + r; else if (i === 2) p.z = b[2] - r; else p.z = b[5] + r; } } p.x = cl(p.x, r - P, P - r); p.z = cl(p.z, r - P, P - r); if (!was && core(p, h, st)) { p.x = ox; p.z = oz; } } return p; }
   function floor(x, z, y, r) { let f = 0; for (const b of boxes) if (b[4] <= y + .06 && b[4] > f && x + r > b[0] && x - r < b[3] && z + r > b[2] && z - r < b[5]) f = b[4]; return f; }
   function roof(x, z, y, r) { let f = TOP; for (const b of boxes) if (b[1] >= y && b[1] < f && x + r > b[0] && x - r < b[3] && z + r > b[2] && z - r < b[5]) f = b[1]; return f; }
   const inside = (x, y, z) => boxes.some(b => x > b[0] + .02 && x < b[3] - .02 && y > b[1] + .02 && y < b[4] - .02 && z > b[2] + .02 && z < b[5] - .02);
-  return {make, near, ray, color, light, hitBox, move, floor, roof, inside, lin, srgb, hsl, NAME, MAPS, MNAME, H, P, TOP};
+  return {WALLS: 18, make, near, ray, color, light, hitBox, move, floor, roof, inside, lin, srgb, hsl, NAME, MAPS, MNAME, H, P, TOP};
 })();
