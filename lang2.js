@@ -2,6 +2,10 @@
 let LANG2 = "ar"; try { LANG2 = JSON.parse(localStorage.getItem("kh-lang")) || (navigator.language || "ar").slice(0, 2); } catch (e) {}
 if (!["ar", "en", "fr", "es", "tr"].includes(LANG2)) LANG2 = "en";
 const X2 = {
+"جسمك يضوي! جزء منه داخل شيء أو مخفي وراءه": ["You're glowing! Part of you is inside or behind something", "Tu brilles ! Une partie de toi est dans ou derrière un objet", "¡Brillas! Una parte de ti está dentro o detrás de algo", "Parlıyorsun! Bir parçan bir şeyin içinde veya arkasında"],
+"تمام، انطفأ الضوء ✓": ["Good, the glow is off ✓", "Bien, plus de lueur ✓", "Bien, ya no brillas ✓", "Tamam, ışık söndü ✓"],
+"اقفز": ["Jump", "Sauter", "Saltar", "Zıpla"],
+"ممنوع الغش: من يدخل في الأثاث أو يختبئ وراءه يضوي جسمه.": ["No cheating: hide inside or behind things and your body glows.", "Pas de triche : caché dans ou derrière un objet, ton corps brille.", "Sin trampas: si te metes dentro o detrás de algo, brillas.", "Hile yok: eşyanın içine veya arkasına saklanan parlar."],
 "👁️ تابع الباحث": ["👁️ Follow seeker", "👁️ Suivre le chercheur", "👁️ Seguir al buscador", "👁️ Ebeyi izle"],
 "من عيونه": ["Through their eyes", "Par ses yeux", "Desde sus ojos", "Onun gözünden"],
 "🙋 شوف حالك": ["🙋 See yourself", "🙋 Te voir", "🙋 Verte", "🙋 Kendini gör"],

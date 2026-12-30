@@ -149,5 +149,8 @@ const House = (() => {
   function floor(x, z, y, r, st = 0) { let f = 0; for (const b of boxes) if (b[4] <= y + st + .06 && b[4] > f && (b[4] <= y + .06 || b[1] < y + .85) && x + r > b[0] && x - r < b[3] && z + r > b[2] && z - r < b[5]) f = b[4]; return f; }
   function roof(x, z, y, r) { let f = TOP * BIG; for (const b of boxes) if (b[1] >= y && b[1] < f && x + r > b[0] && x - r < b[3] && z + r > b[2] && z - r < b[5]) f = b[1]; return f; }
   const inside = (x, y, z) => boxes.some(b => x > b[0] + .02 && x < b[3] - .02 && y > b[1] + .02 && y < b[4] - .02 && z > b[2] + .02 && z < b[5] - .02);
-  return {walls: () => boxes.slice(0, WALLS), at: (x, z) => roomOf(x / BIG, z / BIG), make, near, ray, color, light, hitBox, move, floor, roof, inside, lin, srgb, hsl, NAME, MAPS, MNAME, H: H * BIG, EX: EX * BIG, EZ: EZ * BIG, TOP: TOP * BIG};
+  const deep = (x, y, z, m) => boxes.some(b => x > b[0] + m && x < b[3] - m && y > b[1] + m && y < b[4] - m && z > b[2] + m && z < b[5] - m);
+  const free = (x, y, z, r, h) => Math.abs(x) < EX * BIG - r && Math.abs(z) < EZ * BIG - r && !boxes.some(b => y < b[4] - .06 && y + h > b[1] && x + r > b[0] && x - r < b[3] && z + r > b[2] && z - r < b[5]);
+  const kind = t => M[tri.m[t.tr]].k;
+  return {windows: () => wins, deep, free, kind, walls: () => boxes.slice(0, WALLS), at: (x, z) => roomOf(x / BIG, z / BIG), make, near, ray, color, light, hitBox, move, floor, roof, inside, lin, srgb, hsl, NAME, MAPS, MNAME, H: H * BIG, EX: EX * BIG, EZ: EZ * BIG, TOP: TOP * BIG};
 })();

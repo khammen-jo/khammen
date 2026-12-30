@@ -51,24 +51,26 @@
 #tls .t button,#tls .z button{padding:2px}#tls .t i{font-style:normal;font-size:19px;line-height:1.2;display:block}#tls .t span{font-size:12.5px;line-height:1.2}#tls .z i{display:inline-block;border-radius:50%;background:currentColor;vertical-align:middle}#tls button{min-height:42px}#tls .r{margin-top:7px}#tls .c button{height:38px;min-height:38px}#now{width:46px;height:46px}
 .dk[aria-pressed=true]{outline:3px solid #fff;outline-offset:-3px}#any{flex:1;height:38px;border-radius:12px;border:3px solid rgba(255,255,255,.5);background:linear-gradient(90deg,#f44,#fd4,#4d6,#4cf,#64f,#f4c);position:relative;overflow:hidden}#any input{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:0;opacity:0;min-height:0}
 #zm{top:2px;bottom:auto}#tst{top:auto;bottom:12px}[data-m=place] #tst,[data-m=hunt] #tst,[data-m=look] #tst{bottom:auto;top:10px}
+#jmp{position:absolute;right:18px;bottom:22px;width:78px;height:78px;margin:0;padding:0;border-radius:50%;font-size:36px;line-height:1;background:#ffd166;color:#17302f;--d:#c9973a;touch-action:none}[data-m=hunt] #jmp{right:26px;bottom:126px;width:70px;height:70px}
+#arena,#arena *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}#arena button{touch-action:manipulation}#arena #fire,#arena #jmp{touch-action:none}
 </style>
 </head>
 <body>
 <div id="app"><h1 id="ttl" dir="ltr">Hide &amp; Paint 3D</h1><div id="view"></div><p id="msg" role="status"></p></div>
 <div id="arena" hidden>
   <div id="hud"><div><button id="qt" type="button" aria-label="خروج">✕</button><span id="tm"></span></div><p id="inf"></p></div>
-  <div id="box"><canvas id="cv"></canvas><div id="zm"><button id="zi" type="button" aria-label="تكبير">+</button><button id="zo" type="button" aria-label="تصغير">−</button></div><div id="stk" class="idle"><i></i></div><i id="cr"></i><button id="fire" type="button" aria-label="امسك">✋</button><i id="lp" hidden></i><div id="tags"></div><p id="tst" role="status" hidden></p></div>
+  <div id="box"><canvas id="cv"></canvas><div id="zm"><button id="zi" type="button" aria-label="تكبير">+</button><button id="zo" type="button" aria-label="تصغير">−</button></div><div id="stk" class="idle"><i></i></div><i id="cr"></i><button id="fire" type="button" aria-label="امسك">✋</button><button id="jmp" type="button" aria-label="اقفز">⤒</button><i id="lp" hidden></i><div id="tags"></div><p id="tst" role="status" hidden></p></div>
   <div id="tls"></div>
   <div id="ovl" hidden></div>
 </div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="lang2.js?v=25"></script>
+<script src="lang2.js?v=26"></script>
 <script src="ui.js?v=14"></script>
 <script src="snd.js?v=8"></script>
 <script src="voice.js?v=8"></script>
 <script src="qrcode.js?v=8"></script>
-<script src="scenes.js?v=25"></script>
-<script src="house.js?v=25"></script>
-<script src="camo.js?v=25"></script>
+<script src="scenes.js?v=26"></script>
+<script src="house.js?v=26"></script>
+<script src="camo.js?v=26"></script>
 </body>
 </html>
