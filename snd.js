@@ -80,7 +80,7 @@ const Snd = (() => {
     const now = c.currentTime; if (nextT < now) nextT = now + .05;
     while (nextT < now + .22) {
       const T = nextT, d = 30 / bpm(), b = step % 8, hot = mood === "end" || (mood === "guess" && left <= 12);
-      if (T >= quiet) {
+      if (T >= quiet && base) {
         if (b === 0 || b === 4) hit("dum", T, .85);
         if (b === 1 || b === 3 || b === 6) hit("tek", T, .3, 700);
         if (mood !== "lobby") { if (b === 2 || b === 6) hit("clap", T, .28, 900); hit("hat", T, .1, 6000); hit("hat", T + d / 2, .15, 6000); }
@@ -93,13 +93,13 @@ const Snd = (() => {
     }
   }, 50);
   P.duck = d => { if (!bus) return; const T = c.currentTime; bus.gain.cancelScheduledValues(T); bus.gain.setTargetAtTime(Math.min(.16, base), T, .05); bus.gain.setTargetAtTime(base, T + d, .3); };
-  P.talk = on => { const v = on ? .12 : .55; if (v === base) return; base = v; if (bus) bus.gain.setTargetAtTime(v, c.currentTime, .2); };   // الموسيقى تهدأ عندما نتكلم
+  P.talk = on => { const v = on ? 0 : .55; if (v === base) return; base = v; if (bus) { bus.gain.cancelScheduledValues(c.currentTime); bus.gain.setTargetAtTime(v, c.currentTime, on ? .06 : .4); } };   // الموسيقى تتوقف ما دام أي مايك مفتوحاً
   P.guess = n => { [0, 4, 7].forEach((k, i) => tone(i * .06, .16, hz(74 + k + n * 2), 0, "triangle", .3)); };   // كل تخمين يصل يعلو النغم
   P.key = () => tone(0, .035, 900 + Math.random() * 500, 500, "triangle", .22);
   P.stop = d => { if (c) { quiet = c.currentTime + d; step = 0; } };
   document.addEventListener("visibilitychange", () => { if (c) document.hidden ? c.suspend() : c.resume().catch(() => {}); });
   document.addEventListener("input", () => play("key"));
-  const play = (k, ...a) => { try { if (k === "talk" ? c : ok()) P[k](...a); } catch (e) {} };
+  const play = (k, ...a) => { try { if (k === "talk" || ok()) P[k](...a); } catch (e) {} };
   const label = () => { const b = document.getElementById("mute"); b.textContent = muted ? "🔇" : "🔊"; b.setAttribute("aria-label", muted ? "شغّل الصوت" : "اكتم الصوت"); };
   label();
   document.getElementById("mute").onclick = () => {
