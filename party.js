@@ -320,13 +320,31 @@ function home() {
 function list(s) { return s.players.filter(p => !p.bot).map(p => `<div class="row"><b><i class="sw" style="background:${COL[p.c % 8]}"></i>${esc(p.name)}${Voice.has(p.id) ? " 🎙️" : ""}${Kick.btn(p.id)}</b><span>${p.on ? "جاهز" : "غادر"}</span></div>`).join(""); }
 const link = () => location.origin + location.pathname + "#" + code;
 async function tell(t, u) { try { if (navigator.share) return await navigator.share({text: tr(t), url: u}); await navigator.clipboard.writeText(tr(t) + "\n" + u); msg("تم النسخ، الصقه في أي تطبيق"); } catch (e) { if (e.name !== "AbortError") msg(u); } }
+// باركود الغرفة: يظهر في شاشة الغرفة، ويُحفظ صورةً باسم اللعبة والكود
+function qrCard(q, full) {
+  const n = q.getModuleCount(), z = full ? Math.floor(800 / n) : 8, w = n * z, c = document.createElement("canvas"), g = c.getContext("2d"), x0 = full ? (1080 - w) / 2 | 0 : 0, y0 = full ? 330 : 0;
+  c.width = full ? 1080 : w; c.height = full ? 1350 : w; g.fillStyle = "#fff"; if (full) { g.fillStyle = "#0b2f30"; g.fillRect(0, 0, 1080, 1350); g.fillStyle = "#fff"; g.fillRect(x0 - 50, y0 - 50, w + 100, w + 100); } else g.fillRect(0, 0, w, w);
+  g.fillStyle = "#17302f"; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect(x0 + k * z, y0 + r * z, z, z);
+  if (full) { g.textAlign = "center"; g.fillStyle = "#ffd166"; g.font = "150px Lalezar, system-ui"; g.fillText(tr("هيصة"), 540, 190); g.fillStyle = "#fff"; g.font = "800 100px system-ui, sans-serif"; g.fillText(code.split("").join(" "), 540, 1290); }
+  return c;
+}
+function roomQr() {
+  if (!window.qrcode || !$("qr")) return; let file = null, c;
+  try { const q = qrcode(0, "M"); q.addData(link()); q.make(); $("qr").firstChild.src = qrCard(q).toDataURL(); c = qrCard(q, true); } catch (e) { return; }
+  $("qr").hidden = $("qrt").hidden = $("qrs").hidden = false; const name = "haysa-" + code + ".png";
+  if (c.toBlob && window.File) c.toBlob(b => { try { file = new File([b], name, {type: "image/png"}); } catch (e) {} });
+  $("qrs").onclick = async () => {
+    if (file && navigator.canShare && navigator.canShare({files: [file]})) try { return await navigator.share({files: [file]}); } catch (e) { if (e.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = file && window.URL ? URL.createObjectURL(file) : c.toDataURL("image/png"); a.download = name; a.click();
+  };
+}
 let ph = "", endAt = 0;
 function render(s) {
   const was = ph, ok = S && S.k === s.k && S.r === s.r; S = s; endAt = Date.now() + s.left; ph = s.phase;
   if (s.phase === "lobby") {
     arena(false); if (was === ph && $("list")) { $("list").innerHTML = list(s); if ($("cfv")) $("cfv").innerHTML = setTxt(s); return; } Snd.mood("lobby");
-    V.innerHTML = `<div class="card center"><p>كود الغرفة</p><div class="code">${esc(code)}</div><button id="share">أرسل الرابط عبر واتساب</button><button id="more" class="alt">تطبيقات أخرى أو نسخ الرابط</button>${isHost ? `<button id="go">ابدأ اللعب</button>${sets()}<p class="muted">أبقِ صفحتك مفتوحة طوال اللعبة، لأن الغرفة تعمل من هاتفك</p>` : `<p class="muted" id="cfv">${setTxt(s)}</p><p class="muted">ننتظر صاحب الغرفة ليبدأ</p>`}</div><div class="card" id="list">${list(s)}</div><p class="links"><a href="./">خروج</a></p>`;
-    const on = (i, f) => { if ($(i)) $(i).onclick = f; }, t = `تعال العب معنا «هيصة»! الكود ${code}`; on("share", () => window.open("https://wa.me/?text=" + encodeURIComponent(tr(t) + "\n" + link()), "_blank")); on("more", () => tell(t, link()));
+    V.innerHTML = `<div class="card center"><p>كود الغرفة</p><div class="code">${esc(code)}</div><div id="qr" hidden><img alt="باركود الغرفة"></div><p class="muted" id="qrt" hidden>امسح الباركود وادخل الغرفة</p><button id="qrs" class="alt" hidden>احفظ الباركود في الصور</button><button id="share">أرسل الرابط عبر واتساب</button><button id="more" class="alt">تطبيقات أخرى أو نسخ الرابط</button>${isHost ? `<button id="go">ابدأ اللعب</button>${sets()}<p class="muted">أبقِ صفحتك مفتوحة طوال اللعبة، لأن الغرفة تعمل من هاتفك</p>` : `<p class="muted" id="cfv">${setTxt(s)}</p><p class="muted">ننتظر صاحب الغرفة ليبدأ</p>`}</div><div class="card" id="list">${list(s)}</div><p class="links"><a href="./">خروج</a></p>`;
+    const on = (i, f) => { if ($(i)) $(i).onclick = f; }, t = `تعال العب معنا «هيصة»! الكود ${code}`; on("share", () => window.open("https://wa.me/?text=" + encodeURIComponent(tr(t) + "\n" + link()), "_blank")); on("more", () => tell(t, link())); roomQr(); scrollTo(0, 0);
     on("go", async () => { $("go").disabled = true; if (await gfx()) begin(); if ($("go")) $("go").disabled = false; }); if ($("rn")) setBind(push); return;
   }
   arena(true); const o = $("ovl"), m = MG[s.k]; if (was !== ph || !ok) {

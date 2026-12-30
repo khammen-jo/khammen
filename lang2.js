@@ -900,6 +900,24 @@ const X2 = {
 "Otras apps o copiar enlace",
 "Diğer uygulamalar veya bağlantıyı kopyala"
 ],
+"باركود الغرفة": [
+"Room QR code",
+"QR code de la salle",
+"Código QR de la sala",
+"Oda QR kodu"
+],
+"امسح الباركود وادخل الغرفة": [
+"Scan the QR code to join the room",
+"Scanne le QR code pour rejoindre la salle",
+"Escanea el código QR para entrar en la sala",
+"Odaya girmek için QR kodu tara"
+],
+"احفظ الباركود في الصور": [
+"Save QR code to photos",
+"Enregistrer le QR code dans les photos",
+"Guardar el código QR en fotos",
+"QR kodu fotoğraflara kaydet"
+],
 "اعرض الباركود": [
 "Show QR code",
 "Afficher le QR code",
