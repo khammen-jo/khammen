@@ -98,6 +98,7 @@ const Snd = (() => {
   P.key = () => tone(0, .035, 900 + Math.random() * 500, 500, "triangle", .22);
   P.stop = d => { if (c) { quiet = c.currentTime + d; step = 0; } };
   document.addEventListener("visibilitychange", () => { if (c) document.hidden ? c.suspend() : c.resume().catch(() => {}); });
+  document.addEventListener("touchend", () => { if (c && c.state !== "running" && !document.hidden) c.resume().catch(() => {}); }, true);   // الآيفون يوقف الأصوات لحظة فتح المايك
   document.addEventListener("input", () => play("key"));
   const play = (k, ...a) => { try { if (k === "talk" || ok()) P[k](...a); } catch (e) {} };
   const label = () => { const b = document.getElementById("mute"); b.textContent = muted ? "🔇" : "🔊"; b.setAttribute("aria-label", muted ? "شغّل الصوت" : "اكتم الصوت"); };

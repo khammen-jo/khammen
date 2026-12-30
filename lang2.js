@@ -2,6 +2,14 @@
 let LANG2 = "ar"; try { LANG2 = JSON.parse(localStorage.getItem("kh-lang")) || (navigator.language || "ar").slice(0, 2); } catch (e) {}
 if (!["ar", "en", "fr", "es", "tr"].includes(LANG2)) LANG2 = "en";
 const X2 = {
+"🎙️ انضم": ["🎙️ Join", "🎙️ Rejoindre", "🎙️ Unirse", "🎙️ Katıl"],
+"🎙️ اطلب الإذن مرة أخرى": ["🎙️ Ask for permission again", "🎙️ Redemander l'autorisation", "🎙️ Pedir permiso otra vez", "🎙️ Tekrar izin iste"],
+"اختر «سماح» في رسالة الهاتف ليعمل المايك": ["Tap Allow in your phone's message to turn the mic on", "Touche « Autoriser » dans le message du téléphone", "Toca «Permitir» en el mensaje del teléfono", "Mikrofon için telefonun mesajında İzin Ver'e dokun"],
+"المايك مرفوض على هذا الهاتف": ["The mic is blocked on this phone", "Le micro est bloqué sur ce téléphone", "El micrófono está bloqueado en este teléfono", "Bu telefonda mikrofon engelli"],
+"لم يفتح المايك، جرّب مرة أخرى": ["The mic didn't open, try again", "Le micro ne s'est pas ouvert, réessaie", "El micro no se abrió, prueba otra vez", "Mikrofon açılmadı, tekrar dene"],
+"افتح الرابط من سفاري أو كروم، لأن هذا التطبيق يمنع المايك": ["Open the link in Safari or Chrome, this app blocks the mic", "Ouvre le lien dans Safari ou Chrome, cette appli bloque le micro", "Abre el enlace en Safari o Chrome, esta app bloquea el micro", "Bağlantıyı Safari veya Chrome'da aç, bu uygulama mikrofonu engelliyor"],
+"الإعدادات، ثم التطبيقات، ثم Safari، ثم المايكروفون، واختر «سماح». بعدها حدّث الصفحة": ["Settings > Apps > Safari > Microphone > Allow, then reload", "Réglages > Apps > Safari > Micro > Autoriser, puis recharge", "Ajustes > Apps > Safari > Micrófono > Permitir, y recarga", "Ayarlar > Uygulamalar > Safari > Mikrofon > İzin Ver, sonra yenile"],
+"اضغط على القفل بجانب الرابط، ثم الأذونات، ثم المايكروفون، واختر «سماح»": ["Tap the lock next to the address > Permissions > Microphone > Allow", "Touche le cadenas près de l'adresse > Autorisations > Micro > Autoriser", "Toca el candado junto a la dirección > Permisos > Micrófono > Permitir", "Adresin yanındaki kilide dokun > İzinler > Mikrofon > İzin Ver"],
 "👥 المختبئين": ["👥 Hiders", "👥 Cachés", "👥 Escondidos", "👥 Saklananlar"],
 "لا يوجد مختبئ غيرك الآن": ["No other hiders left", "Plus personne d'autre de caché", "No quedan otros escondidos", "Saklanan başka kimse yok"],
 "فحص الصوت": ["Sound check", "Test du son", "Prueba de sonido", "Ses kontrolü"],
