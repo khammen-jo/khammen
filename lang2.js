@@ -2,6 +2,14 @@
 let LANG2 = "ar"; try { LANG2 = JSON.parse(localStorage.getItem("kh-lang")) || (navigator.language || "ar").slice(0, 2); } catch (e) {}
 if (!["ar", "en", "fr", "es", "tr"].includes(LANG2)) LANG2 = "en";
 const X2 = {
+"👁️ تابع الباحث": ["👁️ Follow seeker", "👁️ Suivre le chercheur", "👁️ Seguir al buscador", "👁️ Ebeyi izle"],
+"من عيونه": ["Through their eyes", "Par ses yeux", "Desde sus ojos", "Onun gözünden"],
+"🙋 شوف حالك": ["🙋 See yourself", "🙋 Te voir", "🙋 Verte", "🙋 Kendini gör"],
+"الباحث لم يتحرك بعد": ["The seeker hasn't moved yet", "Le chercheur n'a pas encore bougé", "El buscador aún no se mueve", "Ebe henüz hareket etmedi"],
+"صفّارة قريبة جداً! 🔥": ["Whistle, very close! 🔥", "Sifflement tout près ! 🔥", "¡Silbido muy cerca! 🔥", "Islık çok yakın! 🔥"],
+"صفّارة قريبة منك 👂": ["Whistle nearby 👂", "Sifflement proche 👂", "Silbido cerca 👂", "Yakında ıslık 👂"],
+"صفّارة بعيدة 👂": ["Whistle far away 👂", "Sifflement lointain 👂", "Silbido lejano 👂", "Uzakta ıslık 👂"],
+"صفّرت! انتبه 🤫": ["You whistled! Careful 🤫", "Tu as sifflé ! Attention 🤫", "¡Silbaste! Cuidado 🤫", "Islık çaldın! Dikkat 🤫"],
 "فرشاة": ["Brush", "Pinceau", "Pincel", "Fırça"],
 "سحب لون": ["Pick", "Pipette", "Cuentagotas", "Renk al"],
 "ممحاة": ["Eraser", "Gomme", "Borrador", "Silgi"],
