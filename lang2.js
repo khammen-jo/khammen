@@ -194,6 +194,38 @@ const X2 = {
 "اضغط «ارمِ» وصيب غيرك. كل إصابة بنقطة!": ["Tap Throw and hit the others. A point per hit!", "Touche Lance et vise les autres. Un point par tir réussi !", "Toca Lanza y dales a los demás. ¡Un punto por acierto!", "At'a bas ve diğerlerini vur. Her isabet bir puan!"],
 "الحيط الماشي": ["Moving Walls", "Murs mobiles", "Muros móviles", "Yürüyen Duvar"],
 "الحيطان جاية عليك! مرّ من الفتحة، والحيط الواطي نُط فوقه.": ["Walls are coming! Go through the gap and jump the low ones.", "Les murs arrivent ! Passe par le trou et saute les murs bas.", "¡Vienen los muros! Pasa por el hueco y salta los bajos.", "Duvarlar geliyor! Boşluktan geç, alçaklardan atla."],
+"سيارات التصادم": ["Bumper Cars", "Autos tamponneuses", "Autos de choque", "Çarpışan Arabalar"],
+"سوق سيارتك واخبط الباقين برّا الحلبة! «بنزين» بيعطيك دفعة قوية.": ["Drive and knock the others out of the ring! Boost gives you a strong push.", "Conduis et éjecte les autres de la piste ! Turbo te propulse.", "¡Conduce y saca a los demás de la pista! Turbo te da un empujón.", "Sür ve diğerlerini pistten at! Gaz sana güçlü bir itiş verir."],
+"بنزين": ["Boost", "Turbo", "Turbo", "Gaz"],
+"وادي الصخور": ["Boulder Valley", "Vallée des rochers", "Valle de rocas", "Kaya Vadisi"],
+"اطلع على الوادي والصخور نازلة عليك! ابعد عن طريقها.": ["Climb the valley while boulders roll at you! Stay out of their way.", "Remonte la vallée pendant que les rochers dévalent ! Écarte-toi.", "Sube por el valle mientras ruedan rocas. ¡Apártate!", "Kayalar üstüne yuvarlanırken vadiyi çık! Yollarından çekil."],
+"جسر الزجاج": ["Glass Bridge", "Pont de verre", "Puente de cristal", "Cam Köprü"],
+"في كل صف لوح زجاج بيتحمّل ولوح بينكسر. احزر، وتعلّم من غلط غيرك!": ["In each row one pane holds and one breaks. Guess, and learn from others' mistakes!", "À chaque rangée, une vitre tient et l'autre casse. Devine, et apprends des erreurs des autres !", "En cada fila un cristal aguanta y otro se rompe. ¡Adivina y aprende de los demás!", "Her sırada bir cam dayanır, biri kırılır. Tahmin et, başkalarının hatasından öğren!"],
+"الصحن الدوّار": ["Spinning Plate", "Plateau tournant", "Plato giratorio", "Dönen Tabak"],
+"الصحن بيلف فيك وبيقلب اتجاهه! نُط عن السيخ الثابت ولا تطير برّا.": ["The plate spins and changes direction! Jump the fixed skewer and don't fly off.", "Le plateau tourne et change de sens ! Saute la broche fixe et ne t'envole pas.", "El plato gira y cambia de sentido. ¡Salta el pincho fijo y no salgas volando!", "Tabak döner ve yön değiştirir! Sabit şişin üstünden atla, dışarı uçma."],
+"وين الكنز؟": ["Where's the Treasure?", "Où est le trésor ?", "¿Dónde está el tesoro?", "Hazine Nerede?"],
+"احفر البلاط: أحمر يعني قريب، وأزرق يعني بعيد. أول من يلاقي الكنز بياخذ النقطة!": ["Dig the tiles: red is close, blue is far. First to find the treasure gets the point!", "Creuse les dalles : rouge = proche, bleu = loin. Le premier au trésor marque !", "Cava: rojo es cerca, azul es lejos. ¡El primero en hallar el tesoro puntúa!", "Karoları kaz: kırmızı yakın, mavi uzak. Hazineyi ilk bulan puanı alır!"],
+"احفر": ["Dig", "Creuse", "Cava", "Kaz"],
+"شد الحبل": ["Tug of War", "Tir à la corde", "Tira y afloja", "Halat Çekme"],
+"فريقان على حبل واحد! اضغط «اسحب» بأسرع ما عندك. مرتين بتفوزوا.": ["Two teams, one rope! Tap Pull as fast as you can. Win twice to take it.", "Deux équipes, une corde ! Touche Tire le plus vite possible. Deux manches gagnantes.", "¡Dos equipos, una cuerda! Toca Tira lo más rápido posible. Gana dos veces.", "İki takım, tek halat! Çek'e olabildiğince hızlı bas. İki kez kazanan alır."],
+"اسحب": ["Pull", "Tire", "Tira", "Çek"],
+"الدودة": ["Snake Trails", "Le serpent", "La serpiente", "Yılan İzi"],
+"بتركض لحالك وبتترك وراك لون. معك 3 أرواح، وكل دعسة على لون بتخسّرك وحدة. نُط لتعبر الخط!": ["You run nonstop and leave a colour trail. 3 lives: stepping on a trail costs one. Jump to cross!", "Tu cours sans arrêt en laissant une trace. 3 vies : marcher sur une trace en coûte une. Saute pour passer !", "Corres sin parar y dejas un rastro. 3 vidas: pisar un rastro te quita una. ¡Salta para cruzar!", "Durmadan koşar, renk izi bırakırsın. 3 can: ize basmak bir can götürür. Geçmek için atla!"],
+"اقطع الشارع": ["Cross the Road", "Traverse la rue", "Cruza la calle", "Yolu Geç"],
+"اقطع الشارع قبل الكل! التكاسي ما بتوقف لحدا، والرصيف أمان.": ["Cross before everyone else! Taxis stop for nobody; pavements are safe.", "Traverse avant tout le monde ! Les taxis ne s'arrêtent pas ; les trottoirs sont sûrs.", "¡Cruza antes que nadie! Los taxis no paran; las aceras son seguras.", "Herkesten önce geç! Taksiler kimse için durmaz; kaldırım güvenli."],
+"لقى الكنز!": ["Treasure found!", "Trésor trouvé !", "¡Tesoro encontrado!", "Hazine bulundu!"],
+"كاميرا قريبة": ["Close camera", "Caméra proche", "Cámara cercana", "Yakın kamera"],
+"كاميرا بعيدة": ["Far camera", "Caméra éloignée", "Cámara lejana", "Uzak kamera"],
+"الكاميرا": ["Camera", "Caméra", "Cámara", "Kamera"],
+"في الهواء اضغط «نُط» مرة ثانية لتنزلق للأمام": ["In the air, tap Jump again to dive forward", "En l'air, touche encore Saute pour plonger", "En el aire, toca Salta otra vez para lanzarte", "Havada tekrar Zıpla'ya bas, ileri dal"],
+"الشيف": ["Chef", "Le chef", "El chef", "Şef"],
+"الضابط": ["Officer", "L'agent", "El agente", "Polis"],
+"الكابتن": ["Captain", "Le capitaine", "El capitán", "Kaptan"],
+"الدكتورة": ["Doctor", "La docteure", "La doctora", "Doktor"],
+"البطل": ["Hero", "Le héros", "El héroe", "Kahraman"],
+"الجدّ": ["Grandpa", "Papi", "El abuelo", "Dede"],
+"المزارع": ["Farmer", "Le fermier", "El granjero", "Çiftçi"],
+"النجمة": ["Star", "La star", "La estrella", "Yıldız"],
 "هوش الجاج": ["Chicken Chase", "Attrape-poules", "Caza de gallinas", "Tavuk Kovalamaca"],
 "الجاج فلت! امسك أكثر عدد. الذهبية بثلاثة.": ["The chickens are loose! Catch the most. Gold counts as three.", "Les poules se sont échappées ! Attrapes-en le plus. La dorée vaut trois.", "¡Las gallinas escaparon! Atrapa más. La dorada vale tres.", "Tavuklar kaçtı! En çoğunu yakala. Altın olan üç sayılır."],
 "الثور الهايج": ["Angry Bull", "Taureau furieux", "Toro furioso", "Kızgın Boğa"],
@@ -2102,11 +2134,11 @@ const X2 = {
 "Elige tu personaje",
 "Karakterini seç"
 ],
-"24 لعبة، وكل جولة لعبة": [
-"24 games, a new one each round",
-"24 jeux, un nouveau à chaque manche",
-"24 juegos, uno nuevo cada ronda",
-"24 oyun, her tur yenisi"
+"32 لعبة، وكل جولة لعبة": [
+"32 games, a new one each round",
+"32 jeux, un nouveau à chaque manche",
+"32 juegos, uno nuevo cada ronda",
+"32 oyun, her tur yenisi"
 ],
 "عدد الجولات": [
 "Rounds",
@@ -2138,11 +2170,11 @@ const X2 = {
 "Este dispositivo no admite 3D. Prueba Chrome o Safari",
 "Bu cihaz 3D göstermiyor. Chrome veya Safari dene"
 ],
-"لعبت «هيصة»، 24 لعبة مجنونة مع الشلة. تتحداني؟": [
-"I played Haysa: 24 wild party games. Up for it?",
-"J'ai joué à Haysa : 24 jeux déjantés. Tu me défies ?",
-"Jugué a Haysa: 24 juegos locos. ¿Te atreves?",
-"Haysa oynadım: 24 çılgın oyun. Var mısın?"
+"لعبت «هيصة»، 32 لعبة مجنونة مع الشلة. تتحداني؟": [
+"I played Haysa: 32 wild party games. Up for it?",
+"J'ai joué à Haysa : 32 jeux déjantés. Tu me défies ?",
+"Jugué a Haysa: 32 juegos locos. ¿Te atreves?",
+"Haysa oynadım: 32 çılgın oyun. Var mısın?"
 ],
 "أبو محمود": [
 "Abu Mahmoud",

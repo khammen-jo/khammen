@@ -5,7 +5,7 @@
 <script src="compat.js?v=21"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>هيصة | خمّن</title>
-<meta name="description" content="24 لعبة ثلاثية الأبعاد مع أصحابك: دفش، سباق، ليزر، كرة، قنبلة وغيرها. ببلاش وبدون تحميل.">
+<meta name="description" content="32 لعبة ثلاثية الأبعاد مع أصحابك: دفش، سباق، ليزر، كرة، قنبلة وغيرها. ببلاش وبدون تحميل.">
 <link rel="preload" href="lalezar-ar.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#0b2f30">
 <link rel="manifest" href="manifest.webmanifest">
@@ -28,6 +28,7 @@
 @keyframes up{from{transform:translateY(30px) scale(.9);opacity:0}}
 #ovl .row{padding:7px 0}#ovl.low button{margin-top:8px;padding:10px;min-height:44px}#ovl .big-ic{font-size:54px;line-height:1.1}#ovl h2{font:400 32px/1.2 Lalezar,system-ui;margin:4px 0}#ovl p{font-size:16px;line-height:1.5;margin:6px 0}
 #qt{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;width:42px;height:40px;margin:0;padding:0;background:rgba(11,47,48,.8);--d:rgba(0,0,0,.5);z-index:3}
+#cm{position:absolute;top:calc(10px + env(safe-area-inset-top));left:62px;width:42px;height:40px;margin:0;padding:0;font-size:18px;background:rgba(11,47,48,.8);--d:rgba(0,0,0,.5);z-index:3}#arena.nc #cm{display:none}
 .act{position:absolute;margin:0;width:98px;height:98px;padding:0;border-radius:50%;font-size:18px;z-index:2;touch-action:none}
 #bj{right:14px;bottom:calc(112px + env(safe-area-inset-bottom));background:#1f8a4c;--d:#125c31}#bp{right:108px;bottom:calc(34px + env(safe-area-inset-bottom));background:#e4572e;--d:#a83a19}
 #stk{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.55);pointer-events:none}#stk i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(255,255,255,.85)}
@@ -49,14 +50,16 @@
   <div id="stk" class="idle"><i></i></div>
   <button id="bj" class="act" type="button">نُط</button><button id="bp" class="act" type="button">ادفش</button>
   <div id="ovl" hidden></div>
+  <button id="cm" type="button" aria-label="الكاميرا">🎥</button>
   <button id="qt" type="button" aria-label="خروج">✕</button>
 </div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="lang2.js?v=28"></script>
+<script src="lang2.js?v=29"></script>
 <script src="ui.js?v=14"></script>
 <script src="snd.js?v=28"></script>
-<script src="voice.js?v=28"></script>
+<script src="voice.js?v=29"></script>
 <script src="qrcode.js?v=8"></script>
-<script src="party.js?v=19"></script>
+<script src="haysa2.js?v=29"></script>
+<script src="party.js?v=29"></script>
 </body>
 </html>

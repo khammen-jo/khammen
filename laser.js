@@ -124,11 +124,11 @@ function home() {
 const who = id => players.find(p => p.id === id), fresh = (id, name) => ({id, name, on: true, pct: 0, hp: 100, k: 0, d: 0, inv: 0, dead: 0, hurt: 0, w: "b", sig: null, col: null});
 function host() {
   msg("لحظة من فضلك..."); const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; code = Array.from({length: 6}, () => abc[Math.floor(Math.random() * abc.length)]).join("");
-  peer = new Peer(PRE + code);
-  peer.on("open", () => { msg(""); if (isHost) return; isHost = true; players = [fresh(myId, myName)]; players[0].pct = aiPct; setInterval(tick, 200); push(); });
+  peer = new Peer(PRE + code); Voice.hook(peer);
+  peer.on("open", () => { msg(""); if (isHost) return; isHost = true; players = [fresh(myId, myName)]; players[0].pct = aiPct; setInterval(tick, 200); push(); Voice.sync(); });
   peer.on("connection", c => {
     c.on("data", m => onGuest(c, m));
-    c.on("close", () => { const id = conns.get(c); conns.delete(c); if (!id || [...conns.values()].includes(id)) return; const p = who(id); if (p) p.on = false; push(); });
+    c.on("close", () => { const id = conns.get(c); conns.delete(c); if (!id || [...conns.values()].includes(id)) return; const p = who(id); if (p) p.on = false; push(); Voice.sync(); });
   });
   peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
   peer.on("error", e => { if (e.type === "unavailable-id" && !isHost) { peer.destroy(); return host(); } msg("مشكلة في الاتصال: " + e.type); if (!isHost) home(); });
@@ -137,9 +137,9 @@ function onGuest(c, m) {
   if (!m || typeof m !== "object") return;
   if (m.t === "join") {
     if (Kick.refuse(m, c)) return; const id = String(m.id).slice(0, 30), p = who(id); if (!p && players.filter(p => p.on).length >= 6) return c.send({full: 1});
-    conns.set(c, id); if (p) p.on = true; else players.push(fresh(id, String(m.name).slice(0, 15))); return push();
+    conns.set(c, id); if (p) p.on = true; else players.push(fresh(id, String(m.name).slice(0, 15))); push(); return Voice.sync();
   }
-  const id = conns.get(c); if (id) act(id, m);
+  const id = conns.get(c); if (!id) return; if (m.t === "vo") return Voice.set(id, m.on === true); act(id, m);
 }
 function act(id, m) {
   const p = who(id); if (!p) return; const now = Date.now();
@@ -174,15 +174,15 @@ function push() {
   conns.forEach((i, c) => { if (c.open) c.send(s); }); render(s);
 }
 function guest() {
-  msg("جارٍ دخول الغرفة..."); peer = new Peer(); peer.on("open", connect);
+  msg("جارٍ دخول الغرفة..."); peer = new Peer(); Voice.hook(peer); peer.on("open", connect);
   peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
   peer.on("error", e => { if (e.type === "peer-unavailable" && !S) { peer.destroy(); clearInterval(retry); home(); return msg("لم نجد المعركة، تأكد أن صاحبها ما زال فاتحاً الصفحة"); } msg("مشكلة في الاتصال، نحاول مرة أخرى..."); });
   retry = setInterval(() => { if ((!conn || !conn.open) && !peer.disconnected && !peer.destroyed) connect(); }, 6000);
 }
 function connect() {
   if (conn && conn.open) return; if (conn) conn.close(); const c = conn = peer.connect(PRE + code, {reliable: true});
-  c.on("open", () => { msg(""); c.send({t: "join", id: myId, name: myName, dev: Kick.dev}); c.send({t: "pct", v: aiPct}); });
-  c.on("data", m => { if (c !== conn) return; if (Kick.got(m)) { arena(false); return; } if (m.full) { clearInterval(retry); peer.destroy(); home(); return msg("المعركة ممتلئة، الحد 6 لاعبين"); } m.ev ? event(m.ev) : render(m); });
+  c.on("open", () => { msg(""); c.send({t: "join", id: myId, name: myName, dev: Kick.dev}); c.send({t: "pct", v: aiPct}); Voice.tell(); });
+  c.on("data", m => { if (c !== conn) return; if (Kick.got(m)) { arena(false); return; } if (m.full) { clearInterval(retry); peer.destroy(); home(); return msg("المعركة ممتلئة، الحد 6 لاعبين"); } if (m.vo) return Voice.got(m.vo); m.ev ? event(m.ev) : render(m); });
   c.on("close", () => { if (c === conn) msg("انقطع الاتصال، نحاول العودة..."); });
 }
 const send = m => { if (isHost) act(myId, m); else if (conn && conn.open) conn.send(m); };
@@ -197,7 +197,7 @@ function list(s) {
   return s.players.slice().sort((a, b) => b.k - a.k || a.d - b.d).map((p, i) => {
     let r = s.phase === "end" ? `${p.k} إصابة قاضية | خسر ${p.d}` : !p.on ? "غادر" : p.pct < 100 ? "يجهّز " + p.pct + "%" : need && !p.sig ? (p.id === myId ? "دع صاحبك يمسح قميصك" : "ينقص لون القميص") : "جاهز ✓";
     if (s.phase === "lobby" && need && p.on && p.id !== myId) r = `<button class="mini alt" data-scan="${esc(p.id)}">${p.sig ? "أعد المسح" : "امسح قميصه"}</button>`;
-    return `<div class="row"><b>${s.phase === "end" ? (["🥇", "🥈", "🥉"][i] || i + 1) + " " : ""}${esc(p.name)}${p.col && need ? `<i class="sw" style="background:rgb(${p.col.map(Number).join()})"></i>` : ""}${Kick.btn(p.id)}</b><span>${r}</span></div>`;
+    return `<div class="row"><b>${s.phase === "end" ? (["🥇", "🥈", "🥉"][i] || i + 1) + " " : ""}${esc(p.name)}${Voice.has(p.id) ? " 🎙️" : ""}${p.col && need ? `<i class="sw" style="background:rgb(${p.col.map(Number).join()})"></i>` : ""}${Kick.btn(p.id)}</b><span>${r}</span></div>`;
   }).join("");
 }
 function render(s) {
@@ -219,7 +219,7 @@ function render(s) {
   on("shr", () => tell("لعبت «طاخ طيخ»، هاتفك يصير مسدس ليزر. تتحداني؟", location.origin + location.pathname)); if ($("mn")) $("mn").onchange = () => { G.mins = +$("mn").value; push(); };
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-scan]"); if (b) scan(b.dataset.scan); });
-Kick.after = () => { if (G.phase === "play" && players.filter(p => p.on).length < 2) G.phase = "end"; push(); };
+Kick.after = () => { if (G.phase === "play" && players.filter(p => p.on).length < 2) G.phase = "end"; push(); Voice.sync(); };
 
 // ====== الساحة ======
 let mode = "", raf = 0, W = 0, H = 0, dpr = 1, lock = null, kick = 0, shake = 0, sway = [0, 0], beams = [], bits = [], nums = [], hurtA = 0, hmA = 0, prevG = null, bt = 0;
