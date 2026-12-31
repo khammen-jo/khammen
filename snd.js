@@ -48,6 +48,8 @@ const Snd = (() => {
     step(m = "carpet", v = 1) { const k = MATS[m] || MATS.carpet, r = .85 + Math.random() * .3; grain(0, .055, k[0] * r, .085 * k[1] * v, .8); thud(0, .05, 85 * r, .09 * v); },
     pop() { tone(0, .09, 320, 1050, "sine", .5); },
     boing() { tone(0, .12, 180, 620, "triangle", .5); tone(.12, .22, 620, 240, "triangle", .4); },
+    fuse(n) { tone(0, .035, n ? 1500 : 1150, 0, "square", .07); },
+    boom() { thud(0, .9, 130, 1); thud(.05, .7, 70, 1); noise(0, 1.1, 320, 1); noise(.02, .5, 1500, .6); noise(.3, 1.2, 140, .7); },
     tick(n) { tone(0, .06, 500 + (5 - n) * 130, 0, "square", .16); },
     reveal() { for (let i = 0; i < 16; i++) noise(i * .045, .05, 260, .3 + i * .05); chord(.76, .12, [392, 494, 587], .13); chord(.92, .6, [523, 659, 784], .14); noise(.92, .5, 6000, .3); },
     // زغرودة
