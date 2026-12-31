@@ -6,7 +6,7 @@ const msg = t => { $("msg").textContent = t || ""; };
 const load = k => { try { return JSON.parse(localStorage.getItem("kh-" + k)); } catch (e) { return null; } };
 const keep = (k, v) => { try { localStorage.setItem("kh-" + k, JSON.stringify(v)); } catch (e) {} };
 let myId; try { myId = sessionStorage.getItem("id") || Math.random().toString(36).slice(2); sessionStorage.setItem("id", myId); } catch (e) { myId = Math.random().toString(36).slice(2); }
-const PRE = "khammen-h-", MAX = 8, COL = ["#ff5a4d", "#2f8df0", "#ffc531", "#35b863", "#a45cf0", "#ff8a2b", "#ff70b5", "#25c6c0"];
+const PRE = "khammen-h-", MAX = 12, COL = ["#ff5a4d", "#2f8df0", "#ffc531", "#35b863", "#a45cf0", "#ff8a2b", "#ff70b5", "#25c6c0", "#9bbf3b", "#8c6a4f", "#27479b", "#b3123c"];
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a), one = a => a[Math.floor(Math.random() * a.length)], hyp = Math.hypot;
 let peer, isHost = false, solo = false, code = "", myName = "", conn = null, retry = null, S = null;
 let players = []; const conns = new Map();
@@ -197,7 +197,7 @@ setInterval(() => { if (!isHost && !solo || !G.end || Date.now() < G.end) return
 function ready(v) { if (!S || S.phase !== "hide") return; if (isHost) setReady(myId, v); else if (conn && conn.open) conn.send({t: "rdy", on: v}); }
 function sendBody() { if (!me) return; const c = cvs(TX), x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, TX, TX); x.drawImage(me.tex, 0, 0); let t = c.toDataURL("image/png"); if (t.length > 150000) t = c.toDataURL("image/jpeg", .92); const b = {x: Math.round(me.x), y: Math.round(me.y), r: me.r, p: me.p, t}; if (isHost) takeBody(myId, b); else if (conn && conn.open) conn.send({t: "body", b}); }
 function setBodies(l) {
-  bodies = l.map(b => { const p = (S ? S.players : players).find(p => p.id === b.id), o = {id: b.id, x: b.x, y: b.y, r: b.r, p: b.p, by: b.by || null, fx: 0, tex: blank(), dirty: true, name: p ? p.name : "", col: p ? COL[p.c % 8] : ""}; const i = new Image(); i.onload = () => { o.tex.getContext("2d").drawImage(i, 0, 0, TX, TX); o.dirty = need = true; }; if (/^data:image\/(png|jpeg);base64,/.test(b.t)) i.src = b.t; return o; });
+  bodies = l.map(b => { const p = (S ? S.players : players).find(p => p.id === b.id), o = {id: b.id, x: b.x, y: b.y, r: b.r, p: b.p, by: b.by || null, fx: 0, tex: blank(), dirty: true, name: p ? p.name : "", col: p ? COL[p.c % 12] : ""}; const i = new Image(); i.onload = () => { o.tex.getContext("2d").drawImage(i, 0, 0, TX, TX); o.dirty = need = true; }; if (/^data:image\/(png|jpeg);base64,/.test(b.t)) i.src = b.t; return o; });
   need = true;
 }
 
@@ -238,7 +238,7 @@ function fromGuest(c, m) {
   if (!m || typeof m !== "object") return;
   if (m.t === "join") {
     if (Kick.refuse(m, c)) return; const id = String(m.id).slice(0, 30), p = players.find(p => p.id === id);
-    if (p) p.on = true; else { if (on().length >= MAX) return c.send({full: 1}); players = players.filter(p => p.on || G.phase !== "lobby"); const used = new Set(players.map(p => p.c)); let k = 0; while (k < 8 && used.has(k)) k++; players.push({id, name: String(m.name).slice(0, 15), on: true, c: k % 8, pts: 0, add: 0}); }
+    if (p) p.on = true; else { if (on().length >= MAX) return c.send({full: 1}); players = players.filter(p => p.on || G.phase !== "lobby"); const used = new Set(players.map(p => p.c)); let k = 0; while (k < 12 && used.has(k)) k++; players.push({id, name: String(m.name).slice(0, 15), on: true, c: k % 12, pts: 0, add: 0}); }
     conns.set(c, id); if (G.phase === "hunt" || G.phase === "res") c.send({b: HB.map(b => ({id: b.id, x: b.x, y: b.y, r: b.r, p: b.p, t: b.t, by: b.by}))}); push(); return Voice.sync();
   }
   const id = conns.get(c); if (!id) return; if (m.t === "vo") return Voice.set(id, m.on === true);
@@ -253,7 +253,7 @@ function guest() {
 function connect() {
   if (conn && conn.open) return; if (conn) conn.close(); const c = conn = peer.connect(PRE + code, {reliable: true});
   c.on("open", () => { msg(""); c.send({t: "join", id: myId, name: myName, dev: Kick.dev}); Voice.tell(); if (mode === "wait") { if (S && S.phase === "col") sendBody(); else c.send({t: "rdy", on: true}); } });
-  c.on("data", m => { if (c !== conn) return; if (Kick.got(m)) { arena(false); return; } if (m.full) { clearInterval(retry); peer.destroy(); home(); return msg("الغرفة ممتلئة، الحد 8 لاعبين"); } if (m.vo) return Voice.got(m.vo); if (m.b) return setBodies(m.b); if (m.e) return shown(m.e); if (m.s) render(m.s); });
+  c.on("data", m => { if (c !== conn) return; if (Kick.got(m)) { arena(false); return; } if (m.full) { clearInterval(retry); peer.destroy(); home(); return msg("الغرفة ممتلئة، الحد 12 لاعباً"); } if (m.vo) return Voice.got(m.vo); if (m.b) return setBodies(m.b); if (m.e) return shown(m.e); if (m.s) render(m.s); });
   c.on("close", () => { if (c === conn) { msg("انقطع الاتصال، نحاول العودة..."); if (!$("arena").hidden) toast("انقطع الاتصال، نحاول العودة...", "bad", 5000); } });
 }
 
@@ -268,8 +268,8 @@ function home() {
   const go = f => () => { myName = $("name").value.trim(); if (!myName) return msg("اكتب اسمك أولاً"); if (!window.Peer) return msg("لم يتم تحميل مكتبة الاتصال، تأكد من الإنترنت وحدّث الصفحة"); keep("name", myName); V.querySelectorAll("button").forEach(b => b.disabled = true); f(); };
   if ($("make")) $("make").onclick = go(host); if ($("join")) $("join").onclick = go(() => { code = c; guest(); }); if ($("solo")) $("solo").onclick = () => { lvl = 1; pts0 = 0; soloGo(); };
 }
-function list(s) { return s.players.map(p => `<div class="row"><b><i class="sw" style="background:${COL[p.c % 8]}"></i>${esc(p.name)}${Voice.has(p.id) ? " 🎙️" : ""}${Kick.btn(p.id)}</b><span>${p.on ? "جاهز" : "غادر"}</span></div>`).join(""); }
-const row = (p, r, n = "") => `<div class="row"><b>${n} <i class="sw" style="background:${COL[p.c % 8]}"></i>${esc(p.name)}</b><span>${r}</span></div>`;
+function list(s) { return s.players.map(p => `<div class="row"><b><i class="sw" style="background:${COL[p.c % 12]}"></i>${esc(p.name)}${Voice.has(p.id) ? " 🎙️" : ""}${Kick.btn(p.id)}</b><span>${p.on ? "جاهز" : "غادر"}</span></div>`).join(""); }
+const row = (p, r, n = "") => `<div class="row"><b>${n} <i class="sw" style="background:${COL[p.c % 12]}"></i>${esc(p.name)}</b><span>${r}</span></div>`;
 const link = () => location.origin + location.pathname + "#" + code;
 async function tell(t, u) { try { if (navigator.share) return await navigator.share({text: tr(t), url: u}); await navigator.clipboard.writeText(tr(t) + "\n" + u); msg("تم النسخ، الصقه في أي تطبيق"); } catch (e) { if (e.name !== "AbortError") msg(u); } }
 function qrCard(q, full) {

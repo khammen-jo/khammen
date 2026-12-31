@@ -5,23 +5,29 @@ const Voice = (() => {
   const st = document.createElement("style"); st.textContent = "#micq{position:fixed;z-index:31;width:44px;min-height:36px;height:36px;margin:0;padding:0;font-size:17px;border-radius:12px}#micp{position:fixed;z-index:31;width:min(290px,calc(100vw - 24px));max-height:60vh;overflow:auto;background:#fffaf0;color:#17302f;border-radius:16px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.45);font-size:15px;line-height:1.5}#micq[hidden],#micp[hidden]{display:none}#micp p{margin:0 0 6px;font-weight:800}#micp .v{padding:6px 0;border-top:1px solid rgba(23,48,47,.14)}#micp .v b{display:block}#micp .v span{display:block}#micp .y{color:#1b7a43}#micp .n{color:#b5341a}#micp i{display:block;height:8px;border-radius:4px;background:rgba(23,48,47,.15);overflow:hidden;margin:4px 0}#micp small{opacity:.55}#micr{margin:8px 0 4px;min-height:44px;font-size:16px;padding:6px 10px}#mic.join{animation:khj 1s ease-in-out infinite alternate}@keyframes khj{to{box-shadow:0 0 0 5px rgba(255,209,102,.75)}}@media(prefers-reduced-motion:reduce){#mic.join{animation:none}}#micp i u{display:block;height:100%;width:0;background:#1f8a4c}"; document.head.append(st);
   const b = mk("button", "mic"), q = mk("button", "micq"), box = mk("div", "micp"); b.type = q.type = "button"; q.textContent = "🔎"; q.setAttribute("aria-label", "فحص الصوت");
   let mic = null, busy = false, ros = [], wait = [], ctx = null, tap = null, err = "", hint = "", code = "";
-  const spk = new Set(), out = new Map(), inn = new Map(), T = Date.now, isPub = () => typeof pub !== "undefined" && pub;
+  const spk = new Set(), inn = new Map(), out = inn, T = Date.now, isPub = () => typeof pub !== "undefined" && pub;
   const label = () => { const join = !mic && ros.some(r => r[2] && r[0] !== myId); b.textContent = mic ? "🎙️ أغلق" : join ? "🎙️ انضم" : "🎙️ تكلّم"; b.classList.toggle("join", join); b.setAttribute("aria-pressed", !!mic); };
   label();
   const has = id => ros.some(r => r[0] === id && r[2]);
   function play(a) { const p = a.play(); if (p) p.catch(() => paint()); }
   function drop(m, pid) { const x = m.get(pid); if (!x) return; m.delete(pid); if (x.a) { x.a.srcObject = null; x.a.remove(); } try { x.c.close(); } catch (e) {} }
   // المكالمة المباشرة: صوت واضح، مع نسخة احتياطية داخل كل قطعة تعوّض ما يضيع من الشبكة
-  const sdp = t => { const m = /a=rtpmap:(\d+) opus\/48000/i.exec(t); if (!m) return t; const want = {minptime: 10, useinbandfec: 1, usedtx: 0, stereo: 0, "sprop-stereo": 0, maxaveragebitrate: 40000, maxplaybackrate: 48000}, re = new RegExp("a=fmtp:" + m[1] + " ([^\\r\\n]*)"), f = re.exec(t), o = {}; if (f) f[1].split(";").forEach(x => { const [k, v] = x.trim().split("="); if (k) o[k] = v; }); Object.assign(o, want); const l = "a=fmtp:" + m[1] + " " + Object.keys(o).map(k => k + "=" + o[k]).join(";"); return f ? t.replace(re, l) : t.replace(m[0] + "/2", m[0] + "/2\r\n" + l); };
+  const sdp = t => { const m = /a=rtpmap:(\d+) opus\/48000/i.exec(t); if (!m) return t; const want = {minptime: 10, useinbandfec: 1, usedtx: ros.length > 5 ? 1 : 0, stereo: 0, "sprop-stereo": 0, maxaveragebitrate: 40000, maxplaybackrate: 48000}, re = new RegExp("a=fmtp:" + m[1] + " ([^\\r\\n]*)"), f = re.exec(t), o = {}; if (f) f[1].split(";").forEach(x => { const [k, v] = x.trim().split("="); if (k) o[k] = v; }); Object.assign(o, want); const l = "a=fmtp:" + m[1] + " " + Object.keys(o).map(k => k + "=" + o[k]).join(";"); return f ? t.replace(re, l) : t.replace(m[0] + "/2", m[0] + "/2\r\n" + l); };
   // كلما زاد عدد المتكلمين خففنا الحمل عن الهاتف حتى لا يتقطع الصوت ولا اللعب
-  function tune() { const n = out.size, rate = n < 4 ? 40000 : n < 7 ? 28000 : 20000; out.forEach(x => { const k = x.c.peerConnection; if (!k || !k.getSenders || x.rate === rate || k.connectionState !== "connected") return; k.getSenders().forEach(d => { if (!d.track || d.track.kind !== "audio" || !d.getParameters) return; try { const p = d.getParameters(); if (!p.encodings || !p.encodings.length) return; p.encodings[0].maxBitrate = rate; p.encodings[0].priority = p.encodings[0].networkPriority = "high"; x.rate = rate; d.setParameters(p).catch(() => {}); } catch (e) {} }); }); }
+  function tune() { const n = out.size, rate = n < 4 ? 40000 : n < 7 ? 28000 : n < 10 ? 22000 : 18000; out.forEach(x => { const k = x.c.peerConnection; if (!k || !k.getSenders || x.rate === rate || k.connectionState !== "connected") return; k.getSenders().forEach(d => { if (!d.track || d.track.kind !== "audio" || !d.getParameters) return; try { const p = d.getParameters(); if (!p.encodings || !p.encodings.length) return; p.encodings[0].maxBitrate = rate; p.encodings[0].priority = p.encodings[0].networkPriority = "high"; x.rate = rate; d.setParameters(p).catch(() => {}); } catch (e) {} }); }); }
   function calm(x) { const k = x.c.peerConnection; if (!k || !k.getReceivers) return; k.getReceivers().forEach(r => { if (!r.track || r.track.kind !== "audio") return; try { if ("jitterBufferTarget" in r) r.jitterBufferTarget = 90; else if ("playoutDelayHint" in r) r.playoutDelayHint = .09; } catch (e) {} }); }
-  function take(c) {
-    drop(inn, c.peer); const x = {c, a: null, n: 0, ok: false}; inn.set(c.peer, x);
-    c.on("stream", s => { if (inn.get(c.peer) !== x || x.a) return; const a = x.a = document.createElement("audio"); a.autoplay = true; a.setAttribute("playsinline", ""); a.srcObject = s; document.body.append(a); play(a); calm(x); });
-    const end = () => { if (inn.get(c.peer) === x) drop(inn, c.peer); }; c.on("close", end); c.on("error", end);
-    c.answer(undefined, {sdpTransform: sdp});
+  // اتصال واحد بين كل هاتفين، بالاتجاهين. من مايكه مغلق يرسل صمتاً، وعند فتحه نبدّل المسار فقط بدون اتصال جديد
+  let hush = null; const quiet = () => { if (hush && hush.getTracks()[0].readyState === "live") return hush; try { const c = audio(); hush = c.createMediaStreamDestination().stream; } catch (e) { hush = null; } return hush; };
+  function tie(x, p) {
+    const c = x.c; inn.set(p, x); c.on("stream", s => { if (inn.get(p) !== x || x.a) return; const a = x.a = document.createElement("audio"); a.autoplay = true; a.setAttribute("playsinline", ""); a.srcObject = s; document.body.append(a); play(a); calm(x); });
+    const end = () => { if (inn.get(p) === x) drop(inn, p); }; c.on("close", end); c.on("error", end);
   }
+  function take(c) {
+    const o = inn.get(c.peer), k = o && o.c.peerConnection; if (o && o.out && k && k.connectionState !== "connected" && T() - o.at < 9000 && peer.id < c.peer) { try { c.close(); } catch (e) {} return; }   // اتصلنا ببعض في اللحظة نفسها: نبقي اتصالاً واحداً
+    drop(inn, c.peer); const m = mic || quiet(), x = {c, a: null, n: 0, ok: false, at: T(), snd: !!m, on: !!mic}; tie(x, c.peer); c.answer(m || undefined, {sdpTransform: sdp});
+  }
+  function call(p) { const c = peer.call(p, mic, {sdpTransform: sdp}); if (c) tie({c, a: null, n: 0, ok: false, at: T(), snd: true, on: true, out: true}, p); }
+  function swap() { const m = mic || quiet(), t = m && m.getAudioTracks()[0]; [...inn].forEach(([p, x]) => { if (x.on === !!mic) return; const k = x.c.peerConnection, d = k && k.getSenders && k.getSenders().find(d => d.track && d.track.kind === "audio"); if (!d || !t || !d.replaceTrack) { if (mic) drop(inn, p); return; } x.on = !!mic; d.replaceTrack(t).catch(() => { if (inn.get(p) === x) drop(inn, p); }); }); }
 
   // ====== الطريق الثاني: صوت مضغوط داخل رسائل الغرفة ======
   // الهاتف الحديث يستعمل Opus (نفس ترميز المكالمات)، والقديم ترميزاً أبسط بتردد أعلى من قبل
@@ -139,7 +145,9 @@ const Voice = (() => {
     if (Array.isArray(x.n) && Array.isArray(x.h)) { need.set(id, new Set(x.n.slice(0, 20).map(String))); hears.set(id, x.h.slice(0, 20).map(String)); if (x.o === true) can.add(id); else can.delete(id); status(); }
   }
   function status(force) { const live = new Set([myId, ...conns.values()]); [...need.keys()].forEach(i => { if (!live.has(i)) { need.delete(i); hears.delete(i); } }); const nd = new Set(); need.forEach(s => s.forEach(i => nd.add(i))); const m = {st: [...hears], nd: [...nd], op: [...spk].filter(id => [...need].every(([i, s]) => !s.has(id) || can.has(i)))}, k = JSON.stringify(m); if (k === stKey && !force) return; stKey = k; conns.forEach((id, c) => { if (c.open && need.has(id)) c.send({vo: m}); }); ext(m); }
-  function spread(id, s, d) { conns.forEach((to, c) => { const n = need.get(to); if (!c.open || to === id || !n || !n.has(id)) return; const k = c.dataChannel; if (k && k.bufferedAmount > 24000) return; c.send({vo: {a: [id, s, d]}}); }); const n = need.get(myId); if (id !== myId && n && n.has(id)) hear(id, s, d); }
+  // في الغرف الكبيرة نمرر أعلى 4 متكلمين فقط في اللحظة نفسها، حتى لا يختنق نت صاحب الغرفة
+  const live = new Map(); function room4(id, d) { if (!d) return true; const n = T(); live.forEach((t, k) => { if (n - t > 600) live.delete(k); }); if (!live.has(id) && live.size >= 4) return false; if (d === "~e") live.delete(id); else live.set(id, n); return true; }
+  function spread(id, s, d) { if (!room4(id, d)) return; conns.forEach((to, c) => { const n = need.get(to); if (!c.open || to === id || !n || !n.has(id)) return; const k = c.dataChannel; if (k && k.bufferedAmount > 24000) return; c.send({vo: {a: [id, s, d]}}); }); const n = need.get(myId); if (id !== myId && n && n.has(id)) hear(id, s, d); }
   function ext(o) { if (o.a) return hear(String(o.a[0]), +o.a[1], o.a[2]); if (o.st) { heardBy = new Map(o.st); needed = o.nd.includes(myId); allOpus = Array.isArray(o.op) && o.op.includes(myId); paint(); } }
   setInterval(() => {   // هل يصل صوت فعلاً؟ نعدّ البايتات، لا نكتفي بأن الاتصال مفتوح
     if (!ros.length) return; inn.forEach(x => { const k = x.c.peerConnection; if (!k || !k.getStats) return; k.getStats().then(r => { let n = 0; r.forEach(s => { if (s.type === "inbound-rtp" && (s.kind || s.mediaType) === "audio") n += s.bytesReceived || 0; }); x.ok = n > x.n; x.n = n; }).catch(() => {}); }); setTimeout(() => { report(); paint(); }, 150);
@@ -161,17 +169,17 @@ const Voice = (() => {
   q.onclick = () => show(!shown); box.onclick = e => { if (e.target.id === "micr") return open(); show(false); }; addEventListener("resize", () => { if (!q.hidden) spot(); });
 
   // القائمة: [رقم اللاعب، عنوان هاتفه، هل المايك مفتوح]
+  const turn = new Map();
   function got(r) {
     if (!Array.isArray(r)) return ext(r); const old = new Set(ros.filter(x => x[2]).map(x => x[0]));
     ros = r; b.hidden = false; const me = peer && peer.id, on = new Map(r.map(x => [x[1], x[2]]));
     wait = wait.filter(c => { if (!c.open && T() - c.at > 15000) return false; if (on.get(c.peer)) { take(c); return false; } return true; });
-    [...inn.keys()].forEach(p => { if (!on.get(p)) drop(inn, p); }); r.forEach(x => { if (!x[2]) { last.delete(x[0]); cutLine(x[0]); } });
-    [...out.keys()].forEach(p => { if (!mic || !on.has(p)) drop(out, p); });
-    if (mic && peer && !peer.disconnected && !peer.destroyed) for (const p of on.keys()) {
-      if (p === me) continue; const o = out.get(p);
-      if (o) { const k = o.c.peerConnection, st = k && k.connectionState; if (st === "connected") o.bad = 0; else if (!o.bad) o.bad = T(); if (st === "failed" || st === "closed" || o.bad && T() - o.bad > (o.was ? 9000 : 20000)) drop(out, p); else { if (st === "connected") o.was = 1; continue; } }
-      const c = peer.call(p, mic, {sdpTransform: sdp}); if (!c) continue; const x = {c, at: T()}; out.set(p, x);
-      const end = () => { if (out.get(p) === x) out.delete(p); }; c.on("close", end); c.on("error", end);
+    r.forEach(x => { if (!x[2]) { last.delete(x[0]); cutLine(x[0]); } });
+    [...inn.keys()].forEach(p => { if (!on.has(p) || !mic && !on.get(p)) drop(inn, p); }); swap();
+    if (peer && !peer.disconnected && !peer.destroyed) for (const p of on.keys()) {
+      if (p === me) continue; const o = inn.get(p);
+      if (o) { const k = o.c.peerConnection, st = k && k.connectionState; if (st === "connected") o.bad = 0; else if (!o.bad) o.bad = T(); if (st === "failed" || st === "closed" || o.bad && T() - o.bad > (o.was ? 9000 : 16000)) drop(inn, p); else { if (st === "connected") o.was = 1; continue; } }
+      if (!mic) continue; if (on.get(p) && me > p) { if (!turn.has(p)) turn.set(p, T()); if (T() - turn.get(p) < 7000) continue; } turn.delete(p); call(p);   // الاثنان فاتحان: يتصل صاحب الرقم الأصغر أولاً
     }
     tune(); if (!busy) label(); const any = r.some(x => x[2]); Snd.play("talk", any); if (any) audio(); report(r.some(x => x[2] && !old.has(x[0]))); paint(); if (S && $("list")) $("list").innerHTML = list(S);
   }
@@ -183,7 +191,7 @@ const Voice = (() => {
   }
   function set(id, on) { if (isPub() || spk.has(id) === on) return; on ? spk.add(id) : spk.delete(id); sync(); }
   function tell() { if (isHost) set(myId, !!mic); else if (conn && conn.open) conn.send({t: "vo", on: !!mic}); }
-  function off() { if (mic) mic.getTracks().forEach(t => { t.onended = null; t.stop(); }); mic = null; level = peak = 0; prev = []; talking = false; if (wk) wk.postMessage({stop: 1}); if (tap) { try { tap.src.disconnect(); tap.node.disconnect(); tap.z.disconnect(); } catch (e) {} tap = null; } [...out.keys()].forEach(p => drop(out, p)); label(); tell(); audio(); paint(); }
+  function off() { if (mic) mic.getTracks().forEach(t => { t.onended = null; t.stop(); }); mic = null; level = peak = 0; prev = []; talking = false; if (wk) wk.postMessage({stop: 1}); if (tap) { try { tap.src.disconnect(); tap.node.disconnect(); tap.z.disconnect(); } catch (e) {} tap = null; } swap(); label(); tell(); audio(); paint(); }
   // الإذن لا يعطيه إلا صاحب الهاتف: نطلبه، وإن كان مرفوضاً نشرح أين يغيّره
   const session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} }, nap = ms => new Promise(r => setTimeout(r, ms));
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent);
@@ -196,7 +204,7 @@ const Voice = (() => {
     if (busy || mic) return; err = ""; hint = code = ""; if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { err = "المتصفح لا يسمح بالمايك. افتح الرابط من كروم أو سفاري"; show(true); return msg(err); }
     busy = true; session("play-and-record"); audio(); b.textContent = "🎙️ ..."; const slow = setTimeout(() => { if (busy) { err = "اختر «سماح» في رسالة الهاتف ليعمل المايك"; show(true); } }, 1500);
     try {
-      const s = await ask(); clearTimeout(slow); err = ""; mic = s; busy = false; openAt = T(); peak = 0; needed = true; since.clear(); const t = mic.getTracks()[0]; try { t.contentHint = "speech"; } catch (e) {} t.onended = off; t.onmute = t.onunmute = paint; audio(); label(); tell(); listenMic().catch(() => {}); show(true, true); msg("المايك مفتوح");
+      const s = await ask(); clearTimeout(slow); err = ""; mic = s; busy = false; openAt = T(); peak = 0; needed = true; since.clear(); const t = mic.getTracks()[0]; try { t.contentHint = "speech"; } catch (e) {} t.onended = off; t.onmute = t.onunmute = paint; audio(); label(); swap(); tell(); listenMic().catch(() => {}); show(true, true); msg("المايك مفتوح");
     } catch (e) {
       clearTimeout(slow); busy = false; label(); audio(); const no = e.name === "NotAllowedError" || e.name === "SecurityError"; err = no ? "المايك مرفوض على هذا الهاتف" : e.name === "NotReadableError" || e.name === "AbortError" ? "تطبيق آخر يستخدم المايك. أغلقه ثم جرّب" : e.name === "NotFoundError" ? "لم نجد مايكاً يعمل على هذا الجهاز" : "لم يفتح المايك، جرّب مرة أخرى";
       if (no) hint = inApp ? "افتح الرابط من سفاري أو كروم، لأن هذا التطبيق يمنع المايك" : ios ? "الإعدادات، ثم التطبيقات، ثم Safari، ثم المايكروفون، واختر «سماح». بعدها حدّث الصفحة" : "اضغط على القفل بجانب الرابط، ثم الأذونات، ثم المايكروفون، واختر «سماح»"; else code = e.name; msg(err); show(true);

@@ -2,6 +2,7 @@
 let LANG2 = "ar"; try { LANG2 = JSON.parse(localStorage.getItem("kh-lang")) || (navigator.language || "ar").slice(0, 2); } catch (e) {}
 if (!["ar", "en", "fr", "es", "tr"].includes(LANG2)) LANG2 = "en";
 const X2 = {
+"⭐ نجوم السهرة": ["⭐ Stars of the night", "⭐ Stars de la soirée", "⭐ Estrellas de la noche", "⭐ Gecenin yıldızları"],
 "🎙️ انضم": ["🎙️ Join", "🎙️ Rejoindre", "🎙️ Unirse", "🎙️ Katıl"],
 "🎙️ اطلب الإذن مرة أخرى": ["🎙️ Ask for permission again", "🎙️ Redemander l'autorisation", "🎙️ Pedir permiso otra vez", "🎙️ Tekrar izin iste"],
 "اختر «سماح» في رسالة الهاتف ليعمل المايك": ["Tap Allow in your phone's message to turn the mic on", "Touche « Autoriser » dans le message du téléphone", "Toca «Permitir» en el mensaje del teléfono", "Mikrofon için telefonun mesajında İzin Ver'e dokun"],
@@ -94,7 +95,7 @@ const X2 = {
 "المس المكان لتأخذ لونه، ولوّن جسمك. اسحب لتدور حوله": ["Tap anything to take its colour, then paint your body. Drag to turn", "Touche un objet pour sa couleur, peins ton corps. Glisse pour tourner", "Toca algo para tomar su color y píntate. Arrastra para girar", "Renk almak için dokun, vücudunu boya. Dönmek için sürükle"],
 "ساعد الباحث وابحث معه!": ["Help the seeker find the rest!", "Aide le chercheur !", "¡Ayuda al buscador!", "Ebeye yardım et!"],
 "ستدخل في الجولة القادمة، تجوّل الآن": ["You join next round. Look around for now", "Tu entres à la prochaine manche", "Entras en la próxima ronda", "Sonraki turda giriyorsun, şimdilik gez"],
-"الغرفة ممتلئة، الحد 10 لاعبين": ["Room is full (10 players max)", "Salle pleine (10 max)", "Sala llena (máx. 10)", "Oda dolu (en fazla 10)"],
+"الغرفة ممتلئة، الحد 12 لاعباً": ["Room is full (12 players max)", "Salle pleine (12 max)", "Sala llena (máx. 12)", "Oda dolu (en fazla 12)"],
 "تحتاج إلى لاعبَين على الأقل، أو شغّل لاعبي الكمبيوتر": ["You need two players, or turn bots on", "Il faut deux joueurs, ou active les bots", "Hacen falta dos jugadores, o activa los bots", "En az iki oyuncu gerekir ya da botları aç"],
 "تمويه": ["Camo", "Camouflage", "Camuflaje", "Kamuflaj"],
 "لوّن حالك مثل الجدار واختفِ": ["Paint yourself like the wall and vanish", "Peins-toi comme le mur et disparais", "Píntate como la pared y desaparece", "Kendini duvar gibi boya ve kaybol"],
@@ -1610,11 +1611,11 @@ const X2 = {
 "Batalla no encontrada. El anfitrión debe tener la página abierta",
 "Savaş bulunamadı. Kuranın sayfası açık olmalı"
 ],
-"المعركة ممتلئة، الحد 6 لاعبين": [
-"The battle is full (6 players max)",
-"Combat complet (6 joueurs max)",
-"Batalla llena (máx. 6 jugadores)",
-"Savaş dolu (en çok 6 oyuncu)"
+"المعركة ممتلئة، الحد 12 لاعباً": [
+"The battle is full (12 players max)",
+"Combat complet (12 joueurs max)",
+"Batalla llena (máx. 12 jugadores)",
+"Savaş dolu (en çok 12 oyuncu)"
 ],
 "دع صاحبك يمسح قميصك": [
 "Let a friend scan your shirt",
@@ -1664,11 +1665,11 @@ const X2 = {
 "Empezar batalla",
 "Savaşı başlat"
 ],
-"لاعبان: العبوا مباشرة. 3 إلى 6 لاعبين: كل واحد يلبس لوناً مختلفاً، ثم امسحوا قمصان بعض من القائمة.": [
-"2 players: just play. 3 to 6 players: wear different colors, then scan each other's shirts from the list.",
-"2 joueurs : jouez directement. 3 à 6 : portez des couleurs différentes et scannez-vous depuis la liste.",
-"2 jugadores: a jugar. De 3 a 6: vistan colores distintos y escaneen las camisetas desde la lista.",
-"2 oyuncu: hemen oynayın. 3-6 oyuncu: farklı renk giyin, sonra listeden birbirinizin tişörtünü tarayın."
+"لاعبان: العبوا مباشرة. 3 إلى 12 لاعباً: كل واحد يلبس لوناً مختلفاً، ثم امسحوا قمصان بعض من القائمة.": [
+"2 players: just play. 3 to 12 players: wear different colors, then scan each other's shirts from the list.",
+"2 joueurs : jouez directement. 3 à 12 : portez des couleurs différentes et scannez-vous depuis la liste.",
+"2 jugadores: a jugar. De 3 a 12: vistan colores distintos y escaneen las camisetas desde la lista.",
+"2 oyuncu: hemen oynayın. 3-12 oyuncu: farklı renk giyin, sonra listeden birbirinizin tişörtünü tarayın."
 ],
 "تعادل!": [
 "Draw!",
@@ -2204,11 +2205,11 @@ const X2 = {
 "Completar con bots",
 "Bilgisayar oyuncularıyla tamamla"
 ],
-"الغرفة ممتلئة، الحد 8 لاعبين": [
-"The room is full (8 players max)",
-"Salle complète (8 joueurs max)",
-"Sala llena (máx. 8 jugadores)",
-"Oda dolu (en çok 8 oyuncu)"
+"الغرفة ممتلئة، الحد 12 لاعباً": [
+"The room is full (12 players max)",
+"Salle complète (12 joueurs max)",
+"Sala llena (máx. 12 jugadores)",
+"Oda dolu (en çok 12 oyuncu)"
 ],
 "تعذر تحميل اللعبة، تأكد من الإنترنت": [
 "Couldn't load the game. Check your internet",

@@ -136,7 +136,7 @@ function host() {
 function onGuest(c, m) {
   if (!m || typeof m !== "object") return;
   if (m.t === "join") {
-    if (Kick.refuse(m, c)) return; const id = String(m.id).slice(0, 30), p = who(id); if (!p && players.filter(p => p.on).length >= 6) return c.send({full: 1});
+    if (Kick.refuse(m, c)) return; const id = String(m.id).slice(0, 30), p = who(id); if (!p && players.filter(p => p.on).length >= 12) return c.send({full: 1});
     conns.set(c, id); if (p) p.on = true; else players.push(fresh(id, String(m.name).slice(0, 15))); push(); return Voice.sync();
   }
   const id = conns.get(c); if (!id) return; if (m.t === "vo") return Voice.set(id, m.on === true); act(id, m);
@@ -182,7 +182,7 @@ function guest() {
 function connect() {
   if (conn && conn.open) return; if (conn) conn.close(); const c = conn = peer.connect(PRE + code, {reliable: true});
   c.on("open", () => { msg(""); c.send({t: "join", id: myId, name: myName, dev: Kick.dev}); c.send({t: "pct", v: aiPct}); Voice.tell(); });
-  c.on("data", m => { if (c !== conn) return; if (Kick.got(m)) { arena(false); return; } if (m.full) { clearInterval(retry); peer.destroy(); home(); return msg("المعركة ممتلئة، الحد 6 لاعبين"); } if (m.vo) return Voice.got(m.vo); m.ev ? event(m.ev) : render(m); });
+  c.on("data", m => { if (c !== conn) return; if (Kick.got(m)) { arena(false); return; } if (m.full) { clearInterval(retry); peer.destroy(); home(); return msg("المعركة ممتلئة، الحد 12 لاعباً"); } if (m.vo) return Voice.got(m.vo); m.ev ? event(m.ev) : render(m); });
   c.on("close", () => { if (c === conn) msg("انقطع الاتصال، نحاول العودة..."); });
 }
 const send = m => { if (isHost) act(myId, m); else if (conn && conn.open) conn.send(m); };
@@ -207,7 +207,7 @@ function render(s) {
   if (was === ph && $("list")) { $("list").innerHTML = list(s); return; } msg("");
   if (s.phase === "lobby" || live) V.innerHTML = `<div class="card center"><p>كود المعركة</p><div class="code">${esc(code)}</div><button id="share">أرسل الرابط عبر واتساب</button><button id="more" class="alt">تطبيقات أخرى أو نسخ الرابط</button>${guns()}
     ${isHost ? `<label style="display:block;font-weight:700;margin-top:10px">مدة المعركة<select id="mn">${[2, 3, 5, 8].map(n => `<option value="${n}"${n === s.mins ? " selected" : ""}>${n} دقائق</option>`).join("")}</select></label><button id="go">ابدأ المعركة</button>` : `<p class="muted">ننتظر صاحب الغرفة ليبدأ</p>`}
-    <p class="warn">لاعبان: العبوا مباشرة. 3 إلى 6 لاعبين: كل واحد يلبس لوناً مختلفاً، ثم امسحوا قمصان بعض من القائمة.</p></div><div class="card" id="list">${list(s)}</div><p class="links"><a href="./">خروج</a></p>`;
+    <p class="warn">لاعبان: العبوا مباشرة. 3 إلى 12 لاعباً: كل واحد يلبس لوناً مختلفاً، ثم امسحوا قمصان بعض من القائمة.</p></div><div class="card" id="list">${list(s)}</div><p class="links"><a href="./">خروج</a></p>`;
   if (s.phase === "end") {
     const a = s.players.slice().sort((x, y) => y.k - x.k || x.d - y.d), w = a[0], tie = a[1] && a[1].k === w.k && a[1].d === w.d;
     V.innerHTML = `<div class="card center"><div class="big-ic">${tie ? "🤝" : "🏆"}</div><h2>${tie ? "تعادل!" : "بطل المعركة: " + esc(w.name)}</h2>${isHost ? `<button id="go">معركة ثانية</button><button id="lob" class="alt">رجوع للغرفة</button>` : `<p class="muted">صاحب الغرفة يستطيع بدء معركة ثانية</p>`}<button id="shr" class="alt">تحدَّ أصحابك</button></div><div class="card" id="list">${list(s)}</div>${back}`;
