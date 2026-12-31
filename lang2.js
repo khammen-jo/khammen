@@ -348,6 +348,7 @@ const X2 = {
 "خارقة": ["Ultra", "Ultra", "Ultra", "Ultra"],
 "نجهّز الصالة...": ["Setting up the hall...", "Préparation de la salle...", "Preparando la sala...", "Salon hazırlanıyor..."],
 "الجودة الجديدة بتشتغل لما تفتح اللعبة من جديد": ["The new quality starts when you reopen the game", "La nouvelle qualité s'applique à la réouverture du jeu", "La nueva calidad se aplica al volver a abrir el juego", "Yeni kalite oyunu yeniden açınca geçerli olur"],
+"2D خفيفة": ["Light 2D", "2D légère", "2D ligera", "Hafif 2D"],
 "الملعب كامل": ["Whole arena", "Toute l'arène", "Arena completa", "Tüm saha"],
 "كاميرا بتلحقك": ["Follow camera", "Caméra qui te suit", "Cámara que te sigue", "Takip kamerası"],
 "كاميرا خلفك": ["Camera behind you", "Caméra derrière toi", "Cámara detrás de ti", "Arkandan kamera"],

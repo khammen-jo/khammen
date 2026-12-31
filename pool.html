@@ -18,7 +18,7 @@
 <style>
 :root{--A:#ff6a55;--B:#3f9bff}
 #arena{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:#0b1516;overflow:hidden;touch-action:none;direction:ltr}#arena[hidden]{display:none}
-#cv3{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+#cv2{z-index:1}#cv2[hidden]{display:none}#cv2,#cv3{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
 #arena button{position:absolute;margin:0;padding:0;width:44px;height:40px;font-size:19px;background:rgba(10,24,25,.78);--d:rgba(0,0,0,.5);z-index:3}
 #qt{top:calc(9px + env(safe-area-inset-top));left:10px}#cm{top:calc(9px + env(safe-area-inset-top));left:60px;background:#ffd166!important;--d:#c9973a!important}#em{top:calc(9px + env(safe-area-inset-top));left:110px}
 #emw{position:absolute;top:calc(56px + env(safe-area-inset-top));left:64px;z-index:6;display:flex;gap:6px;background:rgba(10,24,25,.9);border-radius:14px;padding:7px}#emw[hidden]{display:none}#arena #emw button{position:static;font-size:23px}
@@ -45,13 +45,13 @@
 .hero{height:112px;border-radius:14px;margin-bottom:12px;background:radial-gradient(90% 140% at 50% 0,#1c9a8c,#0c4f4a);position:relative;overflow:hidden;border:7px solid #6b371a}.hero i{position:absolute;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 7%,transparent 22%),radial-gradient(circle at 50% 50%,#fbf7ea 0 33%,transparent 35%),var(--c);box-shadow:4px 8px 9px rgba(0,0,0,.4);font:800 14px/38px system-ui;text-align:center;color:#111;font-style:normal}
 @media(orientation:landscape) and (max-height:520px){#bar{top:calc(6px + env(safe-area-inset-top));left:166px;right:130px}.nm{font-size:11.5px}#toast{top:66px}#pw{height:200px;margin-top:-80px}#fn{height:150px;margin-top:-70px}#spw{width:200px;height:200px;margin:-100px}}
 #ld{position:absolute;top:0;right:0;bottom:0;left:0;z-index:7;background:radial-gradient(circle at 50% 40%,#12403c,#050b0c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}#ld[hidden]{display:none}#ld b{font:400 38px/1.1 Lalezar,system-ui;color:#ffd166}#ld span{font-size:15px;opacity:.85}#ld i{width:190px;height:7px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:6px}#ld u{display:block;height:100%;width:0;background:#ffd166;border-radius:5px;transition:width .3s}
-.five{grid-template-columns:repeat(5,1fr)}.five button{min-height:44px;padding:6px 1px}.five small{font-size:11.5px!important}.cu{display:block;height:9px;border-radius:5px;margin:7px 4px 8px;box-shadow:0 2px 3px rgba(0,0,0,.35)}.c0{background:linear-gradient(90deg,#3d7fbd 4%,#f4efe0 4% 12%,#e6c083 12% 55%,#4a1a10 55%)}.c1{background:linear-gradient(90deg,#3d7fbd 4%,#f4efe0 4% 12%,#d8a868 12% 55%,#5e1220 55% 75%,#f0e0c0 75% 78%,#3a0d14 78%)}.c2{background:linear-gradient(90deg,#3d7fbd 4%,#f4efe0 4% 10%,#1b1d21 10% 55%,#aab2bb 55% 58%,#101114 58%)}.c3{background:linear-gradient(90deg,#3d7fbd 4%,#f4efe0 4% 12%,#efe3c8 12% 55%,#c69a3e 55% 75%,#f4f0e6 75%)}
+.five{grid-template-columns:repeat(3,1fr)}.five button{min-height:44px;padding:6px 1px}.five small{font-size:11.5px!important}.cu{display:block;height:9px;border-radius:5px;margin:7px 4px 8px;box-shadow:0 2px 3px rgba(0,0,0,.35)}.c0{background:linear-gradient(90deg,#3d7fbd 4%,#f4efe0 4% 12%,#e6c083 12% 55%,#4a1a10 55%)}.c1{background:linear-gradient(90deg,#3d7fbd 4%,#f4efe0 4% 12%,#d8a868 12% 55%,#5e1220 55% 75%,#f0e0c0 75% 78%,#3a0d14 78%)}.c2{background:linear-gradient(90deg,#3d7fbd 4%,#f4efe0 4% 10%,#1b1d21 10% 55%,#aab2bb 55% 58%,#101114 58%)}.c3{background:linear-gradient(90deg,#3d7fbd 4%,#f4efe0 4% 12%,#efe3c8 12% 55%,#c69a3e 55% 75%,#f4f0e6 75%)}
 </style>
 </head>
 <body>
 <div id="app"><h1 id="ttl">بلياردو</h1><div id="view"></div><p id="msg" role="status"></p></div>
 <div id="arena" data-touch hidden>
-  <canvas id="cv3"></canvas>
+  <canvas id="cv3"></canvas><canvas id="cv2" hidden></canvas>
   <div id="bar"><div class="tm" id="t0" style="--t:var(--A)"></div><div id="tmr"><b></b></div><div class="tm" id="t1" style="--t:var(--B)"></div></div>
   <div id="toast" role="status"></div><div id="say"></div>
   <div id="fn" aria-hidden="true"></div><div id="pw" role="slider" aria-label="قوة الضربة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><u></u><i>⬇️</i></div>
@@ -60,16 +60,18 @@
   <div id="ld" hidden><b></b><span>نجهّز الصالة...</span><i><u></u></i></div><div id="ovl" hidden></div><button id="qt" type="button" aria-label="خروج">✕</button>
 </div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="lang2.js?v=46"></script>
+<script src="lang2.js?v=47"></script>
 <script src="ui.js?v=43"></script>
 <script src="snd.js?v=37"></script>
 <script src="voice.js?v=40"></script>
 <script src="qrcode.js?v=8"></script>
 <script src="brawl-net.js?v=42"></script>
 <script src="pool-phys.js?v=46"></script>
+<script src="dev.js?v=47"></script>
 <script src="pool-tex.js?v=46"></script>
 <script src="pool-audio.js?v=46"></script>
-<script src="pool-view.js?v=46"></script>
-<script src="pool.js?v=46"></script>
+<script src="pool-view.js?v=47"></script>
+<script src="pool-2d.js?v=47"></script>
+<script src="pool.js?v=47"></script>
 </body>
 </html>
