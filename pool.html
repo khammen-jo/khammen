@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script src="compat.js?v=21"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>بلياردو | خمّن</title>
+<meta name="description" content="بلياردو ثلاثي الأبعاد فرق ضد فرق، أونلاين مع أصحابك أو ناس حقيقيين. ببلاش وبدون تحميل.">
+<link rel="preload" href="lalezar-ar.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#0b2f30">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon/192.png">
+<link rel="apple-touch-icon" href="icon/180.png">
+<meta name="apple-mobile-web-app-title" content="خمّن">
+<link rel="stylesheet" href="style.css?v=43">
+<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script defer src="net.js?v=42"></script>
+<style>
+:root{--A:#ff6a55;--B:#3f9bff}
+#arena{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:#0b1516;overflow:hidden;touch-action:none;direction:ltr}#arena[hidden]{display:none}
+#cv3{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+#arena button{position:absolute;margin:0;padding:0;width:44px;height:40px;font-size:19px;background:rgba(10,24,25,.78);--d:rgba(0,0,0,.5);z-index:3}
+#qt{top:calc(9px + env(safe-area-inset-top));left:10px}#cm{top:calc(9px + env(safe-area-inset-top));left:60px;background:#ffd166!important;--d:#c9973a!important}#em{top:calc(9px + env(safe-area-inset-top));left:110px}
+#emw{position:absolute;top:calc(56px + env(safe-area-inset-top));left:64px;z-index:6;display:flex;gap:6px;background:rgba(10,24,25,.9);border-radius:14px;padding:7px}#emw[hidden]{display:none}#arena #emw button{position:static;font-size:23px}
+#bar{position:absolute;top:calc(58px + env(safe-area-inset-top));left:8px;right:8px;z-index:2;display:grid;grid-template-columns:1fr 50px 1fr;gap:6px;align-items:center;pointer-events:none;color:#fff}
+.tm{background:rgba(10,24,25,.74);border-radius:13px;padding:5px 8px;border:2px solid transparent;min-width:0}.tm.on{border-color:var(--t);box-shadow:0 0 16px -4px var(--t)}
+.nm{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:12.5px;font-weight:700;line-height:1.35}.nm span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.72}.nm .go{opacity:1;color:#ffd166}.nm .off{text-decoration:line-through;opacity:.4}.nm em{font-style:normal;color:var(--t);font-weight:800}
+.bl{display:flex;gap:2px;margin-top:3px;height:14px;align-items:center;font-size:11px;opacity:.95}.bl i{width:13px;height:13px;border-radius:50%;background:var(--c);box-shadow:inset -2px -2px 3px rgba(0,0,0,.4),inset 1px 1px 2px rgba(255,255,255,.5);flex:none}.bl i.s{background:linear-gradient(#fbf7ea 26%,var(--c) 27% 73%,#fbf7ea 74%)}.bl i.x{opacity:.17;box-shadow:none}
+#tmr{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:400 22px/1 Lalezar,system-ui;background:conic-gradient(#ffd166 calc(var(--p)*1%),rgba(10,24,25,.8) 0);position:relative}#tmr b{position:relative;font-weight:400}#tmr::before{content:"";position:absolute;top:4px;right:4px;bottom:4px;left:4px;border-radius:50%;background:#0d2021}#tmr.hot{background:conic-gradient(#ff4a3d calc(var(--p)*1%),rgba(10,24,25,.8) 0)}
+#toast{position:absolute;left:50%;transform:translateX(-50%);top:calc(132px + env(safe-area-inset-top));z-index:4;background:rgba(10,20,22,.88);color:#fff;border-radius:14px;padding:8px 18px;font-weight:700;font-size:17px;text-align:center;width:max-content;max-width:80vw;opacity:0;transition:opacity .2s;pointer-events:none;direction:rtl}#toast.on{opacity:1}#toast small{display:block;font-size:14px;color:#ffd166}[dir=ltr] #toast{direction:ltr}
+#say{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));z-index:2;text-align:center;color:#fff;font-size:14px;font-weight:700;text-shadow:0 1px 3px #000;pointer-events:none;padding:0 88px;direction:rtl}[dir=ltr] #say{direction:ltr}
+#pw{position:absolute;right:calc(8px + env(safe-area-inset-right));top:50%;margin-top:-105px;width:46px;height:250px;border-radius:23px;background:linear-gradient(#35c46a,#ffd166 45%,#ff4a3d);border:3px solid rgba(255,255,255,.85);z-index:3;touch-action:none;box-shadow:0 5px 16px rgba(0,0,0,.5)}#pw u{position:absolute;left:-3px;right:-3px;top:0;bottom:0;background:rgba(8,22,23,.72);border-radius:20px;transform-origin:bottom}#pw i{position:absolute;left:50%;top:0;width:58px;height:38px;margin-left:-29px;border-radius:12px;background:#fffaf0;box-shadow:0 3px 8px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font:normal 21px system-ui}
+#fn{position:absolute;left:calc(8px + env(safe-area-inset-left));top:50%;margin-top:-80px;width:36px;height:200px;border-radius:12px;z-index:3;touch-action:none;border:2px solid rgba(255,255,255,.55);background:repeating-linear-gradient(rgba(255,255,255,.65) 0 2px,rgba(10,24,25,.75) 2px 12px);background-position:0 var(--y,0);opacity:.85}
+#sp{left:calc(12px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));width:60px!important;height:60px!important;border-radius:50%!important;background:radial-gradient(circle at 35% 30%,#fff,#e9e1cc 60%,#b9ad8f)!important}#sp i,#spw i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#d8352a}
+#spw{position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-115px;border-radius:50%;z-index:7;background:radial-gradient(circle at 35% 30%,#fff,#efe7d2 60%,#b3a684);box-shadow:0 0 0 200vmax rgba(0,0,0,.45);touch-action:none}#spw[hidden]{display:none}#spw::before{content:"";position:absolute;top:50%;left:50%;width:150px;height:150px;margin:-76px;border-radius:50%;border:2px dashed rgba(0,0,0,.25)}#spw i{width:30px;height:30px;margin:-15px}
+#arena:not(.mine) #pw,#arena:not(.mine) #fn,#arena:not(.mine) #sp{display:none}#arena.busy #pw,#arena.busy #fn,#arena.busy #sp{display:none}
+.fly{position:absolute;z-index:5;font-size:46px;pointer-events:none;animation:fly 2s ease-out forwards;text-align:center}.fly small{display:block;font:700 13px system-ui;color:#fff;text-shadow:0 1px 3px #000}@keyframes fly{0%{transform:translateY(20px) scale(.3);opacity:0}15%{transform:none;opacity:1}75%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+#ovl{position:absolute;top:0;right:0;bottom:0;left:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,14,15,.55);direction:rtl}[dir=ltr] #ovl{direction:ltr}#ovl[hidden]{display:none}#ovl .card{width:100%;max-width:380px;text-align:center;margin:0;max-height:90%;overflow:auto}#ovl h2{font:400 32px/1.2 Lalezar,system-ui;margin:4px 0 8px}#arena #ovl button{position:static;width:100%;height:auto;padding:13px;font-size:18px;margin-top:8px;background:#e4572e;--d:#9a3413}#arena #ovl button.alt{background:#17706e;--d:#0c4746}
+#arena~#mic{z-index:30}
+.md{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}.md button{margin:0;padding:9px 2px;min-height:62px;background:#efe8d8;color:#17302f;--d:#cbbf9f;border:3px solid transparent;font:400 21px/1.15 Lalezar,system-ui}.md button small{display:block;font:700 11.5px system-ui;color:#5c706d}.md button[aria-pressed=true]{background:#ffd166;border-color:#e4572e}.md button:disabled{opacity:.35}
+.two{grid-template-columns:1fr 1fr}.two button{min-height:46px;font:700 15px system-ui}
+.tms{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.tms>div{border:3px solid var(--t);border-radius:14px;padding:9px;min-width:0}.tms b.h{color:var(--h);display:block;text-align:center}.st{display:flex;align-items:center;gap:5px;min-height:40px;margin-top:6px;border-radius:10px;background:#efe8d8;padding:4px 8px;font-weight:700;font-size:14.5px}.st>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st.e{background:none;border:2px dashed #b9cbc6;color:#5c706d;font-weight:400;justify-content:center}.st button{width:34px;min-height:30px;margin:0;padding:0;font-size:15px;flex:none;background:#17706e}.tms>div>button{margin-top:8px;padding:8px;font-size:14px;min-height:40px}
+.code{text-align:center}.wt{font:400 24px/1.3 Lalezar,system-ui;text-align:center;color:#c23f19;margin:6px 0}
+#qri{display:block;width:150px;margin:8px auto 0;border-radius:10px;background:#fff;padding:8px}
+.hero{height:112px;border-radius:14px;margin-bottom:12px;background:radial-gradient(90% 140% at 50% 0,#1c9a8c,#0c4f4a);position:relative;overflow:hidden;border:7px solid #6b371a}.hero i{position:absolute;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 7%,transparent 22%),radial-gradient(circle at 50% 50%,#fbf7ea 0 33%,transparent 35%),var(--c);box-shadow:4px 8px 9px rgba(0,0,0,.4);font:800 14px/38px system-ui;text-align:center;color:#111;font-style:normal}
+@media(orientation:landscape) and (max-height:520px){#bar{top:calc(6px + env(safe-area-inset-top));left:166px;right:130px}.nm{font-size:11.5px}#toast{top:66px}#pw{height:200px;margin-top:-80px}#fn{height:150px;margin-top:-70px}#spw{width:200px;height:200px;margin:-100px}}
+</style>
+</head>
+<body>
+<div id="app"><h1 id="ttl">بلياردو</h1><div id="view"></div><p id="msg" role="status"></p></div>
+<div id="arena" data-touch hidden>
+  <canvas id="cv3"></canvas>
+  <div id="bar"><div class="tm" id="t0" style="--t:var(--A)"></div><div id="tmr"><b></b></div><div class="tm" id="t1" style="--t:var(--B)"></div></div>
+  <div id="toast" role="status"></div><div id="say"></div>
+  <div id="fn" aria-hidden="true"></div><div id="pw" role="slider" aria-label="قوة الضربة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><u></u><i>⬇️</i></div>
+  <button id="sp" type="button" aria-label="مكان الضربة على الكرة"><i></i></button><div id="spw" hidden><i></i></div>
+  <button id="cm" type="button" aria-label="الكاميرا">🎥</button><button id="em" type="button" aria-label="تعابير">😀</button><div id="emw" hidden></div>
+  <div id="ovl" hidden></div><button id="qt" type="button" aria-label="خروج">✕</button>
+</div>
+<button id="mute" type="button"></button><canvas id="fx"></canvas>
+<script src="lang2.js?v=44"></script>
+<script src="ui.js?v=43"></script>
+<script src="snd.js?v=37"></script>
+<script src="voice.js?v=40"></script>
+<script src="qrcode.js?v=8"></script>
+<script src="brawl-net.js?v=42"></script>
+<script src="pool-phys.js?v=44"></script>
+<script src="pool-view.js?v=44"></script>
+<script src="pool.js?v=44"></script>
+</body>
+</html>
