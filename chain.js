@@ -56,7 +56,7 @@ const Mod = (() => {
   const send = (t, v) => { if (isHost) return Mod.get(gid).act(myId, t, v, G.round); if (!(conn && conn.open)) return msg("لم يعد الاتصال بعد، جرّب بعد قليل"); conn.send({t: "bm", k: t, v, r: S.round}); };
   const clock = s => { fastNx = Date.now() + (s.nx || 0); };
   const ppl = s => solo ? "" : `<div class="card" id="list">${s.players.slice().sort((a, b) => b.score - a.score).map(p => `<div class="row"><b>${esc(p.name)}${Voice.has(p.id) ? " 🎙️" : ""}${Kick.btn(p.id)}</b><span>${!p.on ? "غادر" : s.wt ? s.wt.includes(p.id) ? "✓" : "..." : p.score}</span></div>`).join("")}</div>`;
-  const shell = (s, k, h) => { V.innerHTML = `<div class="card center md">${h}</div>${ppl(s)}<p class="links"><a href="./">خروج</a></p>`; title(k); msg(""); document.body.classList.remove("fst"); };
+  const shell = (s, k, h) => { V.innerHTML = `<div class="card center md">${h}</div>${ppl(s)}<p class="links"><a href="./">خروج</a></p>`; title(k); msg(""); document.body.classList.remove("fst", "tnb", "kb"); };
   return {send, clock, ppl, shell, get: k => k === "bomb" ? Bomb : k === "ten" ? Ten : k === "phone" ? Phone : k === "lie" ? Lie : k === "mafia" ? Mafia : null};
 })();
 // رسم خطوط محفوظة على لوحة
