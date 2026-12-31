@@ -25,8 +25,18 @@ const Snd = (() => {
     const s = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain();
     s.buffer = b; l.type = "bandpass"; l.frequency.value = f; g.gain.value = vol; s.connect(l).connect(g).connect(out); s.start(T);
   }
+  // ضربات واقعية: جسم ثقيل + احتكاك القماش + فرقعة السطح. ضجيج واحد محفوظ بدل توليده كل مرة
+  let nb = null, lastHit = 0; const MATS = {wood: [420, 2.2], stone: [900, 1.3], grass: [260, .7], carpet: [200, .6], sand: [330, .7], asphalt: [760, 1.1], tile: [1500, 1.6]};
+  function grain(t, d, f, vol, q = .8, type = "bandpass") {
+    if (!nb) { const n = c.sampleRate; nb = c.createBuffer(1, n, n); const x = nb.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; }
+    const s = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain(), T = c.currentTime + t; s.buffer = nb; l.type = type; l.frequency.value = f; l.Q.value = q; g.gain.setValueAtTime(.0001, T); g.gain.linearRampToValueAtTime(vol, T + .003); g.gain.exponentialRampToValueAtTime(.0008, T + d); s.connect(l).connect(g).connect(out); s.start(T, Math.random() * .7, d + .02);
+  }
+  function thud(t, d, f, vol) { const o = c.createOscillator(), g = c.createGain(), T = c.currentTime + t; o.type = "sine"; o.frequency.setValueAtTime(f, T); o.frequency.exponentialRampToValueAtTime(Math.max(28, f * .35), T + d); g.gain.setValueAtTime(.0001, T); g.gain.linearRampToValueAtTime(vol, T + .004); g.gain.exponentialRampToValueAtTime(.0008, T + d); o.connect(g).connect(out); o.start(T); o.stop(T + d + .02); }
   const chord = (t, d, a, v) => a.forEach(f => tone(t, d, f, f, "sawtooth", v, 2600));
   const P = {
+    hit(s = .5, m = "carpet", metal) { const n = c.currentTime; if (n - lastHit < .045) return; lastHit = n; const k = MATS[m] || MATS.carpet, v = Math.min(1, .3 + s * .75), r = .92 + Math.random() * .16; thud(0, .1 + s * .14, (150 + s * 60) * r, v * .95); grain(0, .05 + s * .05, 700 * r, v * .55, .6); grain(.008, .09 + s * .08, k[0] * r, v * .32 * k[1], .9); if (metal) { grain(0, .2, 2300 * r, v * .35, 7); thud(0, .16, 420 * r, v * .25); } },
+    land(s = .4, m = "carpet") { const k = MATS[m] || MATS.carpet; thud(0, .12, 95 + s * 30, .25 + s * .5); grain(0, .1, k[0], (.12 + s * .28) * k[1], .7); },
+    step(m = "carpet", v = 1) { const k = MATS[m] || MATS.carpet, r = .85 + Math.random() * .3; grain(0, .055, k[0] * r, .085 * k[1] * v, .8); thud(0, .05, 85 * r, .09 * v); },
     pop() { tone(0, .09, 320, 1050, "sine", .5); },
     boing() { tone(0, .12, 180, 620, "triangle", .5); tone(.12, .22, 620, 240, "triangle", .4); },
     tick(n) { tone(0, .06, 500 + (5 - n) * 130, 0, "square", .16); },
