@@ -14,20 +14,28 @@
 <link rel="stylesheet" href="style.css?v=25">
 <script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script defer src="net.js?v=24"></script>
+<style>
+.fst #ttl{display:none}.fst #app{padding-top:46px}#fq{padding:12px 14px}#fq .q{font-size:23px;margin:8px 0;min-height:33px}#fq .flag{line-height:1.1}
+#fh{min-height:24px;font-weight:700;color:#17706e}#fw{min-height:30px;font-weight:800;margin-top:6px}#ff{display:grid;grid-template-columns:1fr auto auto;gap:8px;grid-gap:8px;margin-top:6px}#ff input{margin:0;min-width:0}#ff button{margin:0 0 5px;width:auto;padding:0 18px}#ff #fg{padding:0 12px;background:#efe8d8;color:#17302f;--d:#cbbf9f;font-size:14px}
+#ff.bad input{border-color:#c23f19;animation:shk .3s}#ff.win input{border-color:#17706e;background:#dff3ec}@keyframes shk{25%{transform:translateX(7px)}50%{transform:translateX(-7px)}75%{transform:translateX(4px)}}
+#fa{background:#17302f;color:#ffd166;border-radius:14px;padding:9px;font-size:26px;font-weight:800;margin:6px 0}#fa small{display:block;font-size:14px;color:#fff;font-weight:400}
+.ft{color:#17706e;font-weight:800}
+</style>
 </head>
 <body>
 <div id="app"><h1 id="ttl">خمّن</h1><div id="view"></div><p id="msg" role="status"></p></div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="lang2.js?v=32"></script>
+<script src="lang2.js?v=33"></script>
 <script src="ui.js?v=32"></script>
 <script src="snd.js?v=32"></script>
 <script src="voice.js?v=29"></script>
 <script src="content.js?v=17"></script>
-<script src="games.js?v=17"></script>
+<script src="games.js?v=33"></script>
 <script src="data.js?v=17"></script>
 <script src="places.js?v=8"></script>
 <script src="quiz.js?v=18"></script>
 <script src="lex.js?v=17"></script>
+<script src="fastq.js?v=33"></script>
 <script>
 const $ = id => document.getElementById(id), V = $("view");
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -128,12 +136,12 @@ function fromGuest(c, m) {
   }
   const id = conns.get(c); if (!id) return;
   if (m.t === "vo") return Voice.set(id, m.on === true);
-  if (m.t === "a") answer(id, m.v, m.r); if (m.t === "d") draft(id, m.v, m.r); if (m.t === "st") stroke(id, m.s);
+  if (m.t === "a") answer(id, m.v, m.r, m.e); if (m.t === "d") draft(id, m.v, m.r); if (m.t === "st") stroke(id, m.s);
 }
 const who = id => players.find(p => p.id === id);
 const inR = () => players.filter(p => p.on && !(pub && p.miss > 1) && R.ids.includes(p.id) && p.id !== R.drawer);
 function draft(id, v, r) { const p = who(id); if (p && r === G.round && G.phase === "play" && Array.isArray(v)) p.draft = v.slice(0, 6).map(x => String(x).slice(0, 30)); }
-function answer(id, v, r) {
+function answer(id, v, r, e) {
   const p = who(id); if (!p || r !== G.round || !R || !R.ids.includes(id)) return;
   if (!(G.phase === "play" || G.phase === "vote") || p.a != null || G.game === "odd" && G.phase !== "vote") return;
   const k = G.game, left = G.end ? Math.max(0, G.end - Date.now()) / (G.secs * 1000) : 0;
@@ -142,6 +150,13 @@ function answer(id, v, r) {
   else if (k === "odd") { if (id === R.odd ? !R.words.includes(v) : !R.ids.includes(v) || v === id) return; }
   else if (k === "fam") { v = String(v).trim().slice(0, 30); if (!v) return; }
   else if (k === "word") { if (v !== "" && v !== R.w) return; }
+  else if (k === "fast") {
+    v = String(v).trim().slice(0, 40); const now = Date.now(), el = now - G.at;
+    if (!v) { p.a = ""; p.ms = 0; return check(); }
+    const j = Fast.judge(v, R.ok); if (j < 2) { p.last = v; return tellNo(id, j); }
+    // الوقت محسوب من لحظة ظهور السؤال على هاتف اللاعب نفسه، حتى لا يستفيد صاحب الغرفة أو صاحب الإنترنت الأسرع
+    e = Number(e); p.ms = Math.max(300, Math.round(e > 0 ? Math.min(el, Math.max(e, el - 1500)) : el)); p.a = R.w; p.sp = Math.max(0, 1 - p.ms / (G.secs * 1000)); if (!solo) G.end = Math.min(G.end, now + 8000); return check();
+  }
   else if (k === "stop") { draft(id, v, r); if (!p.draft || p.draft.length < R.fi.length || p.draft.some(x => !x.trim() || !Judge.letterOk(x, R.q) && LN < 0)) return; G.first = p.name; return reveal(); }
   else if (k === "draw") {
     if (id === R.drawer) return; v = String(v).trim().slice(0, 30); if (!v) return;
@@ -149,11 +164,14 @@ function answer(id, v, r) {
   }
   p.a = v; p.sp = left; check();
 }
+const tellNo = (id, j) => { if (id === myId) return fastNo(j); conns.forEach((i, c) => { if (i === id && c.open) c.send({no: 1, j, r: G.round}); }); };
 function check() {
   if ((G.phase === "play" && G.game !== "stop" && G.game !== "odd") || G.phase === "vote") { const a = inR(); if (a.length && a.every(p => p.a != null)) return reveal(); }
   push();
 }
 function tick() {
+  if (gid === "fast" && (G.phase === "ready" || G.phase === "reveal") && G.nx && Date.now() >= G.nx) return next();
+  if (gid === "fast" && G.phase === "play" && !R.h && Date.now() - G.at > G.secs * 550 && G.end - Date.now() > 1500) { R.h = Fast.hint(R.w); push(); }
   if (pub && isHost && (G.phase === "reveal" || G.phase === "end")) { if (!G.nx) G.nx = Date.now() + (G.phase === "end" ? 8000 : 4500); else if (Date.now() >= G.nx) return G.phase === "end" ? pubStart() : next(); }
   if (G.phase === "play" && G.end && Date.now() >= G.end) reveal();
 }
@@ -171,7 +189,7 @@ function begin() {
   if (!solo && !pub && players.length < g.min) { push(); return msg("تحتاج هذه اللعبة إلى " + (g.min === 2 ? "لاعبَين" : g.min + " لاعبين") + " على الأقل"); }
   players.forEach(p => { p.score = 0; });
   G = {game: gid, phase: "", round: 0, secs: pub ? g.secs : cfg(gid).s, total: solo && gid === "hilo" ? 999 : pub ? 5 : cfg(gid).r || Math.min(12, players.length * (players.length < 5 ? 2 : 1))};
-  G.order = mix(players.map(p => p.id)); best = ""; next();
+  G.order = mix(players.map(p => p.id)); best = ""; if (gid === "fast") { G.phase = "ready"; G.nx = Date.now() + 5000; R = {ids: players.map(p => p.id)}; players.forEach(p => { p.a = null; p.pts = 0; p.ms = 0; p.last = ""; }); return push(); } next();
 }
 function next() {
   G.nx = 0; if (pub) players = players.filter(p => p.on);
@@ -184,7 +202,7 @@ function next() {
   const on = players.filter(p => p.on);
   if (!solo && !pub && on.length < GAMES[gid].min) { G.phase = "end"; R = null; push(); return msg("خرج بعض اللاعبين، فانتهت اللعبة"); }
   G.round++; G.phase = "play"; G.first = ""; G.feed = []; strokes = [];
-  players.forEach(p => { p.a = null; p.draft = null; p.pts = 0; });
+  players.forEach(p => { p.a = null; p.draft = null; p.pts = 0; p.ms = 0; p.last = ""; });
   const k = gid; R = {ids: on.map(p => p.id)};
   if (k === "trivia") { const own = TRIVIA.filter(x => !Seen.has(k + ":" + x[0])), z = Bank.ready() && (LN > 0 || !own.length || Math.random() < .88) && Bank.trivia(); if (z) Object.assign(R, z); else { const x = fresh(k, TRIVIA); R.q = x[0]; R.o = mix(x.slice(1)); R.c = R.o.indexOf(x[1]); } }
   if (k === "where") { const own = PLACES.filter(y => !Seen.has(k + ":" + y.f)), z = Bank.ready() && (LN > 0 || !own.length || Math.random() < .75) && Bank.where(); if (z) Object.assign(R, z); else { const x = fresh(k, PLACES); R.q = "أين هذا المكان؟"; R.img = x.f; R.o = mix([x.n, ...mix(PLACES.filter(y => y !== x)).slice(0, 3).map(y => y.n)]); R.c = R.o.indexOf(x.n); } }
@@ -193,6 +211,7 @@ function next() {
     do { a = one(F.a); b = one(F.a); } while (a === b || (f === "year" ? Math.abs(a[1] - b[1]) < 2 : Math.max(a[1], b[1]) / Math.min(a[1], b[1]) < 1.08) || G.pair === a[0] + b[0]);
     G.pair = a[0] + b[0]; R.q = F.h; R.o = [a[0], b[0]]; R.c = a[1] > b[1] ? 0 : 1; R.x = [a, b].map(y => fmt(y[1], f) + (F.u ? " " + F.u : ""));
   }
+  if (k === "fast") { Object.assign(R, Fast.pick()); G.at = Date.now(); }
   if (k === "rather") { R.q = "لو خيّروك..."; R.o = mix(fresh(k, RATHER)); }
   if (k === "who") R.q = "من أكثر واحد ممكن أن " + fresh(k, WHO);
   if (k === "fam") R.q = fresh(k, FAM);
@@ -209,6 +228,7 @@ function vote() { G.phase = "vote"; push(); }
 function reveal() {
   const k = gid, a = players.filter(p => R.ids.includes(p.id)), got = a.filter(p => p.a != null);
   if (k === "trivia" || k === "where" || k === "hilo") a.forEach(p => { if (p.a === R.c) p.pts = solo && k === "hilo" ? 1 : 50 + Math.round(50 * p.sp); });
+  if (k === "fast") { a.filter(p => p.a).sort((x, y) => x.ms - y.ms).forEach((p, i) => { p.pts = solo ? 50 + Math.round(50 * p.sp) : Fast.pts(i); }); G.nx = Date.now() + 5000; }
   if (solo && k === "hilo" && a[0].a !== R.c) G.over = true;
   if (k === "word") a.forEach(p => { if (p.a === R.w) p.pts = 50 + Math.round(50 * p.sp); });
   if (k === "rather") { const n = [0, 1].map(i => got.filter(p => p.a === i).length); got.forEach(p => { if (n[p.a] >= n[1 - p.a]) p.pts = 50; }); }
@@ -247,10 +267,11 @@ function strike(id, i) {
 // ما يراه كل لاعب
 function view(id) {
   const show = G.phase === "reveal", k = G.game, p = who(id) || {};
-  const s = {pub, game: gid, phase: G.phase, round: G.round, total: G.total, left: G.phase === "play" && G.end ? Math.max(0, G.end - Date.now()) : 0, timed: !!G.end, cf: G.phase === "lobby" ? cfg(gid) : null, over: !!G.over, best,
-    players: players.filter(p => !p.kicked).map(p => ({id: p.id, name: p.name, score: p.score, on: p.on, done: p.a != null, pts: show ? p.pts : 0, a: show ? p.a : null})), a: p.a};
+  const s = {pub, game: gid, phase: G.phase, round: G.round, total: G.total, left: G.phase === "play" && G.end ? Math.max(0, G.end - Date.now()) : 0, timed: !!G.end, nx: G.nx ? Math.max(0, G.nx - Date.now()) : 0, cf: G.phase === "lobby" ? cfg(gid) : null, over: !!G.over, best,
+    players: players.filter(p => !p.kicked).map(p => ({id: p.id, name: p.name, score: p.score, on: p.on, done: p.a != null, pts: show ? p.pts : 0, a: show ? p.a : null, ms: k === "fast" ? p.ms : undefined, last: k === "fast" && show && !p.a ? p.last : undefined})), a: p.a};
   if (R && G.phase !== "end" && G.phase !== "lobby") {
     const r = s.r = {id: ["draw", "odd"].includes(k) && !show ? "" : R.id, e: R.e, q: R.q, o: R.o, img: R.img, l: R.l, drawer: R.drawer, in: R.ids.includes(id), ids: R.ids};
+    if (k === "fast") { r.h = R.h; if (show) { r.w = R.w; r.kd = R.kd; } }
     if (k === "word") { r.w = R.w; } if (k === "stop") r.fi = R.fi;
     if (k === "draw") { r.feed = G.feed; if (id === R.drawer || show) r.w = R.w; else r.len = [R.w, HE[R.w] || R.w].map(w => [...w].map(c => c === " " ? " " : "_").join("")); }
     if (k === "odd") { r.cat = R.cat; r.isOdd = id === R.odd; r.ask = R.ask; if (id !== R.odd) r.w = R.w; if (G.phase === "vote" && id === R.odd) r.words = R.words; if (show) { r.odd = R.odd; r.w = R.w; } }
@@ -341,16 +362,16 @@ function connect() {
   c.on("open", () => { msg(""); c.send({t: "join", id: myId, name: myName, dev: Kick.dev, seen: Seen.recent()}); Voice.tell(); });
   c.on("data", m => {
     if (c !== conn || Kick.got(m)) return;
-    if (m.vo) return Voice.got(m.vo);
+    if (m.vo) return Voice.got(m.vo); if (m.no) { if (S && m.r === S.round) fastNo(m.j); return; }
     if (m.st) { if (m.all) { strokes = []; paint([[0]]); } m.st.forEach(s => { if (s.length === 1) strokes = []; else strokes.push(s); }); return paint(m.st); }
     render(m);
   });
   c.on("close", () => { if (c === conn) msg("انقطع الاتصال، نحاول العودة..."); });
 }
 function send(t, v) {
-  if (isHost) return t === "a" ? answer(myId, v, G.round) : draft(myId, v, G.round);
+  const e = Math.round(performance.now() - fastAt); if (isHost) return t === "a" ? answer(myId, v, G.round, e) : draft(myId, v, G.round);
   if (!(conn && conn.open)) return msg("لم يعد الاتصال بعد، جرّب بعد قليل");
-  conn.send({t, v, r: S.round});
+  conn.send({t, v, r: S.round, e});
 }
 
 // ====== العرض ======
@@ -361,18 +382,41 @@ function list(s) {
   return s.players.slice().sort((x, y) => s.phase === "reveal" ? y.pts - x.pts : y.score - x.score).map((p, i) => {
     const inn = !s.r || s.r.ids.includes(p.id); let r = p.score + " " + PT(s.game);
     if (s.phase === "lobby") r = p.on ? "جاهز" : "غادر";
-    if (s.phase === "play" || s.phase === "vote") r = !p.on ? "غادر" : !inn ? "ينتظر الجولة القادمة" : s.r.drawer === p.id ? "يرسم 🎨" : s.game === "odd" && s.phase === "play" ? "" : p.done ? "✓" : s.game === "stop" ? "يكتب..." : "يفكر...";
-    if (s.phase === "reveal") r = "+" + p.pts + " | " + p.score;
+    if (s.phase === "play" || s.phase === "vote") r = !p.on ? "غادر" : !inn ? "ينتظر الجولة القادمة" : s.r.drawer === p.id ? "يرسم 🎨" : s.game === "odd" && s.phase === "play" ? "" : p.done ? s.game === "fast" ? p.ms ? `<span class="ft">✓ ${secs(p.ms)}</span>` : "ما عرف" : "✓" : s.game === "stop" ? "يكتب..." : "يفكر...";
+    if (s.phase === "reveal") r = "+" + p.pts + " | " + p.score; if (s.game === "fast" && s.phase === "reveal") r = (p.ms ? `<span class="ft">${secs(p.ms)}</span> ` : p.last ? `<span class="muted">كتب: ${esc(p.last)}</span> ` : "") + `<b>+${p.pts}</b> | ${p.score}`;
     return `<div class="row"><b>${s.phase === "end" ? (["🥇", "🥈", "🥉"][i] || i + 1) + " " : ""}${esc(s.pub ? Dict.nick(p.name) : p.name)}${s.pub && p.id === myId ? " (أنت)" : ""}${Voice.has(p.id) ? " 🎙️" : ""}${s.phase === "end" ? "" : Kick.btn(p.id)}</b><span>${r}</span></div>`;
   }).join("");
 }
 const crowd = s => { const n = s.players.filter(p => p.on).length; return n < 2 ? "أنت وحدك الآن، وأي شخص يدخل سينضم إليك مباشرة" : "🌐 " + n + " يلعبون الآن"; };
+const secs = ms => (ms / 1000).toFixed(1) + " ث";
+// ====== أسرع واحد: خانة الكتابة تبقى نفسها بين الأسئلة حتى لا تُغلق لوحة المفاتيح ======
+let fastAt = 0, fastR = -1, fastNx = 0;
+function fastNo(j) { const f = $("ff"); if (!f || S.phase !== "play") return; f.className = ""; void f.offsetWidth; f.className = "bad"; $("fw").textContent = tr(j ? "قريب جداً! 🔥" : one(["لا 😅 جرّب مرة ثانية", "غلط، كمّل!", "مش هي!"])); buzz(35); $("g").select(); }
+function fastView(s, me) {
+  const r = s.r, rev = s.phase === "reveal", rdy = s.phase === "ready", play = s.phase === "play", ph = s.phase + s.round + "fast", isNew = ph !== lastPh;
+  if (!$("fq")) {
+    V.innerHTML = `<div class="card center" id="fq"><div class="top"><span id="fn"></span><span id="clock2"></span></div><div id="fe"></div><p class="q" id="fqq"></p><form id="ff"><input id="g" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="جوابك" placeholder="اكتب الجواب هنا"><button id="fs">أرسل</button><button id="fg" type="button">ما بعرف</button></form><div id="fw" role="status"></div><div id="fh"></div></div>${solo ? "" : `<div class="card" id="list"></div>`}<p class="links"><a href="./">خروج</a></p>`;
+    $("ff").onsubmit = e => { e.preventDefault(); const v = $("g").value.trim(), m = S.players.find(p => p.id === myId); if (!v || S.phase !== "play" || !m || m.done) return; send("a", v); };
+    // الضغط على الأزرار لا يسحب التركيز من خانة الكتابة
+    ["fs", "fg"].forEach(i => $(i).addEventListener("pointerdown", e => e.preventDefault())); $("fg").onclick = () => { const m = S.players.find(p => p.id === myId); if (S.phase === "play" && m && !m.done) send("a", ""); };
+  }
+  if (isNew && lastPh) fx(s, me); lastPh = ph; lastKey = ""; msg(""); title("fast"); document.body.classList.add("fst"); fastNx = Date.now() + (s.nx || 0);
+  $("fn").textContent = rdy ? tr("جهّز حالك") : tr("سؤال " + s.round + " من " + s.total); if (!play) { const c = $("clock"); if (c) c.id = "clock2"; } else if ($("clock2")) $("clock2").id = "clock";
+  if (play && s.round !== fastR) { fastR = s.round; fastAt = performance.now(); $("g").value = ""; $("ff").className = ""; $("fw").textContent = ""; $("g").focus({preventScroll: true}); scrollTo(0, 0); } if (rdy) fastR = -1;
+  $("fe").innerHTML = r.e && !rdy ? `<div class="flag">${esc(r.e)}</div>` : ""; $("fqq").textContent = rdy ? tr("اضغط على الخانة وجهّز الكيبورد 👇") : C(r.q);
+  $("fg").hidden = !play || me.done; $("fs").hidden = !play || me.done;
+  if (play && me.done) { $("ff").className = me.ms ? "win" : ""; $("fw").textContent = me.ms ? tr("صح! ⚡") + " " + secs(me.ms) : tr("ولا يهمك، الجاي إلك"); }
+  $("fh").textContent = play && r.h && !me.done ? (r.h[0] === "n" ? tr("مساعدة: رقم من " + r.h[1] + " خانات") : LN < 0 ? "مساعدة: يبدأ بحرف «" + r.h[0] + "»، وعدد حروفه " + r.h[1] : "") : "";
+  if (rev) { const f = s.players.filter(p => p.ms).sort((a, b) => a.ms - b.ms)[0]; $("ff").className = ""; if (isNew) $("g").value = ""; $("fw").innerHTML = `<div id="fa">${esc(C(r.w, r.kd))}${solo ? "" : `<small>${f ? `⚡ ${tr("الأسرع")}: ${esc(f.name)}، ${secs(f.ms)}` : tr("ما حدا عرفها 😅")}</small>`}</div>`; }
+  if ($("list")) $("list").innerHTML = list(s);
+}
+setInterval(() => { const c = $("clock2"); if (c && S && S.game === "fast") { const l = Math.max(0, Math.ceil((fastNx - Date.now()) / 1000)); c.textContent = l ? "▶ " + l : ""; if (S.phase === "ready" && l && l <= 3 && l !== c.l) { c.l = l; Snd.play("tick", l); } } }, 200);
 const wait = t => `<p class="muted">${t}</p>`;
 function render(s) {
   S = s; endAt = Date.now() + s.left; const me = s.players.find(p => p.id === myId) || {}, g = GAMES[s.game], r = s.r, k = s.game;
   Snd.mood(s.phase === "play" && s.timed ? "guess" : s.phase === "vote" ? "reveal" : s.phase === "play" ? "lobby" : s.phase, s.left / 1000 || 99);
   const dn = s.players.filter(p => p.done).length; if (dn > lastDone && (s.phase === "play" || s.phase === "vote")) Snd.play("guess", dn); lastDone = dn;
-  if (r && r.id) Seen.add(r.id); const ph = s.phase + s.round + k, key = ph + (me.done ? 1 : 0) + (r && r.in ? 1 : 0);
+  if (r && r.id) Seen.add(r.id); if (k === "fast" && r && r.in) return fastView(s, me); document.body.classList.remove("fst"); const ph = s.phase + s.round + k, key = ph + (me.done ? 1 : 0) + (r && r.in ? 1 : 0);
   if (key === lastKey && $("list")) { $("list").innerHTML = list(s); if ($("cfv")) $("cfv").innerHTML = cfgTxt(s.cf); if ($("alone")) $("alone").textContent = crowd(s); if ($("feed")) $("feed").innerHTML = feed(r); if (k === "stop" && s.phase === "reveal") table(r); return; }
   const isNew = ph !== lastPh; if (isNew && lastPh) fx(s, me); if (isNew && s.phase === "play" && !isHost) strokes = [];
   lastPh = ph; lastKey = key; msg(""); title(k);
