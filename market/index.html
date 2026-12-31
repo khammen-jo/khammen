@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101214">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -12,7 +12,7 @@
 :root{color-scheme:dark;--bg:#101214;--panel:#181b1e;--line:#2b3035;--ink:#eceff1;--dim:#a0a8ae;--up:#2fb8aa;--down:#f2696a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;overflow:hidden}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .up{color:var(--up)}.down{color:var(--down)}.mid{color:#f0b45a}
@@ -35,7 +35,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;pa
 main{flex:1;position:relative;min-height:0;direction:ltr}
 #chart{position:absolute;inset:0}
 #legend{position:absolute;z-index:3;top:4px;left:8px;right:64px;display:flex;flex-wrap:wrap;gap:0 9px;font-size:12px;color:var(--dim);pointer-events:none;font-variant-numeric:tabular-nums}
-#legend b{font-weight:500}#legend.up b{color:var(--up)}#legend.down b{color:var(--down)}
+#legend b{font-weight:500}#legend.up b{color:var(--up)}#legend.down b{color:var(--down)}#legend b.ma{color:#f2c14e}
 #msg{position:absolute;z-index:4;inset:0;background:var(--bg);direction:rtl;overflow:auto;padding:28px 20px;max-width:640px;margin:auto}
 #msg h2{font-size:21px;line-height:1.35;margin:0 0 12px}#msg p{margin:0 0 12px;color:#c5cbd0}
 .solid{background:var(--ink);color:var(--bg);font-weight:700;border-radius:8px;min-height:44px;padding:0 20px;margin:0 0 10px}
@@ -47,7 +47,7 @@ dialog::backdrop{background:#000a}
 .row{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:7px 16px;text-align:start;border-bottom:1px solid var(--line)}
 .row[aria-current=true]{background:#23282c}.row small{display:block;color:var(--dim);font-size:13px}.row small.down{color:var(--down)}
 .sym{font-weight:700;display:block;text-align:right}.mark{white-space:nowrap}
-dl{margin:0;padding:8px 16px 20px}dt{color:var(--dim);font-size:13px;margin-top:12px}dd{margin:0}
+#sheetBody{padding-bottom:env(safe-area-inset-bottom)}dl{margin:0;padding:8px 16px 20px}dt{color:var(--dim);font-size:13px;margin-top:12px}dd{margin:0}
 </style>
 </head>
 <body>
@@ -316,9 +316,37 @@ function macd(c, f = 12, s = 26, g = 9) {
   const a = ema(c, f), b = ema(c, s), line = c.map((_, i) => b[i] == null ? null : a[i] - b[i]), signal = ema(line, g);
   return { line, signal, hist: line.map((x, i) => signal[i] == null ? null : x - signal[i]) };
 }
+function sma(v, n, from = 0) { // متوسط بسيط، ويمكن حسابه من شمعة معينة فقط
+  const out = Array(v.length).fill(null); let s = 0;
+  for (let i = Math.max(0, from - n + 1); i < v.length; i++) { s += v[i]; const k = i - n; if (k >= Math.max(0, from - n + 1)) s -= v[k]; if (i >= n - 1 && i >= from) out[i] = s / n; }
+  return out;
+}
 
 /* ===== 5) عرض الرسم: يستقبل شموعاً جاهزة ولا يعرف مصدرها ===== */
 const UP = '#26a69a', DOWN = '#ef5350';
+const VOL_MA = 20;
+/* عدّاد إغلاق الشمعة: مربع صغير تحت السعر على المحور، مثل TradingView */
+class Countdown {
+  constructor(view) {
+    this.v = view; this.txt = '';
+    this.axis = [{ coordinate:() => this.y(), text:() => this.txt, textColor:() => '#fff', backColor:() => this.color(), visible:() => !!this.txt && this.y() != null, tickVisible:() => false }];
+  }
+  attached(p) { this.update = p.requestUpdate; this.timer = setInterval(() => this.beat(), 1000); }
+  detached() { clearInterval(this.timer); }
+  last() { return this.v.bars?.at(-1); }
+  y() { const b = this.last(), y = b && this.v.candles.priceToCoordinate(b.close); return y == null ? null : y + 19; }
+  color() { const b = this.last(); return b && b.close < b.open ? '#b93b3a' : '#1b7a70'; }
+  beat() {
+    if (document.hidden) return;
+    let t = '';
+    if (this.last() && this.v.sec) { // الشموع كلها تغلق على مضاعفات الفريم بتوقيت UTC
+      const s = this.v.sec - Math.floor(Date.now() / 1000) % this.v.sec, z = x => String(x).padStart(2, '0'), h = Math.floor(s / 3600);
+      t = (h ? z(h) + ':' : '') + z(Math.floor(s % 3600 / 60)) + ':' + z(s % 60);
+    }
+    if (t !== this.txt) { this.txt = t; this.update(); }
+  }
+  priceAxisViews() { return this.axis; }
+}
 class ChartView {
   constructor(el, on) {
     this.on = on; this.ind = { rsi:false, macd:false };
@@ -335,16 +363,18 @@ class ChartView {
     });
     this.candles = this.chart.addSeries(L.CandlestickSeries, { upColor:UP, downColor:DOWN, wickUpColor:UP, wickDownColor:DOWN, borderVisible:false });
     this.volume = this.chart.addSeries(L.HistogramSeries, { priceFormat:{ type:'volume' }, lastValueVisible:true, priceLineVisible:false }, 1);
+    this.volMA = this.chart.addSeries(L.LineSeries, { color:'#f2c14e', lineWidth:1.5, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false, priceFormat:{ type:'volume' } }, 1);
+    this.candles.attachPrimitive(this.count = new Countdown(this));
     this.chart.subscribeCrosshairMove(p => { this.hover = p.time ?? null; this.legend(); });
     this.chart.timeScale().subscribeVisibleLogicalRangeChange(r => { if (r && r.from < 80) this.on.nearStart(); });
     this.layout();
   }
   setup(asset, tf) {
-    this.digits = asset.digits;
+    this.digits = asset.digits; this.sec = tf.sec;
     this.shift = tf.sec >= 86400 ? 0 : -new Date().getTimezoneOffset() * 60; // عرض بتوقيت الجهاز
     this.candles.applyOptions({ priceFormat:{ type:'price', precision:asset.digits, minMove:1 / 10 ** asset.digits } });
     this.chart.applyOptions({ timeScale:{ timeVisible: tf.sec < 86400 } });
-    this.bars = []; this.candles.setData([]); this.volume.setData([]);
+    this.bars = []; this.candles.setData([]); this.volume.setData([]); this.volMA.setData([]); this.count.beat();
     this.lines?.forEach(s => s.setData([]));
   }
   t(b) { return b.time + this.shift; }
@@ -354,7 +384,9 @@ class ChartView {
     this.bars = bars.slice();
     this.candles.setData(bars.map(b => ({ time:this.t(b), open:b.open, high:b.high, low:b.low, close:b.close })));
     this.volume.setData(bars.map(b => this.vol(b)));
-    this.drawInd(true);
+    this.vMA = sma(bars.map(b => b.volume), VOL_MA);
+    this.volMA.setData(bars.flatMap((b, i) => this.vMA[i] == null ? [] : { time:this.t(b), value:this.vMA[i] }));
+    this.drawInd(true); this.count.beat();
     if (keep && r && old != null) { // ثبّت مكان المشاهدة بعد إضافة تاريخ أقدم
       const add = Math.max(0, bars.findIndex(b => this.t(b) >= old));
       if (add) ts.setVisibleLogicalRange({ from:r.from + add, to:r.to + add });
@@ -374,6 +406,8 @@ class ChartView {
       this.candles.update({ time:this.t(b), open:b.open, high:b.high, low:b.low, close:b.close }, i < last);
       this.volume.update(this.vol(b), i < last);
     }
+    const ma = sma(this.bars.map(b => b.volume), VOL_MA, from);
+    for (let i = from; i < bars.length; i++) if ((this.vMA[i] = ma[i]) != null) this.volMA.update({ time:this.t(bars[i]), value:ma[i] }, i < last);
     this.drawInd(false, from); this.legend();
   }
   toggle(ind) { this.ind = { ...ind }; this.layout(); if (this.bars?.length) { this.drawInd(true); this.legend(); } }
@@ -410,7 +444,7 @@ class ChartView {
     if (!this.bars?.length) return;
     let i = this.bars.length - 1;
     if (this.hover != null) { const k = this.bars.findIndex(b => this.t(b) === this.hover); if (k >= 0) i = k; }
-    this.on.legend(this.bars[i], this.sR && this.vR?.[i], this.sM && this.vM && { line:this.vM.line[i], signal:this.vM.signal[i] });
+    this.on.legend(this.bars[i], this.vMA?.[i], this.sR && this.vR?.[i], this.sM && this.vM && { line:this.vM.line[i], signal:this.vM.signal[i] });
   }
 }
 
@@ -428,11 +462,11 @@ const state = {
 let feed = null, frame = 0;
 const view = new ChartView($('chart'), {
   nearStart: () => feed?.older(),
-  legend(b, r, m) {
+  legend(b, ma, r, m) {
     const d = state.asset.digits, L = $('legend'); L.className = b.close >= b.open ? 'up' : 'down';
-    L.replaceChildren(...[['O', b.open.toFixed(d)], ['H', b.high.toFixed(d)], ['L', b.low.toFixed(d)], ['C', b.close.toFixed(d)], ['Vol', big(b.volume)],
+    L.replaceChildren(...[['O', b.open.toFixed(d)], ['H', b.high.toFixed(d)], ['L', b.low.toFixed(d)], ['C', b.close.toFixed(d)], ['Vol', big(b.volume)], ...(ma != null ? [['MA20', big(ma)]] : []),
       ...(r != null ? [['RSI', r.toFixed(1)]] : []), ...(m?.signal != null ? [['MACD', +m.line.toPrecision(4) + ' / ' + +m.signal.toPrecision(4)]] : [])]
-      .map(([k, v]) => { const s = el('span', '', k + ' '); s.append(el('b', '', v)); return s; }));
+      .map(([k, v]) => { const s = el('span', '', k + ' '); s.append(el('b', k === 'MA20' ? 'ma' : '', v)); return s; }));
   },
 });
 let lastPrice = null;
