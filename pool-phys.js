@@ -35,16 +35,16 @@ const PP = (() => {
     const s = SPIN * h; o.wy = o.wy > s ? o.wy - s : o.wy < -s ? o.wy + s : 0; if (!o.vx && !o.vz && !o.wy && u < .001) o.mv = false;
   }
   function pair(w, i, j) {
-    const p = w.b[i], q = w.b[j]; let dx = q.x - p.x, dz = q.z - p.z, d2 = dx * dx + dz * dz; if (d2 >= 4 * R * R) return; const rx = q.vx - p.vx, rz = q.vz - p.vz, dv = dx * rx + dz * rz; if (dv >= 0) return;
+    const p = w.b[i], q = w.b[j]; let dx = q.x - p.x, dz = q.z - p.z, d2 = dx * dx + dz * dz; if (d2 >= 4 * R * R) return; const apart = () => { const e = q.x - p.x, f = q.z - p.z, D = sqrt(e * e + f * f); if (D < 2 * R && D > 0) { const k = (2 * R - D) / D * .5; p.x -= e * k; p.z -= f * k; q.x += e * k; q.z += f * k; } }; const rx = q.vx - p.vx, rz = q.vz - p.vz, dv = dx * rx + dz * rz; if (dv >= 0) return apart();
     // نرجع للحظة التلامس بالضبط حتى تكون الزاوية دقيقة
     const vv = rx * rx + rz * rz, disc = dv * dv - vv * (d2 - 4 * R * R); let t = vv > 1e-12 ? (dv + sqrt(max(0, disc))) / vv : 0; t = max(0, min(H, t)); p.x -= p.vx * t; p.z -= p.vz * t; q.x -= q.vx * t; q.z -= q.vz * t; dx = q.x - p.x; dz = q.z - p.z; const d = sqrt(dx * dx + dz * dz) || 1e-9, nx = dx / d, nz = dz / d;
     const vn = (p.vx - q.vx) * nx + (p.vz - q.vz) * nz; if (vn > 0) {
-      const jn = (1 + (vn < .05 ? .8 : EB)) / 2 * vn, sx = p.wx + q.wx, sy = p.wy + q.wy, sz = p.wz + q.wz; let cx = p.vx - q.vx - vn * nx + R * sy * nz, cy = R * (sz * nx - sx * nz), cz = p.vz - q.vz - vn * nz - R * sy * nx; const c = sqrt(cx * cx + cy * cy + cz * cz);
+      const jn = (1 + (vn < .05 ? .8 : EB - min(.035, vn * .006) + .015)) / 2 * vn, sx = p.wx + q.wx, sy = p.wy + q.wy, sz = p.wz + q.wz; let cx = p.vx - q.vx - vn * nx + R * sy * nz, cy = R * (sz * nx - sx * nz), cz = p.vz - q.vz - vn * nz - R * sy * nx; const c = sqrt(cx * cx + cy * cy + cz * cz);
       p.vx -= jn * nx; p.vz -= jn * nz; q.vx += jn * nx; q.vz += jn * nz;
       if (c > 1e-6) { const jt = min(MB * jn, c / 7); cx /= c; cy /= c; cz /= c; p.vx -= jt * cx; p.vz -= jt * cz; q.vx += jt * cx; q.vz += jt * cz; const k = 2.5 / R * jt, tx = -nz * cy, ty = nz * cx - nx * cz, tz = nx * cy; p.wx -= k * tx; p.wy -= k * ty; p.wz -= k * tz; q.wx -= k * tx; q.wy -= k * ty; q.wz -= k * tz; }
       if (!w.first && (i === 0 || j === 0)) { w.first = i || j; w.rail = false; } if (w.ev) w.ev("b", i, j, vn);
     }
-    p.x += p.vx * t; p.z += p.vz * t; q.x += q.vx * t; q.z += q.vz * t; p.mv = q.mv = true; const e = q.x - p.x, f = q.z - p.z, D = sqrt(e * e + f * f); if (D < 2 * R && D > 0) { const k = (2 * R - D) / D * .5; p.x -= e * k; p.z -= f * k; q.x += e * k; q.z += f * k; }
+    p.x += p.vx * t; p.z += p.vz * t; q.x += q.vx * t; q.z += q.vz * t; p.mv = q.mv = true; apart();
   }
   function cushion(w, i) {
     const o = w.b[i]; if (abs(o.x) < W - R && abs(o.z) < L - R) return;
