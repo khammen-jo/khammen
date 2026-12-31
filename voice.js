@@ -19,7 +19,7 @@ const Voice = (() => {
   // اتصال واحد بين كل هاتفين، بالاتجاهين. من مايكه مغلق يرسل صمتاً، وعند فتحه نبدّل المسار فقط بدون اتصال جديد
   let hush = null; const quiet = () => { if (hush && hush.getTracks()[0].readyState === "live") return hush; try { const c = audio(); hush = c.createMediaStreamDestination().stream; } catch (e) { hush = null; } return hush; };
   function tie(x, p) {
-    const c = x.c; inn.set(p, x); c.on("stream", s => { if (inn.get(p) !== x || x.a) return; const a = x.a = document.createElement("audio"); a.autoplay = true; a.setAttribute("playsinline", ""); a.srcObject = s; document.body.append(a); play(a); calm(x); });
+    const c = x.c; inn.set(p, x); c.on("stream", s => { if (inn.get(p) !== x || x.a) return; const a = x.a = document.createElement("audio"); a.autoplay = true; a.setAttribute("playsinline", ""); a.srcObject = s; document.body.append(a); x.s = s; single(); play(a); calm(x); });
     const end = () => { if (inn.get(p) === x) drop(inn, p); }; c.on("close", end); c.on("error", end);
   }
   function take(c) {
@@ -126,7 +126,7 @@ const Voice = (() => {
   }
   function hear(id, s, d) {
     last.set(id, T()); const r = ros.find(r => r[0] === id); if (!d || typeof d !== "string" || !r || !r[2]) return; if (direct(r[1])) return cutLine(id); const c = audio(); if (!c || c.state !== "running") return paint();
-    const l = lineOf(id, c); if (s <= l.s && l.s - s < 50) return; l.s = s; const k = d.slice(0, 2); if (k === "~e") return l.op && l.wk ? wk.postMessage({id, end: 1}) : l.put({e: 1});
+    const l = lineOf(id, c); single(); if (s <= l.s && l.s - s < 50) return; l.s = s; const k = d.slice(0, 2); if (k === "~e") return l.op && l.wk ? wk.postMessage({id, end: 1}) : l.put({e: 1});
     try {
       l.op = k === "~o"; if (!l.op) return l.put({f: unpack(k === "~p" ? d.slice(2) : d), r: k === "~p" ? PCM : 12000});
       const o = bin(d.slice(2)); if (!l.ack && ++l.try > 30) return plain(); if (l.wk) wk.postMessage({id, d: o}); else if (l.early.length < 12) l.early.push(o);
@@ -135,6 +135,9 @@ const Voice = (() => {
 
   // ====== التأكد: من يسمع من ======
   const need = new Map(), hears = new Map(), can = new Set(); let heardBy = new Map(), sent = "", sentAt = 0, stKey = "", since = new Map();
+  // صوت كل لاعب من طريق واحد فقط: ما دام الاحتياطي يصل والمباشر لم يثبت، نُسكت المباشر. وحين يثبت المباشر نقطع الاحتياطي فوراً. بدون هذا تُسمع الكلمة مرتين
+  function single() { inn.forEach((x, p) => { if (!x.s) return; const r = ros.find(r => r[1] === p), id = r && r[0], d = direct(p), hush = !d && !!id && !!ctx && ctx.state === "running" && T() - (last.get(id) || 0) < 5000; x.s.getAudioTracks().forEach(t => { if (t.enabled === hush) t.enabled = !hush; }); if (d && id && line.has(id)) cutLine(id); }); }
+  setInterval(single, 700);
   const direct = p => { const x = inn.get(p); return !!(x && x.ok && x.a && !x.a.paused); };
   function report(force) {
     if (isPub() || !ros.length) return; const n = [], h = []; ros.forEach(([id, p, on]) => { if (id === myId || !on) return; const d = direct(p); if (!d) n.push(id); if (d || T() - (last.get(id) || 0) < 7000) h.push(id); });
@@ -150,7 +153,7 @@ const Voice = (() => {
   function spread(id, s, d) { if (!room4(id, d)) return; conns.forEach((to, c) => { const n = need.get(to); if (!c.open || to === id || !n || !n.has(id)) return; const k = c.dataChannel; if (k && k.bufferedAmount > 24000) return; c.send({vo: {a: [id, s, d]}}); }); const n = need.get(myId); if (id !== myId && n && n.has(id)) hear(id, s, d); }
   function ext(o) { if (o.a) return hear(String(o.a[0]), +o.a[1], o.a[2]); if (o.st) { heardBy = new Map(o.st); needed = o.nd.includes(myId); allOpus = Array.isArray(o.op) && o.op.includes(myId); paint(); } }
   setInterval(() => {   // هل يصل صوت فعلاً؟ نعدّ البايتات، لا نكتفي بأن الاتصال مفتوح
-    if (!ros.length) return; inn.forEach(x => { const k = x.c.peerConnection; if (!k || !k.getStats) return; k.getStats().then(r => { let n = 0; r.forEach(s => { if (s.type === "inbound-rtp" && (s.kind || s.mediaType) === "audio") n += s.bytesReceived || 0; }); x.ok = n > x.n; x.n = n; }).catch(() => {}); }); setTimeout(() => { report(); paint(); }, 150);
+    if (!ros.length) return; inn.forEach(x => { const k = x.c.peerConnection; if (!k || !k.getStats) return; k.getStats().then(r => { let n = 0; r.forEach(s => { if (s.type === "inbound-rtp" && (s.kind || s.mediaType) === "audio") n += s.bytesReceived || 0; }); x.ok = n > x.n; x.n = n; single(); }).catch(() => {}); }); setTimeout(() => { report(); paint(); }, 150);
   }, 2000);
 
   // ====== لوحة الفحص ======
