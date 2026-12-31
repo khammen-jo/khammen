@@ -1,11 +1,11 @@
 // ====== الأصوات: كلها مولّدة هنا، بدون مقاطع لأحد ======
 const Snd = (() => {
-  let c, out, muted = false, rolls = [];
+  let c, out, muted = false, low = false, rolls = []; const vol = () => muted ? 0 : low ? .26 : .5;   // أصوات اللعبة تهدأ حتى يُسمع الكلام
   try { muted = localStorage.getItem("mute") === "1"; } catch (e) {}
   function on() {
     if (!c) {
       const A = window.AudioContext || window.webkitAudioContext; if (!A) return false;
-      c = new A(); out = c.createGain(); out.gain.value = muted ? 0 : .5; const k = c.createDynamicsCompressor(); k.threshold.value = -10; k.ratio.value = 12; out.connect(k); k.connect(c.destination);
+      c = new A(); out = c.createGain(); out.gain.value = vol(); const k = c.createDynamicsCompressor(); k.threshold.value = -10; k.ratio.value = 12; out.connect(k); k.connect(c.destination);
     }
     if (c.state !== "running") c.resume().catch(() => {});
     return true;
@@ -115,7 +115,7 @@ const Snd = (() => {
     }
   }, 50);
   P.duck = d => { if (!bus) return; const T = c.currentTime; bus.gain.cancelScheduledValues(T); bus.gain.setTargetAtTime(Math.min(.16, base), T, .05); bus.gain.setTargetAtTime(base, T + d, .3); };
-  P.talk = on => { const v = on ? 0 : .55; if (v === base) return; base = v; if (bus) { bus.gain.cancelScheduledValues(c.currentTime); bus.gain.setTargetAtTime(v, c.currentTime, on ? .06 : .4); } };   // الموسيقى تتوقف ما دام أي مايك مفتوحاً
+  P.talk = on => { if (on !== low) { low = on; if (c && out) out.gain.setTargetAtTime(vol(), c.currentTime, .15); } const v = on ? 0 : .55; if (v === base) return; base = v; if (bus) { bus.gain.cancelScheduledValues(c.currentTime); bus.gain.setTargetAtTime(v, c.currentTime, on ? .06 : .4); } };   // الموسيقى تتوقف ما دام أي مايك مفتوحاً
   P.guess = n => { [0, 4, 7].forEach((k, i) => tone(i * .06, .16, hz(74 + k + n * 2), 0, "triangle", .3)); };   // كل تخمين يصل يعلو النغم
   P.key = () => tone(0, .035, 900 + Math.random() * 500, 500, "triangle", .22);
   P.stop = d => { if (c) { quiet = c.currentTime + d; step = 0; } };
@@ -127,7 +127,7 @@ const Snd = (() => {
   label();
   document.getElementById("mute").onclick = () => {
     muted = !muted; try { localStorage.setItem("mute", muted ? "1" : "0"); } catch (e) {}
-    on(); if (out) out.gain.value = muted ? 0 : .5; label();
+    on(); if (out) { out.gain.cancelScheduledValues(0); out.gain.value = vol(); } label();
   };
   document.addEventListener("click", e => { on(); if (e.target.closest("button")) play(e.target.id === "send" ? "boing" : "pop"); }, true);
   return {play, mood: (m, l) => { mood = m; left = l; }, left: l => { left = l; }};

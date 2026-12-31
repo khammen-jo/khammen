@@ -8,6 +8,8 @@
   const ONLY = /[?&]relay=1/.test(location.search);   // للفحص: الطريق الاحتياطي وحده
   const WAIT = 2000, CHUNK = 40000, DEAD = 30000, enc = new TextEncoder(), dec = new TextDecoder();
   const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), b => ("0" + b.toString(16)).slice(-2)).join("");
+  // خوادم تساعد الهواتف على الوصول لبعضها مباشرة: كلما نجح الطريق المباشر كان الصوت أوضح وأسرع
+  const ICE = {iceServers: [{urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"]}, {urls: ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"], username: "peerjs", credential: "peerjsp"}], sdpSemantics: "unified-plan"};
   let slowNet = false;   // المباشر فشل مرة، فلا ننتظره في المحاولة التالية
 
   // --- عميل MQTT صغير ---
@@ -82,8 +84,15 @@
   }
 
   function wrap(id, opts) {
-    const p = new Real(id, opts), direct = p.connect.bind(p), destroy = p.destroy.bind(p), pipes = new Map();
+    const p = new Real(id, Object.assign({config: ICE}, opts)), direct = p.connect.bind(p), destroy = p.destroy.bind(p), pipes = new Map();
     let hubs = null, stopped = false; const heard = new Map(), chain = new Map();
+    // هاتف انقطع نته لا يُغلق اتصاله وحده، فتبقى اللعبة تنتظره. نراقبه، وبعد 9 ثوانٍ نعتبره خرج، وهو يعود وحده حين يرجع نته
+    const links = new Map(), watch = c => { if (c && c.peerConnection !== undefined) links.set(c, 0); return c; };
+    const guard = setInterval(() => links.forEach((t, c) => { const k = c.peerConnection, st = k && k.iceConnectionState; if (!k || st === "closed") { if (!c.open && (t = t || Date.now()) && Date.now() - t > 30000) links.delete(c); else if (!c.open) links.set(c, t); return; } if (st !== "disconnected" && st !== "failed") { if (t) links.set(c, 0); return; } if (!t) links.set(c, Date.now()); else if (Date.now() - t > 9000) { links.delete(c); try { c.close(); } catch (e) {} } }), 1500);
+    p.on("connection", c => { if (!c.relay) watch(c); });
+    if (!id) addEventListener("pagehide", () => links.forEach((t, c) => { try { c.close(); } catch (e) {} }));   // من يغلق الصفحة يخرج فوراً
+    // رجع من واتساب أو من قفل الشاشة بعد غياب: نعيد الاتصال فوراً بدل انتظار أن يكتشف الهاتف أنه انقطع
+    let away = 0; if (!id) document.addEventListener("visibilitychange", () => { if (document.hidden) { away = Date.now(); return; } const t = away; away = 0; if (!t || stopped || Date.now() - t < 9000 || typeof pub !== "undefined" && pub) return; links.forEach((t, c) => { if (c.open) { links.delete(c); try { c.close(); } catch (e) {} } }); const again = n => { if (stopped) return; try { if (typeof conn !== "undefined" && conn && conn.open) return; if (!p.disconnected && typeof connect === "function") return connect(); } catch (e) {} if (n) setTimeout(again, 700, n - 1); }; setTimeout(again, 400, 6); });
     const hail = c => c.dial && c.dial();
     const start = () => { if (!hubs && !stopped) hubs = HUBS.map(u => Hub(u, (h, t, d) => { const f = heard.get(t); if (!f) return; chain.set(h, (chain.get(h) || Promise.resolve()).then(() => f(h, d)).catch(() => {})); }, () => pipes.forEach(hail))); return hubs || []; };
     const listen = (t, f) => { heard.set(t, f); start().forEach(h => h.sub(t)); };
@@ -106,7 +115,7 @@
       Object.defineProperties(f, {open: {get: () => !!(live && live.open)}, relay: {get: () => !!live && live === pipe}, dataChannel: {get: () => rtc && live === rtc ? rtc.dataChannel : null}, peerConnection: {get: () => rtc ? rtc.peerConnection : null}});
       const win = c => { if (over || live) return; live = c; clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); if (c === pipe) { slowNet = true; if (rtc) rtc.close(); } else if (pipe) pipe.close(); f.fire("open"); };
       const tie = c => { c.on("open", () => win(c)); c.on("data", m => { if (live === c) f.fire("data", m); }); c.on("close", () => { if (live === c) f.close(); }); };
-      if (!ONLY) { rtc = direct(to, o); if (rtc) { tie(rtc); rtc.on("error", () => {}); } }
+      if (!ONLY) { rtc = watch(direct(to, o)); if (rtc) { tie(rtc); rtc.on("error", () => {}); } }
       t0 = setTimeout(start, 900);
       t1 = setTimeout(async () => {
         const r = await room(to); if (over || live || stopped) return; const key = rid(); pipe = Pipe(key, to, r, r.t + "/h"); pipes.set(key, pipe); tie(pipe);
@@ -118,7 +127,7 @@
       t2 = setTimeout(() => { if (!over && !live && typeof msg === "function" && !(typeof pub !== "undefined" && pub)) msg("الاتصال بطيء، نحاول مرة أخرى..."); }, 5500);
       return f;
     };
-    p.destroy = () => { if (!stopped) { stopped = true; clearInterval(tick); [...pipes.values()].forEach(c => c.close()); const h = hubs; if (h) setTimeout(() => h.forEach(x => x.stop()), 200); } destroy(); };
+    p.destroy = () => { if (!stopped) { stopped = true; clearInterval(tick); clearInterval(guard); [...pipes.values()].forEach(c => c.close()); const h = hubs; if (h) setTimeout(() => h.forEach(x => x.stop()), 200); } destroy(); };
     return p;
   }
   window.Peer = function (id, opts) { return wrap(id, opts); };

@@ -144,7 +144,7 @@ const Bomb = (() => {
     if (isNew && rev) { Snd.play("boom"); buzz([200, 60, 120]); setTimeout(() => Snd.play(us ? "lose" : "claps", 0, 16), 900); }
   }
   // دقات ثابتة لا تكشف متى تنفجر
-  setInterval(() => { if (!S || S.game !== "bomb" || S.phase !== "play" || !$("bb")) return; tick0 = 1 - tick0; Snd.play("fuse", tick0); }, 700);
+  setInterval(() => { if (typeof S === "undefined" || !S || S.game !== "bomb" || S.phase !== "play" || !$("bb")) return; tick0 = 1 - tick0; Snd.play("fuse", tick0); }, 700);
   const over = s => { const [a, b] = s.bm.sc, w = a > b ? 0 : a < b ? 1 : -1, st = s.players.slice().sort((x, y) => y.score - x.score)[0]; return {w, me: w === mine(), h: `<div class="big-ic">${w < 0 ? "🤝" : "🏆"}</div><h2>${w < 0 ? "تعادل!" : T[w] + " فاز!"}</h2><div class="price">${Math.max(a, b)} - ${Math.min(a, b)}</div>${st && st.score && !solo ? `<p class="dbl">⭐ ${s.game === "ten" ? "أكثر واحد جمع نقاط" : "أكثر واحد جاوب"}: ${esc(st.name)} (${st.score})</p>` : ""}`}; };
   return {send, roster, begin, act, tick, view, teams, screen, no, over, find, open, words};
 })();
