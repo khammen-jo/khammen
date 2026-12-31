@@ -26,7 +26,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;pa
 #price{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr}
 #tfs,#tools{display:flex;border-top:1px solid var(--line)}
 #tfs button{flex:1 1 auto;font-size:14px;min-height:44px;color:var(--dim)}
-#tools button{padding:0 14px;min-height:44px;color:var(--dim);font-size:14px;white-space:nowrap}
+#tools button{padding:0 9px;min-height:44px;color:var(--dim);font-size:14px;white-space:nowrap}
 #srcBtn{flex:1;text-align:start;overflow:hidden;font-size:13px;padding-inline-end:4px}
 #tools{border-bottom:1px solid var(--line)}
 #tfs [aria-pressed=true],#tools [aria-pressed=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px var(--ink)}
@@ -43,10 +43,20 @@ main{flex:1;position:relative;min-height:0;direction:ltr}
 #msg{position:absolute;z-index:4;inset:0;background:var(--bg);direction:rtl;overflow:auto;padding-block:28px}
 #msg{padding-inline:max(20px,calc(50% - 300px))}
 #now{position:absolute;z-index:3;right:76px;bottom:calc(var(--below,150px) + 8px);width:44px;height:44px;border-radius:50%;background:#2b3035;display:grid;place-items:center}
+#tools2{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--panel)}
+#tools2 button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 9px;font-size:13px;color:var(--dim);white-space:nowrap}
+#tools2 [aria-pressed=true]{color:var(--ink);font-weight:700;background:#2b3035}#tools2 :disabled{opacity:.35}
+#tools2 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
+#hint{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(var(--below,150px) + 8px);direction:rtl;background:#eceff1;color:#101214;font-size:13px;padding:5px 12px;border-radius:8px;pointer-events:none;white-space:nowrap}
+#auto{position:absolute;z-index:3;right:76px;bottom:calc(var(--below,150px) + 60px);min-width:44px;height:44px;padding:0 12px;border-radius:22px;background:#2b3035;font-size:13px}
 #wait{position:absolute;z-index:2;inset:0;display:grid;place-items:center;direction:rtl;color:var(--dim);pointer-events:none}
 #price.stale{opacity:.4}
 .list .row{min-height:48px;padding-block:2px;line-height:1.35}
 #msg h2{font-size:21px;line-height:1.35;margin:0 0 12px}#msg p{margin:0 0 12px;color:#c5cbd0}
+.row{text-decoration:none;color:inherit}a.solid{display:inline-grid;place-items:center;text-decoration:none}
+#cme{margin-inline-start:auto;flex:none;direction:ltr;display:grid;place-items:center;min-height:44px;padding:0 12px;border-radius:8px;background:#23282c;color:var(--ink);font-size:14px;font-weight:700;text-decoration:none}
+.tabs{display:flex;grid-column:1/-1;border-bottom:1px solid var(--line)}.tabs button{flex:1;min-height:44px;color:var(--dim)}.tabs [aria-pressed=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px var(--ink)}
+.note{grid-column:1/-1;margin:0;padding:10px 16px;color:var(--dim);font-size:13px}
 .solid{background:var(--ink);color:var(--bg);font-weight:700;border-radius:8px;min-height:44px;padding:0 20px;margin:0 0 10px}
 dialog{width:100%;max-width:560px;max-height:86dvh;margin:auto auto 0;padding:0;border:0;border-radius:14px 14px 0 0;background:var(--panel);color:var(--ink);overflow:auto}
 @media(min-width:700px){dialog{margin:auto;border-radius:14px}}
@@ -59,25 +69,32 @@ dialog::backdrop{background:#000a}
 #sheetBody{padding-bottom:env(safe-area-inset-bottom)}dl{margin:0;padding:8px 16px 20px}dt{color:var(--dim);font-size:13px;margin-top:12px}dd{margin:0}
 @media(orientation:portrait){#tfs{order:1}#tfs [aria-pressed=true]{box-shadow:inset 0 2px var(--ink)}}
 @media(orientation:landscape) and (max-height:500px){
-body{display:grid;grid-template:44px auto minmax(0,1fr)/auto minmax(308px,1fr) auto}
+body{display:grid;grid-template:44px auto auto minmax(0,1fr)/auto minmax(0,1fr) auto}
 header{padding:0 10px;min-height:0}#assetBtn{min-height:44px}#assetId{font-size:16px}#assetName,#price{display:none}
 #tfs,#tools{border-top:0;border-bottom:1px solid var(--line)}#tools button{padding:0 9px;min-width:44px}
-#status[data-s=live]{font-size:0}#warn,main{grid-column:1/-1}main{grid-row:3}#warn{padding-block:2px}
+#status[data-s=live]{font-size:0}#tfs{overflow-x:auto}#tfs button{flex:1 0 auto;padding:0 5px}#cme{margin-inline-start:6px;min-height:36px;padding:0 8px}#tools2,#warn,main{grid-column:1/-1}main{grid-row:4}#warn{padding-block:2px}
 #sheetBody.list{display:grid;grid-template-columns:1fr 1fr}#sheet:has(.list){max-width:720px;max-height:96dvh}}
 </style>
 </head>
 <body>
 <header>
   <button id="assetBtn" aria-haspopup="dialog"><span><bdi id="assetId"></bdi><span id="assetName"></span></span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg></button>
+  <a id="cme" target="_blank" rel="noopener">CME ↗</a>
   <div id="price">—</div>
 </header>
 <nav id="tfs" aria-label="الفريم"></nav>
 <div id="tools">
   <button id="srcBtn" aria-haspopup="dialog"><span id="status" data-s="load"></span> <bdi id="src"></bdi></button>
-  <button id="rsi">RSI</button><button id="macd">MACD</button><button id="auditBtn" aria-haspopup="dialog" data-l="na">تدقيق</button>
+  <button id="pen" aria-pressed="false">رسم</button><button id="rsi">RSI</button><button id="macd">MACD</button><button id="auditBtn" aria-haspopup="dialog" data-l="na">تدقيق</button>
+</div>
+<div id="tools2" hidden>
+  <button data-tool="line"><svg viewBox="0 0 20 20"><path d="M4 16L16 4"/><circle cx="4" cy="16" r="2"/><circle cx="16" cy="4" r="2"/></svg>خط</button>
+  <button data-tool="fib"><svg viewBox="0 0 20 20"><path d="M2 3h16M2 8h16M2 12h16M2 17h16"/></svg>فيبو</button>
+  <button data-tool="vert"><svg viewBox="0 0 20 20"><path d="M10 1v18"/><circle cx="10" cy="10" r="2"/></svg>عمودي</button>
+  <button id="magnet">مغناطيس</button><button id="del">حذف</button><button id="clear">مسح الكل</button>
 </div>
 <div id="warn" hidden></div>
-<main><div id="chart"></div><div id="legend"></div><div id="wait" hidden>جارٍ تحميل الشموع…</div><button id="now" aria-label="آخر شمعة" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4l6 6-6 6M15 4v12"/></svg></button><div id="msg" hidden></div></main>
+<main><div id="chart"></div><div id="legend"></div><div id="wait" hidden>جارٍ تحميل الشموع…</div><div id="hint" hidden></div><button id="auto" aria-label="ضبط السعر تلقائياً" hidden>تلقائي</button><button id="now" aria-label="آخر شمعة" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4l6 6-6 6M15 4v12"/></svg></button><div id="msg" hidden></div></main>
 <dialog id="sheet"><div class="head"><h2 id="sheetTitle"></h2><button id="close">إغلاق</button></div><div id="sheetBody"></div></dialog>
 <script>/*!
  * @license
@@ -127,6 +144,15 @@ const TIMEFRAMES = [
   { id:'1d', label:'يوم', sec:86400 }, { id:'1w', label:'أسبوع', sec:604800 }, { id:'1M', label:'شهر', sec:2592000 },
 ];
 const pick = a => a.alt && (alts[a.id] ?? store.get('alt.' + a.id)) ? { ...a, ...a.alt, isAlt:true } : a; // المصدر الذي اختاره المستخدم
+
+/* عقد CME المقابل لكل أصل: يُفتح على TradingView لأن بيانات CME لا يُسمح بعرضها داخل مواقع أخرى مجاناً */
+const CME = {
+  'BTCUSDT':['CME:BTC1!', 'عقد بيتكوين'], 'XAGUSDT.P':['COMEX:SI1!', 'عقد الفضة'], 'XAUUSDT.P':['COMEX:GC1!', 'عقد الذهب'], 'CLUSDT.P':['NYMEX:CL1!', 'عقد النفط الخام'],
+  'US30USD':['CBOT_MINI:YM1!', 'عقد داو جونز'], 'SPX500USD':['CME_MINI:ES1!', 'عقد إس آند بي 500'], 'NAS100USD':['CME_MINI:NQ1!', 'عقد ناسداك 100'],
+  'USDJPY':['CME:6J1!', 'عقد الين (معكوس: ين مقابل دولار)'], 'GBPUSD':['CME:6B1!', 'عقد الباوند'], 'EURUSD':['CME:6E1!', 'عقد اليورو'],
+};
+const TV_IV = { '1m':'1', '5m':'5', '15m':'15', '30m':'30', '1h':'60', '4h':'240', '1d':'1D', '1w':'1W', '1M':'1M' };
+const cmeUrl = (a, tf) => `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(CME[a.id][0])}&interval=${TV_IV[tf.id]}`;
 
 /* ===== محرك الشموع: دوال حسابية فقط، لا شبكة ولا رسم =====
    قاعدة ثابتة: لا تُخترع شمعة ولا رقم. ما لم يحدث فيه تداول لا يُرسم، وما ينقص يُعلن. */
@@ -467,7 +493,7 @@ const VOL_MA = 20;
 class Countdown {
   constructor(view) {
     this.v = view; this.txt = '';
-    this.axis = [{ coordinate:() => this.y(), text:() => this.txt, textColor:() => '#fff', backColor:() => this.color(), visible:() => !!this.txt && this.y() != null, tickVisible:() => false }];
+    this.axis = [{ coordinate:() => this.y(), text:() => this.txt, textColor:() => '#fff', backColor:() => this.color(), visible:() => !!this.txt && !this.v.isAway && this.y() != null, tickVisible:() => false }];
   }
   attached(p) { this.update = p.requestUpdate; this.timer = setInterval(() => this.beat(), 1000); }
   detached() { clearInterval(this.timer); }
@@ -517,8 +543,9 @@ class ChartView {
     this.bars = []; this.candles.setData([]); this.volume.setData([]); this.volMA.setData([]); this.count.beat();
     this.lines?.forEach(s => s.setData([]));
   }
-  away(r = this.chart.timeScale().getVisibleLogicalRange()) { this.on.away(!!r && !!this.bars?.length && r.to < this.bars.length - 1); }
-  toLatest() { this.chart.priceScale('right').applyOptions({ autoScale:true }); this.chart.timeScale().scrollToPosition(4, false); }
+  away(r = this.chart.timeScale().getVisibleLogicalRange()) { this.isAway = !!r && !!this.bars?.length && r.to < this.bars.length - 1; this.on.away(this.isAway); }
+  auto() { this.candles.priceScale().applyOptions({ autoScale:true }); this.on.auto(true); }
+  toLatest() { this.auto(); this.chart.timeScale().scrollToPosition(4, false); }
   fit() { // اترك للأرقام العلوية مكانها فوق الشموع
     const p = this.chart.panes().map(x => x.getHeight()), h = this.on.legendHeight(); if (!(p[0] > 60) || !h) return;
     const k = p.join() + h; if (k === this.fitKey) return; this.fitKey = k;
@@ -539,7 +566,7 @@ class ChartView {
       const add = Math.max(0, bars.findIndex(b => this.t(b) >= old));
       if (add) ts.setVisibleLogicalRange({ from:r.from + add, to:r.to + add });
     } else {
-      this.chart.priceScale('right').applyOptions({ autoScale:true });
+      this.auto();
       const n = Math.max(40, Math.round((ts.width() || 340) / 7));
       ts.setVisibleLogicalRange({ from:bars.length - n, to:bars.length + 4 });
     }
@@ -563,6 +590,7 @@ class ChartView {
   shown() { return this.volume.data().map(d => d.value); } // ما رُسم فعلاً، للمدقق
   toggle(ind) { this.ind = { ...ind }; this.layout(); if (this.bars?.length) { this.drawInd(true); this.legend(); } }
   layout() {
+    this.draw?.low.forEach((l, i) => i === 0 && this.volume.detachPrimitive(l));
     this.lines?.forEach(s => this.chart.removeSeries(s));
     const { LineSeries, HistogramSeries } = this.L, line = (color, p) => this.chart.addSeries(LineSeries, { color, lineWidth:1.5, priceLineVisible:false }, p);
     let p = 2; this.lines = []; this.sR = this.sM = null;
@@ -575,6 +603,7 @@ class ChartView {
       this.sM = { hist:this.chart.addSeries(HistogramSeries, { priceLineVisible:false, lastValueVisible:false }, p), line:line('#5b9cf6', p), signal:line('#f0a04b', p) };
       this.lines.push(this.sM.hist, this.sM.line, this.sM.signal);
     }
+    this.draw?.attachLow([this.volume, ...(this.sR ? [this.sR] : []), ...(this.sM ? [this.sM.hist] : [])]);
     this.chart.panes().forEach((x, i) => x.setStretchFactor(i === 0 ? 6 : 1.7));
   }
   drawInd(full, from = 0) {
@@ -603,6 +632,190 @@ class ChartView {
     this.fit();
   }
 }
+
+/* ===== أدوات الرسم: خط اتجاه، فيبوناتشي، خط عمودي =====
+   كل نقطة تُحفظ كـ {time بتوقيت UTC, price}، فتبقى في مكانها على كل الفريمات. */
+const FIB = [0, .236, .382, .5, .618, .786, 1, 1.618];
+const FIB_COLOR = ['#a9b0b6', '#ef5350', '#f0a04b', '#f2c14e', '#26a69a', '#5b9cf6', '#a9b0b6', '#b69cf0'];
+const TOOLS = { line:2, fib:2, vert:1 };
+class DrawLayer { // طبقة رسم فوق لوحة واحدة: الرئيسية ترسم كل شيء، والباقي الخطوط العمودية فقط
+  constructor(d, main) {
+    this.d = d; this.main = main;
+    this.view = [{ zOrder:() => 'top', renderer:() => ({ draw:t => t.useMediaCoordinateSpace(s => d.paint(s.context, s.mediaSize, main)) }) }];
+  }
+  attached(p) { this.update = p.requestUpdate; } detached() { this.update = null; }
+  paneViews() { return this.view; }
+  timeAxisViews() { return this.main ? this.d.axis() : []; }
+}
+class Drawings {
+  constructor(view, box, on) {
+    Object.assign(this, { v:view, box, on, list:[], tool:null, sel:null, live:null, act:null, magnet:true });
+    this.top = new DrawLayer(this, true); view.candles.attachPrimitive(this.top);
+    this.low = [];
+    const down = e => this.down(e), block = e => { if (this.act?.own) { e.preventDefault(); e.stopPropagation(); } };
+    box.addEventListener('pointerdown', down, true);
+    for (const t of ['touchstart', 'mousedown']) box.addEventListener(t, block, { capture:true, passive:false });
+    for (const t of ['touchmove']) box.addEventListener(t, block, { capture:true, passive:false });
+    addEventListener('pointermove', e => this.move(e)); addEventListener('pointerup', e => this.up(e)); addEventListener('pointercancel', e => this.cancel(e));
+    addEventListener('keydown', e => { if (e.key === 'Escape') this.arm(null); if ((e.key === 'Delete' || e.key === 'Backspace') && this.sel) this.remove(); });
+  }
+  attachLow(series) { this.low = series.map(s => { const l = new DrawLayer(this, false); s.attachPrimitive(l); return l; }); }
+  redraw() { this.top.update?.(); this.low.forEach(l => l.update?.()); }
+  /* تحويل بين الوقت/السعر والشاشة */
+  x(time) {
+    const B = this.v.bars, n = B.length; if (!n) return null;
+    let i; if (time < B[0].time) i = (time - B[0].time) / this.v.tf.sec;
+    else if (time > B[n - 1].time) { const p = periodNext(this.v.tf, B[n - 1].time); i = n - 1 + (time < p ? 0 : (time - B[n - 1].time) / this.v.tf.sec); }
+    else { let a = 0, z = n - 1; while (a < z) { const m = (a + z + 1) >> 1; if (B[m].time <= time) a = m; else z = m - 1; } i = a; }
+    return this.v.chart.timeScale().logicalToCoordinate(Math.round(i));
+  }
+  y(price) { return this.v.candles.priceToCoordinate(price); }
+  at(px, py) {
+    const B = this.v.bars, n = B.length, i = Math.round(this.v.chart.timeScale().coordinateToLogical(px)), b = B[i];
+    const time = b ? b.time : i < 0 ? B[0].time + i * this.v.tf.sec : B[n - 1].time + (i - n + 1) * this.v.tf.sec;
+    let price = this.v.candles.coordinateToPrice(py);
+    if (this.magnet && b) { // يلتصق بقمة أو قاع أو افتتاح أو إغلاق الشمعة إذا كان قريباً
+      let best = 16; for (const k of PRICE_KEYS) { const d = Math.abs(this.y(b[k]) - py); if (d < best) { best = d; price = b[k]; } }
+    }
+    return { time, price };
+  }
+  pos(e) {
+    const r = this.box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    const P = this.v.chart.panes(); let edge = 0, top = 0, all = 0; for (const p of P) { all = top + p.getHeight(); if (p !== P.at(-1) && Math.abs(y - all) < 5) edge = 1; top = all + 1; }
+    return { x, y, pane: !edge && x >= 0 && x < this.v.chart.timeScale().width() && y >= 0 && y < all, inside: x >= 0 && x < this.v.chart.timeScale().width() && y >= 0 && y < this.v.chart.panes()[0].getHeight() };
+  }
+  /* اللمس */
+  hit(x, y) { // أقرب رسم للإصبع: { d, part } و part = رقم النقطة أو 'body'
+    let best = null; const seen = (d, part, dist) => { if (!best || dist < best.dist) best = { d, part, dist }; };
+    for (const d of this.list) {
+      const P = d.p.map(q => ({ x:this.x(q.time), y:this.y(q.price) })), chosen = d === this.sel;
+      if (d.type === 'vert') { const k = Math.abs(P[0].x - x); if (k < 14) seen(d, 0, k); continue; }
+      if (chosen) P.forEach((q, i) => { const k = Math.hypot(q.x - x, q.y - y); if (k < 26) seen(d, i, k - 30); });
+      if (d.type === 'line') { const [a, b] = P, L = (b.x - a.x) ** 2 + (b.y - a.y) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - a.x) * (b.x - a.x) + (y - a.y) * (b.y - a.y)) / L)), k = Math.hypot(a.x + t * (b.x - a.x) - x, a.y + t * (b.y - a.y) - y); if (k < 14) seen(d, 'body', k); }
+      else { const lo = Math.min(P[0].x, P[1].x) - 8, hi = Math.max(P[0].x, P[1].x) + 8; if (x >= lo && x <= hi) for (const f of FIB) { const k = Math.abs(P[1].y + (P[0].y - P[1].y) * f - y); if (k < 10) seen(d, 'body', k); } }
+    }
+    return best;
+  }
+  down(e) {
+    if (e.button > 0 || !this.v.bars?.length || e.target.closest?.('a')) return;
+    this.glide = 0;
+    if (this.act) { const a = this.act; if (a.pan) this.act = { id:-1, multi:true, ids:[a.id, e.pointerId] }; else if (!a.own) { this.freeEnd(false); a.multi = true; } return; } // إصبع ثانٍ: التكبير للمكتبة
+    const m = this.pos(e); if (!e.target.closest('#chart')) return;
+    if (this.tool && m.inside) {
+      this.act = { id:e.pointerId, own:true, m };
+      if (this.live) { this.live.p[1] = this.at(m.x, m.y); } // النقطة الثانية
+      else { const q = this.at(m.x, m.y); this.live = { type:this.tool, p:TOOLS[this.tool] === 2 ? [q, { ...q }] : [q] }; this.act.first = true; }
+      return this.redraw();
+    }
+    const h = m.inside ? this.hit(m.x, m.y) : null;
+    if (h && h.d === this.sel) { this.act = { id:e.pointerId, own:true, m, h, from:h.d.p.map(q => ({ ...q })), px:h.d.p.map(q => ({ x:this.x(q.time), y:this.y(q.price) })) }; return; }
+    if (e.pointerType === 'touch') { if (m.pane) this.panStart(e, m, h); return; }
+    if (!m.inside) return;
+    this.act = { id:e.pointerId, own:false, m, h }; this.freeStart();
+  }
+  /* حركة الإصبع: الشمعة تبقى تحت الإصبع بالبكسل. ضغطة مطوّلة = مؤشر القراءة، ولمسة = إخفاؤه */
+  panStart(e, m, h) {
+    const ts = this.v.chart.timeScale(), s = this.v.candles.priceScale(), H = this.v.chart.panes()[0].getHeight();
+    const a = this.act = { id:e.pointerId, own:true, pan:true, m, h, pos0:ts.scrollPosition(), gap:ts.options().barSpacing, auto:s.options().autoScale, r0:s.getVisibleRange(),
+      ppx:(this.v.candles.coordinateToPrice(0) - this.v.candles.coordinateToPrice(H)) / H, trail:[], cross:this.cross && { ...this.cross } };
+    if (!this.cross && m.inside) a.hold = setTimeout(() => { if (this.act === a && !a.moved) { this.crossAt(m.x, m.y); a.cross = { ...this.cross }; a.held = true; } }, 450);
+  }
+  panMove(a, dx, dy, t) {
+    if (a.cross) return this.crossAt(a.cross.x + dx, a.cross.y + dy);
+    clearTimeout(a.hold); a.trail.push([t, dx]); if (a.trail.length > 6) a.trail.shift();
+    this.v.chart.timeScale().scrollToPosition(a.pos0 - dx / a.gap, false);
+    if (!a.vert && a.m.inside && a.r0 && (!a.auto || (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * .35))) a.vert = true;
+    if (a.vert) { const k = dy * a.ppx; this.v.candles.priceScale().setVisibleRange({ from:a.r0.from + k, to:a.r0.to + k }); }
+  }
+  panEnd(a, tap) {
+    clearTimeout(a.hold);
+    if (tap && !a.held) { if (this.cross) this.crossOff(); else if (this.sel || a.h) { this.sel = a.h?.d ?? null; this.changed(false); } }
+    if (a.cross || tap) return;
+    if (a.vert) this.keepVisible();
+    this.v.on.auto(this.v.candles.priceScale().options().autoScale);
+    const T = a.trail, p = T[0], q = T.at(-1); let v = q && performance.now() - q[0] < 60 && q[0] > p[0] ? (q[1] - p[1]) / (q[0] - p[0]) : 0; // بكسل/مللي ثانية
+    if (Math.abs(v) < .25 || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    v = Math.max(-3, Math.min(3, v)); const id = this.glide = Math.random(), ts = this.v.chart.timeScale(); let last = performance.now(); // انزلاق قصير بعد رفع الإصبع
+    const step = now => { if (this.glide !== id) return; const dt = Math.min(40, now - last); last = now; ts.scrollToPosition(ts.scrollPosition() - v * dt / a.gap, false); v *= .996 ** dt; if (Math.abs(v) > .03) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  crossAt(x, y) {
+    const W = this.v.chart.timeScale().width(), H = this.v.chart.panes()[0].getHeight(); x = Math.max(0, Math.min(W - 1, x)); y = Math.max(0, Math.min(H - 1, y));
+    this.cross = { x, y }; const n = this.v.bars.length, i = Math.max(0, Math.min(n - 1, Math.round(this.v.chart.timeScale().coordinateToLogical(x)))), t = this.v.t(this.v.bars[i]);
+    this.v.chart.setCrosshairPosition(this.v.candles.coordinateToPrice(y), t, this.v.candles); this.v.hover = t; this.v.legend();
+  }
+  crossOff() { this.cross = null; this.v.chart.clearCrosshairPosition(); this.v.hover = null; this.v.legend(); }
+  move(e) {
+    const a = this.act; if (!a || e.pointerId !== a.id) return;
+    const m = this.pos(e), dx = m.x - a.m.x, dy = m.y - a.m.y; if (Math.hypot(dx, dy) > (a.pan ? 3 : 6)) a.moved = true;
+    if (!a.own || !a.moved) return; if (a.pan) return this.panMove(a, dx, dy, performance.now());
+    const x = Math.max(0, Math.min(m.x, this.v.chart.timeScale().width() - 1)), y = Math.max(0, Math.min(m.y, this.v.chart.panes()[0].getHeight() - 1));
+    if (a.h) { // تحريك رسم موجود
+      const d = a.h.d;
+      if (a.h.part === 'body') { const keep = this.magnet; this.magnet = false; d.p = a.px.map(q => this.at(q.x + dx, q.y + dy)); this.magnet = keep; }
+      else d.p[a.h.part] = this.at(a.px[a.h.part].x + dx, a.px[a.h.part].y + dy);
+    } else if (this.live) this.live.p[this.live.p.length - 1] = this.at(x, y);
+    this.redraw();
+  }
+  up(e) {
+    const a = this.act; if (a?.ids) { a.ids = a.ids.filter(i => i !== e.pointerId); if (!a.ids.length) this.act = null; return; }
+    if (!a || e.pointerId !== a.id) return; this.act = null;
+    if (a.pan) return this.panEnd(a, !a.moved);
+    if (!a.own) {
+      this.freeEnd(a.moved && !a.multi);
+      if (!a.moved && !a.multi && (this.sel || a.h)) { this.sel = a.h?.d ?? null; this.changed(false); }
+      return;
+    }
+    if (a.h) return this.changed(true);
+    if (!this.live || (this.live.p.length === 2 && a.first && !a.moved)) return this.on(this); // لمسة أولى: ننتظر الثانية
+    this.list.push(this.live); this.sel = this.live; this.live = null; this.tool = null; this.changed(true);
+  }
+  cancel(e) { const a = this.act; if (a?.ids) return this.up(e); if (!a || e.pointerId !== a.id) return; this.act = null; if (a.pan) return clearTimeout(a.hold); if (!a.own) this.freeEnd(a.moved); else if (a.h) this.changed(true); }
+  /* الشموع تتبع الإصبع بنفس المسافة أفقياً وعمودياً، مثل TradingView */
+  freeStart() { const s = this.v.candles.priceScale(); this.wasAuto = s.options().autoScale; if (this.wasAuto) s.applyOptions({ autoScale:false }); }
+  freeEnd(moved) {
+    const s = this.v.candles.priceScale(); if (this.wasAuto && !moved) s.applyOptions({ autoScale:true });
+    this.wasAuto = false; if (moved) this.keepVisible(); this.v.on.auto(s.options().autoScale);
+  }
+  keepVisible() { // إذا اختفت الشموع كلها عن الشاشة نعيد الضبط التلقائي
+    const r = this.v.chart.timeScale().getVisibleLogicalRange(), h = this.v.chart.panes()[0].getHeight(); if (!r) return;
+    const B = this.v.bars.slice(Math.max(0, Math.floor(r.from)), Math.max(0, Math.ceil(r.to) + 1)); if (!B.length) return;
+    const top = this.y(Math.max(...B.map(b => b.high))), bot = this.y(Math.min(...B.map(b => b.low)));
+    if (bot < 30 || top > h - 30) this.v.candles.priceScale().applyOptions({ autoScale:true });
+  }
+  /* أوامر */
+  arm(tool) { if (this.cross) this.crossOff(); this.tool = this.tool === tool ? null : tool; this.live = null; this.sel = null; this.changed(false); }
+  remove() { if (this.sel) { this.list = this.list.filter(d => d !== this.sel); this.sel = null; this.changed(true); } }
+  clear() { this.list = []; this.sel = this.live = this.tool = null; this.changed(true); }
+  load(id) { this.id = id; this.list = saved(store.get('draw.' + id, [])); this.sel = this.live = this.tool = this.act = null; this.glide = 0; if (this.cross) this.crossOff(); this.changed(false); }
+  changed(save) { if (save) store.set('draw.' + this.id, this.list); this.redraw(); this.on(this); }
+  /* الرسم */
+  axis() { return [...this.list, this.live].filter(d => d?.type === 'vert').map(d => ({ coordinate:() => this.x(d.p[0].time) ?? -99, text:() => stamp(d.p[0].time), textColor:() => '#101214', backColor:() => '#eceff1', visible:() => true, tickVisible:() => true })); }
+  paint(c, size, main) {
+    if (!this.v.bars?.length) return;
+    for (const d of [...this.list, this.live]) {
+      if (!d) continue; const on = d === this.sel || d === this.live, P = d.p.map(q => ({ x:this.x(q.time), y:main ? this.y(q.price) : 0 }));
+      if (P.some(q => q.x == null || q.y == null)) continue;
+      const seg = (x1, y1, x2, y2, color, w = 1.5) => { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
+      if (d.type === 'vert') { seg(P[0].x, 0, P[0].x, size.height, '#eceff1', on ? 2 : 1); if (main && on) this.knob(c, P[0].x, size.height / 2); continue; }
+      if (!main) continue;
+      const [a, b] = P;
+      if (d.type === 'line') seg(a.x, a.y, b.x, b.y, '#5b9cf6', on ? 2.5 : 2);
+      else {
+        const lo = Math.min(a.x, b.x), hi = Math.max(a.x, b.x, lo + 70); c.setLineDash([4, 4]); seg(a.x, a.y, b.x, b.y, '#6b757d', 1); c.setLineDash([]);
+        c.font = '11px system-ui,sans-serif'; c.textBaseline = 'bottom'; c.textAlign = 'left';
+        FIB.forEach((f, i) => { // 0 عند النقطة الثانية و1 عند الأولى، مثل TradingView
+          const y = b.y + (a.y - b.y) * f, price = d.p[1].price + (d.p[0].price - d.p[1].price) * f; seg(lo, y, hi, y, FIB_COLOR[i], on ? 1.5 : 1);
+          c.fillStyle = FIB_COLOR[i]; c.fillText(`${f} (${price.toFixed(this.v.digits)})`, Math.max(4, Math.min(lo + 3, size.width - 110)), y - 1);
+        });
+      }
+      if (on) P.forEach(q => this.knob(c, q.x, q.y));
+    }
+  }
+  knob(c, x, y) { c.fillStyle = '#101214'; c.strokeStyle = '#eceff1'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); c.stroke(); }
+}
+const saved = l => (Array.isArray(l) ? l : []).filter(d => TOOLS[d?.type] === d?.p?.length && d.p.every(q => Number.isFinite(q.time) && Number.isFinite(q.price)));
+const stamp = t => { const d = new Date(t * 1000), z = x => String(x).padStart(2, '0'); return `${z(d.getDate())}/${z(d.getMonth() + 1)} ${z(d.getHours())}:${z(d.getMinutes())}`; };
 
 /* ===== مدقق البيانات: مستقل، يقرأ فقط، ولا يصلح ولا يخفي ===== */
 const LOWER = { '1m':null, '5m':'1m', '15m':'5m', '30m':'15m', '1h':'15m', '4h':'1h', '1d':'4h', '1w':'1d', '1M':'1d' };
@@ -674,6 +887,7 @@ const state = {
 let feed = null, audit = null, report = [], frame = 0;
 const view = new ChartView($('chart'), {
   nearStart: () => feed?.older(),
+  auto: on => { $('auto').hidden = on; },
   away: v => { $('now').hidden = !v; },
   below: px => $('chart').parentNode.style.setProperty('--below', px + 'px'),
   legendHeight: () => $('legend').offsetHeight,
@@ -708,8 +922,9 @@ function open() {
   $('price').textContent = '—'; $('price').className = ''; $('legend').replaceChildren();
   document.title = 'Market Observer';
   document.querySelectorAll('#tfs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tf === tf.id));
-  view.setup(a, tf); view.away(); message(null);
-  if (!a.connector) { status('none'); return message('لا يوجد حجم حقيقي مجاني لهذا الأصل', a.why); }
+  $('cme').href = cmeUrl(a, tf); $('cme').setAttribute('aria-label', 'افتح ' + CME[a.id][1] + ' في CME');
+  view.setup(a, tf); draw.load(state.asset.id); view.away(); message(null);
+  if (!a.connector) { status('none'); message('لا يوجد حجم حقيقي مجاني لهذا الأصل', a.why); return $('msg').append(cmeLink(a, 'افتح عقد داو في CME')); }
   status('load');
   const f = feed = new Feed(a, tf, {
     reset(bars, keep) { if (f !== feed) return; $('wait').hidden = true; view.setData(bars, keep); showPrice(bars.at(-1)); },
@@ -733,6 +948,18 @@ function drawAudit() {
   show('تدقيق ' + state.asset.id + ' على ' + state.tf.label, ...rows, b); openAudit = true;
 }
 
+/* شريط الرسم */
+const draw = view.draw = new Drawings(view, $('chart'), d => {
+  for (const b of document.querySelectorAll('#tools2 [data-tool]')) b.setAttribute('aria-pressed', d.tool === b.dataset.tool);
+  $('del').disabled = !d.sel; $('clear').disabled = !d.list.length; $('magnet').setAttribute('aria-pressed', d.magnet);
+  $('hint').hidden = !d.tool; $('hint').textContent = d.tool === 'vert' ? 'المس مكان الخط، وحرّكه قبل أن ترفع إصبعك' : d.live ? 'المس النقطة الثانية' : 'المس النقطة الأولى، أو اسحب من الأولى إلى الثانية';
+});
+for (const b of document.querySelectorAll('#tools2 [data-tool]')) b.onclick = () => draw.arm(b.dataset.tool);
+$('magnet').onclick = () => { draw.magnet = !draw.magnet; draw.changed(false); };
+$('del').onclick = () => draw.remove();
+let sure = 0; $('clear').onclick = () => { if (Date.now() - sure < 3000) { draw.clear(); sure = 0; $('clear').textContent = 'مسح الكل'; } else { sure = Date.now(); $('clear').textContent = 'تأكيد؟'; setTimeout(() => $('clear').textContent = 'مسح الكل', 3000); } };
+$('pen').onclick = () => { const on = $('tools2').hidden; $('tools2').hidden = !on; $('pen').setAttribute('aria-pressed', on); if (!on) draw.arm(null); };
+$('auto').onclick = () => view.auto();
 $('now').onclick = () => view.toLatest();
 /* القوائم */
 TIMEFRAMES.forEach(t => { const b = el('button', '', t.label); b.dataset.tf = t.id; b.onclick = () => { if (t !== state.tf) { state.tf = t; open(); } }; $('tfs').append(b); });
@@ -744,13 +971,23 @@ const sheet = $('sheet');
 function show(title, ...nodes) { openAudit = false; $('sheetTitle').textContent = title; $('sheetBody').className = nodes[0]?.classList.contains('row') ? 'list' : ''; $('sheetBody').replaceChildren(...nodes); if (!sheet.open) sheet.showModal(); }
 $('close').onclick = () => sheet.close();
 sheet.onclick = e => { if (e.target === sheet) sheet.close(); };
-$('assetBtn').onclick = () => show('اختر الأصل', ...ASSETS.map(x => {
-  const a = pick(x), b = el('button', 'row'); b.setAttribute('aria-current', x === state.asset);
-  const l = el('span'); l.append(el('bdi', 'sym', a.id), el('small', '', a.name));
-  b.append(l, el('small', a.connector ? '' : 'down', a.source));
-  b.onclick = () => { sheet.close(); if (x !== state.asset) { state.asset = x; open(); } };
-  return b;
-}));
+function cmeLink(a, text) { const l = el('a', 'solid', text); l.href = cmeUrl(a, state.tf); l.target = '_blank'; l.rel = 'noopener'; return l; }
+let listCme = false; // أي القائمتين معروضة
+function drawAssets() {
+  const tabs = el('div', 'tabs');
+  for (const [on, t] of [[false, 'مباشر هنا'], [true, 'عقود CME']]) { const b = el('button', '', t); b.setAttribute('aria-pressed', listCme === on); b.onclick = () => { listCme = on; drawAssets(); }; tabs.append(b); }
+  const rows = ASSETS.map(x => {
+    const a = pick(x), b = el(listCme ? 'a' : 'button', 'row'), l = el('span'); b.setAttribute('aria-current', x === state.asset);
+    l.append(el('bdi', 'sym', listCme ? CME[x.id][0].split(':')[1] : a.id), el('small', '', listCme ? CME[x.id][1] : a.name));
+    b.append(l, el('small', listCme || a.connector ? '' : 'down', listCme ? 'TradingView ↗' : a.source));
+    if (listCme) { b.href = cmeUrl(x, state.tf); b.target = '_blank'; b.rel = 'noopener'; b.onclick = () => sheet.close(); }
+    else b.onclick = () => { sheet.close(); if (x !== state.asset) { state.asset = x; open(); } };
+    return b;
+  });
+  show('اختر الأصل', ...rows); $('sheetBody').prepend(tabs);
+  if (listCme) $('sheetBody').append(el('p', 'note', 'حجم CME الحقيقي. يفتح على فريمك الحالي في TradingView، متأخراً 10 دقائق في الحساب المجاني.'));
+}
+$('assetBtn').onclick = drawAssets;
 $('srcBtn').onclick = () => {
   const a = pick(state.asset), dl = el('dl'), add = (k, v) => dl.append(el('dt', '', k), el('dd', '', v));
   add('المصدر', a.source);
