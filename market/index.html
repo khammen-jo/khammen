@@ -461,7 +461,9 @@ const CMEX = { // root = رمز العقد، digits = خانات السعر
 };
 const cmeAsset = a => { const [root, digits] = CMEX[a.id]; return { id:a.id, connector:'cme', symbol:root, root, digits, unit:'عقد', name:CME[a.id][1], source:'CME',
   scope:'حجم العقود المنفذة فعلاً في بورصة CME Group للعقد الأقرب فقط.' }; };
-const keys = { mem:{}, get(k) { return this.mem[k] ?? store.get('key.' + k, ''); }, set(k, v) { this.mem[k] = v; store.set('key.' + k, v); } };
+/* زر النسخ عند المزود ينسخ أمر curl كاملاً: نأخذ منه المفتاح وحده */
+const cleanKey = v => { v = String(v ?? '').trim(); return (v.match(/sk_live_\w+/) ?? [])[0] ?? (v.match(/Bearer\s+([^\s"'”]+)/i) ?? [])[1] ?? v; };
+const keys = { mem:{}, get(k) { return cleanKey(this.mem[k] ?? store.get('key.' + k, '')); }, set(k, v) { this.mem[k] = v; store.set('key.' + k, v); } };
 function etShift(t) { // فرق نيويورك عن UTC بالثواني، مع التوقيت الصيفي
   const y = new Date(t * 1000).getUTCFullYear(), sun = (m, n) => { const d = new Date(Date.UTC(y, m, 1)).getUTCDay(); return Date.UTC(y, m, 1 + (7 - d) % 7 + 7 * (n - 1)) / 1000; };
   return t >= sun(2, 2) + 7 * 3600 && t < sun(10, 1) + 6 * 3600 ? 14400 : 18000;
@@ -1093,7 +1095,7 @@ function keyForm(error) { // المفتاح يكتبه صاحبه هنا ويب�
   const a = field('kTick', 'tick', '1. tickstream (الأهم)', 'صفقات CME متأخرة 15 دقيقة، لآخر الساعات والأيام.', out('احصل على مفتاح مجاني ↗', 'https://tick-stream.xyz/signup'));
   const b = field('kHist', 'hist', '2. Massive (اختياري)', 'تاريخ أطول للفريمات الكبيرة. وحده يكون متأخراً 8 ساعات.', out('احصل على مفتاح Futures Basic ↗', 'https://massive.com/dashboard/signup'));
   const err = el('p', 'down', error ?? ''), save = el('button', 'solid', 'احفظ واعرض'), tv = out('أو افتح العقد في TradingView ↗', cmeUrl(state.asset, state.tf));
-  save.onclick = () => { if (a.value.trim()) keys.set('tick', a.value.trim()); if (b.value.trim()) keys.set('hist', b.value.trim()); if (!keys.get('tick') && !keys.get('hist')) return err.textContent = 'الصق مفتاحاً واحداً على الأقل.'; cme.bars = {}; open(); };
+  save.onclick = () => { if (a.value.trim()) keys.set('tick', cleanKey(a.value)); if (b.value.trim()) keys.set('hist', cleanKey(b.value)); if (!keys.get('tick') && !keys.get('hist')) return err.textContent = 'الصق مفتاحاً واحداً على الأقل.'; cme.bars = {}; open(); };
   box.append(err, save); if (keys.get('tick') || keys.get('hist')) { const d = el('button', 'link', 'احذف المفاتيح من هذا الهاتف'); d.onclick = () => { keys.set('tick', ''); keys.set('hist', ''); keyForm(); }; box.append(d); }
   box.append(tv); $('msg').append(box);
 }
