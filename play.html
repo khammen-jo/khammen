@@ -31,6 +31,8 @@
 #rx{display:flex;justify-content:center;gap:8px;grid-gap:8px;margin:4px 0 18px}#rx[hidden]{display:none}#rx button{width:46px;height:46px;min-height:46px;margin:0;padding:0;font-size:23px;border-radius:50%;background:rgba(255,255,255,.14);--d:rgba(0,0,0,.35)}.rxp{position:fixed;bottom:70px;z-index:40;font-size:46px;line-height:1;text-align:center;pointer-events:none;animation:rxp 2.3s ease-out forwards}.rxp small{display:block;font:700 12px/1.6 system-ui;color:#fff;background:rgba(0,0,0,.55);border-radius:8px;padding:0 7px;margin-top:3px}@keyframes rxp{0%{transform:scale(.3);opacity:0}12%{transform:scale(1.15);opacity:1}100%{transform:translateY(-58vh) scale(1);opacity:0}}
 .art{display:block;width:100%;max-width:min(100%,56vh);margin:8px auto;aspect-ratio:1;border-radius:14px;background:#fff;border:2px solid rgba(23,48,47,.2)}#dr{touch-action:none}.inks{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;grid-gap:6px;margin:8px 0}.inks button{margin:0;min-height:38px;height:38px;padding:0;border-radius:10px;border:3px solid transparent}.inks button[aria-pressed=true]{border-color:#ffd166;outline:2px solid #17302f}.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;grid-gap:6px}.tools button{margin:0 0 6px;padding:8px 2px;min-height:44px;font-size:13px}.tools.two{grid-template-columns:1fr 1fr}.tools.two button{font-size:20px}.tools.two button:only-child{grid-column:1/-1}.pgx{margin:10px 0;text-align:start}.pgx small{color:#17706e;font-weight:700}.pgx p{margin:3px 0 0;background:#17302f;color:#fff;border-radius:14px;padding:10px 14px;font-size:20px;font-weight:700;overflow-wrap:anywhere}.pgx.new{animation:tpop .5s}#lf.bad input{border-color:#c23f19;animation:shk .3s}#lw{min-height:24px;color:#b02a12;font-weight:700}.md .opts button small{display:block}
 .ngt{background:#17302f;color:#fff;border-radius:16px;padding:10px 14px;margin:12px 0}.ngt b{display:block;color:#ffd166;margin-bottom:4px}.ngt span{display:inline-block;margin:3px 7px;font-weight:700}.ngt em{font-style:normal;color:#ffd166}
+.mfc .top{padding-inline-start:34px}.mfc.nt{background:linear-gradient(180deg,#141033,#2a2140);color:#f3eefc}.mfc.nt .muted{color:#bfb4de}.mfc.dawn{background:linear-gradient(180deg,#ffe2b8,#fff8ec)}.mbig{font-size:72px;line-height:1.2}.mg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;grid-gap:8px;margin:10px 0}.mg button{margin:0 0 3px;padding:8px 4px;min-height:86px;background:#efe8d8;color:#17302f;--d:#cbbf9f;border-radius:14px;border:3px solid transparent}.mg i{display:block;font:normal 30px/1.2 system-ui}.mg b{display:block;font-size:14px;line-height:1.25;overflow-wrap:anywhere}.mg small{display:block;font-size:11.5px;opacity:.85}.mg em{display:block;font:700 11px/1.3 system-ui;color:#fff;background:#b3203f;border-radius:6px;margin-top:3px;padding:1px 3px}.mg button:disabled{opacity:1;filter:none}.mg .dd{opacity:.45!important;box-shadow:none}.mg .on{border-color:#e4572e;background:#ffd166}.mg .me b::after{content:" (أنت)";font-weight:400}.nt .mg button{background:#3b3160;color:#fff;--d:#1a1433}.nt .mg .on{background:#b3203f;border-color:#ffd166}
+.mrole{background:#17302f;color:#fff;--d:#081514;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-size:15px}.mrole.big{min-height:210px;font-size:64px;line-height:1.2;background:linear-gradient(160deg,#4a3a7a,#1d1636)}.mrole b{display:block;font-size:22px}.mrole:not(.big) .fr b{display:inline;font-size:16px;margin-inline-start:6px}.mrole small{display:block;font-size:14px;font-weight:400;line-height:1.5;padding:0 10px}.mrole .fr,.mrole.sh .bk{display:none}.mrole.sh .fr{display:block}.mres{font-weight:800;font-size:19px;border-radius:12px;padding:8px;color:#fff;margin:8px 0}.mres.ok{background:#1b7a43}.mres.bad{background:#b3203f}.mv span,.mn span{display:block;padding:5px 0;border-top:1px solid rgba(128,128,128,.3)}.mv.end{font-weight:700}.mn{margin-top:8px}.mn summary{cursor:pointer;font-weight:700;padding:8px}
 .tg{display:inline-block;background:#17302f;color:#ffd166;border-radius:10px;padding:4px 12px;font-weight:800;font-size:15px}.emo{font-size:58px;line-height:1.3;margin-top:6px}#tnb{width:auto;padding:10px 26px;font-size:19px}
 </style>
 </head>
@@ -40,9 +42,9 @@
 <script src="lang2.js?v=39"></script>
 <script src="ui.js?v=32"></script>
 <script src="snd.js?v=37"></script>
-<script src="voice.js?v=39"></script>
+<script src="voice.js?v=40"></script>
 <script src="content.js?v=17"></script>
-<script src="games.js?v=39"></script>
+<script src="games.js?v=40"></script>
 <script src="data.js?v=17"></script>
 <script src="places.js?v=8"></script>
 <script src="quiz.js?v=18"></script>
@@ -50,7 +52,8 @@
 <script src="fastq.js?v=34"></script>
 <script src="bomb.js?v=37"></script>
 <script src="ten.js?v=36"></script>
-<script src="chain.js?v=39"></script>
+<script src="chain.js?v=40"></script>
+<script src="mafia.js?v=40"></script>
 <script src="cats.js?v=34"></script>
 <script>
 const $ = id => document.getElementById(id), V = $("view");
@@ -81,11 +84,11 @@ const NR = [3, 5, 8, 10, 15, 20, 30, 50], NS = [10, 15, 20, 30, 45, 60, 75, 90, 
 const cfg = k => { const c = load("cfg-" + k) || {}, g = GAMES[k] || {}; return {r: NR.includes(c.r) ? c.r : g.rounds || 0, s: g.secs ? NS.includes(c.s) ? c.s : g.secs : 0}; };
 function cfgUI(k, one) {
   if (GAMES[k].nocfg) return ""; const g = GAMES[k], c = cfg(k), opt = (l, v, u) => [...new Set([...l, v])].sort((a, b) => a - b).map(x => `<option value="${x}"${x === v ? " selected" : ""}>${x ? x + u : "تلقائي"}</option>`).join("");
-  const a = one && k === "hilo" ? "" : `<label>${["stop", "draw", "odd", "bomb", "ten"].includes(k) ? "عدد الجولات" : "عدد الأسئلة"}<select data-cf="r">${opt(k === "draw" || k === "cats" ? [0, ...NR] : NR, c.r, "")}</select></label>`, b = g.secs ? `<label>${k === "bomb" ? "أطول فتيل" : k === "ten" ? "وقت الدور" : k === "stop" || k === "draw" ? "وقت الجولة" : "وقت السؤال"}<select data-cf="s">${opt(NS, c.s, " ث")}</select></label>` : "";
+  const a = one && k === "hilo" || k === "mafia" ? "" : `<label>${["stop", "draw", "odd", "bomb", "ten"].includes(k) ? "عدد الجولات" : "عدد الأسئلة"}<select data-cf="r">${opt(k === "draw" || k === "cats" ? [0, ...NR] : NR, c.r, "")}</select></label>`, b = g.secs ? `<label>${k === "mafia" ? "وقت النقاش" : k === "bomb" ? "أطول فتيل" : k === "ten" ? "وقت الدور" : k === "stop" || k === "draw" ? "وقت الجولة" : "وقت السؤال"}<select data-cf="s">${opt(NS, c.s, " ث")}</select></label>` : "";
   return `<div class="cfg">${a}${b}</div>`;
 }
 function cfgBind(k, f) { V.querySelectorAll("[data-cf]").forEach(x => x.onchange = () => { const c = load("cfg-" + k) || {}; c[x.dataset.cf] = +x.value; keep("cfg-" + k, c); if (f) f(); }); }
-const cfgTxt = c => c ? [c.r ? "الجولات: " + c.r : "", c.s ? (S && S.game === "bomb" ? "أطول فتيل: " : "الوقت: ") + c.s : ""].filter(Boolean).map(x => `<span>${x}</span>`).join(" ") : "";
+const cfgTxt = c => c ? [c.r ? "الجولات: " + c.r : "", c.s ? (S && S.game === "mafia" ? "وقت النقاش: " : S && S.game === "bomb" ? "أطول فتيل: " : "الوقت: ") + c.s : ""].filter(Boolean).map(x => `<span>${x}</span>`).join(" ") : "";
 
 // ====== الصفحة الأولى لكل لعبة ======
 const how = g => `<ol class="how">${g.how.map(h => `<li>${h}</li>`).join("")}</ol>`;
@@ -441,7 +444,7 @@ function fastView(s, me) {
   if (rev) { const f = s.players.filter(p => p.ms).sort((a, b) => a.ms - b.ms)[0]; $("ff").className = ""; if (isNew) $("g").value = ""; $("fw").innerHTML = `<div id="fa">${esc(C(r.w, r.kd))}${solo ? "" : `<small>${f ? `⚡ ${tr("الأسرع")}: ${esc(f.name)}، ${secs(f.ms)}` : tr("ما حدا عرفها 😅")}</small>`}</div>`; }
   if ($("list")) $("list").innerHTML = list(s);
 }
-setInterval(() => { const c = $("clock2"); if (c && S && ["fast", "cats", "bomb", "ten", "phone", "lie"].includes(S.game)) { const l = Math.max(0, Math.ceil((fastNx - Date.now()) / 1000)); c.textContent = l ? "▶ " + l : ""; if (S.phase === "ready" && l && l <= 3 && l !== c.l) { c.l = l; Snd.play("tick", l); } } }, 200);
+setInterval(() => { const c = $("clock2"); if (c && S && ["fast", "cats", "bomb", "ten", "phone", "lie", "mafia"].includes(S.game)) { const l = Math.max(0, Math.ceil((fastNx - Date.now()) / 1000)); c.textContent = l ? "▶ " + l : ""; if (S.phase === "ready" && l && l <= 3 && l !== c.l) { c.l = l; Snd.play("tick", l); } } }, 200);
 const wait = t => `<p class="muted">${t}</p>`;
 function render(s) {
   S = s; endAt = Date.now() + s.left; const me = s.players.find(p => p.id === myId) || {}, g = GAMES[s.game], r = s.r, k = s.game;
@@ -459,7 +462,7 @@ function render(s) {
   else if (s.phase === "end") {
     const w = s.players.slice().sort((a, b) => b.score - a.score)[0];
     h = solo || alone ? `<div class="big-ic">${g.i}</div><p class="muted">نتيجتك</p><div class="price">${me.score} ${PT(k)}</div>${s.best ? `<p class="dbl">${s.best}</p>` : ""}` : `<div class="big-ic">🏆</div><h2>${w.score > 0 ? (k === "who" ? "نجم السهرة" : "الفائز") + ": " + esc(s.pub ? Dict.nick(w.name) : w.name) : "لا أحد ربح هذه المرة 😅"}</h2>`;
-    if (TG(k)) h = Bomb.over(s).h; h += solo ? "" : Night.html(s);
+    if (TG(k)) h = Bomb.over(s).h; if (k === "mafia") h = Mafia.over(s); h += solo ? "" : Night.html(s);
     h += s.pub ? wait("لعبة جديدة بعد لحظات...") : (isHost ? `<button id="go">العب مرة ثانية</button>` : wait("صاحب الغرفة يستطيع بدء لعبة جديدة")) + (isHost && !solo ? `<button id="lob" class="alt">لعبة ثانية بنفس الغرفة</button>` : ""); h += `<button id="shr" class="alt">أخبر أصحابك</button><button id="out" class="alt">كل الألعاب</button>`;
   }
   else if (!r.in) h = top + `<p class="q">دخلت في منتصف الجولة</p>` + wait("ستلعب من الجولة القادمة");
@@ -506,7 +509,7 @@ function fx(s, me) {
     if (["rather", "who"].includes(s.game)) return Snd.play("claps", 0, 14);
     if (me.pts > 0) Snd.play(me.pts >= 90 ? "zaghrouta" : "claps", 0, 16); else Snd.play("lose");
   }
-  if (s.phase === "end") { const m = Math.max(...s.players.map(p => p.score)); if (TG(s.game) ? Bomb.over(s).me : solo ? s.best || me.score > 0 : me.score === m) { Snd.play("champion"); confetti(); } else Snd.play("reveal"); }
+  if (s.phase === "end") { const m = Math.max(...s.players.map(p => p.score)); if (s.game === "mafia" ? Mafia.won(s) : TG(s.game) ? Bomb.over(s).me : solo ? s.best || me.score > 0 : me.score === m) { Snd.play("champion"); confetti(); } else Snd.play("reveal"); }
 }
 const link = () => location.origin + location.pathname + "#" + code;
 function lobby(s) {
