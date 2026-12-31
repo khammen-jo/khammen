@@ -11,12 +11,12 @@ const Surf = (() => {
   }
   const cap = v => v < -1.4 ? -1.4 : v > 1.4 ? 1.4 : v;
   // بيئة الغرفة: صورة مكعبة صغيرة تُلتقط مرة عند دخول الغرفة، لا كل لقطة
-  const U = {eMap: {value: null}, ePos: {value: null}, eMin: {value: null}, eMax: {value: null}, eK: {value: 0}, grade: {value: 1}};
+  const U = {eMap: {value: null}, ePos: {value: null}, eMin: {value: null}, eMax: {value: null}, eK: {value: 0}, grade: {value: 1}, who: {value: null}};
   function lit(m, o) {   // o: gr حبيبات، gk تكرارها، nm خريطة، nk عمق، rough، tier
     m.onBeforeCompile = q => {
       Object.assign(q.uniforms, U, {gr: {value: o.gr}, gk: {value: o.gk}, gl: m.gl = m.gl || {value: 0}, nmp: {value: o.nm || null}, rgh: {value: o.rough}, rk: {value: o.refl == null ? 1 : o.refl}});
       const T = o.tier, NM = T > 1 && o.nm;
-      if (T) q.vertexShader = "attribute vec3 ld;\n" + (o.mr ? "attribute vec2 mr;\n" : "") + "varying vec3 vN2; varying vec3 vP2; varying vec3 vL2; varying vec2 vM2;\n" + q.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>\nvN2 = mat3(modelMatrix) * normal; vP2 = (modelMatrix * vec4(position, 1.)).xyz; vL2 = ld; vM2 = ${o.mr ? "mr" : "vec2(-1., 0.)"};`);
+      if (T) q.vertexShader = "attribute vec3 ld;\n" + (o.sway ? "uniform vec3 who;\n" : "") + (o.mr ? "attribute vec2 mr;\n" : "") + "varying vec3 vN2; varying vec3 vP2; varying vec3 vL2; varying vec2 vM2;\n" + q.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>\n${o.sway ? "{ vec3 dv = transformed - who; float dq = length(dv.xz), dk = max(0., 1. - dq / 1.5) * smoothstep(-.2, .5, transformed.y) * step(abs(dv.y), 2.6); transformed.xz += dv.xz / max(dq, .05) * dk * .42; transformed.y -= dk * .14; }" : ""}\nvN2 = mat3(modelMatrix) * normal; vP2 = (modelMatrix * vec4(position, 1.)).xyz; vL2 = ld; vM2 = ${o.mr ? "mr" : "vec2(-1., 0.)"};`);
       q.fragmentShader = q.fragmentShader.replace("#include <common>", `#include <common>
 uniform sampler2D gr; uniform float gk; uniform float gl; uniform float grade;
 ${T ? "uniform float rgh; uniform float rk; uniform samplerCube eMap; uniform vec3 ePos; uniform vec3 eMin; uniform vec3 eMax; uniform float eK; varying vec3 vN2; varying vec3 vP2; varying vec3 vL2; varying vec2 vM2;" : ""}
@@ -34,7 +34,7 @@ ${NM ? "uniform sampler2D nmp;" : ""}`).replace("#include <map_fragment>", "#inc
 }
 ` : "") + "outgoingLight = mix(outgoingLight, vec3(1.25, .5, .0) * .8, gl);\n#include <opaque_fragment>").replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\nif (grade > 0.) { vec3 g = clamp(gl_FragColor.rgb, 0., 1.); g = mix(vec3(dot(g, vec3(.3, .59, .11))), g, 1.1); gl_FragColor.rgb = mix(g, g * g * (3. - 2. * g), .2); }");
     };
-    m.customProgramCacheKey = () => "surf" + o.tier + (o.nm ? 1 : 0) + (o.mr ? 1 : 0); return m;
+    m.customProgramCacheKey = () => "surf" + o.tier + (o.nm ? 1 : 0) + (o.mr ? 1 : 0) + (o.sway ? 1 : 0); return m;
   }
   // غبار ناعم: رسمة واحدة لكل الجزيئات
   function dust(T, n) {
@@ -51,10 +51,14 @@ ${NM ? "uniform sampler2D nmp;" : ""}`).replace("#include <map_fragment>", "#inc
     let sum = 0, n = 0, skip = 20, base = 0, last = null, i = 0, stop = false;
     return {tick(ms) { if (stop || ms > 220 || skip-- > 0) return; sum += ms; if (++n < 55) return; const a = sum / n; sum = n = 0; if (a <= limit) { last = null; return; } if (last && a > base * .93 && a > 30 && a < 36.5) { last.undo && last.undo(); stop = true; return; } if (i >= steps.length) { stop = true; return; } base = a; last = steps[i++]; last.go(); skip = 30; }, done: () => stop};
   }
-  return {KIND, U, pack, lit, dust, pacer};
+  // إعدادات اللاعب: الجودة والاهتزاز، نفسها في اللعبتين
+  const opt = k => { try { return localStorage.getItem("kh-o-" + k) || ""; } catch (e) { return ""; } };
+  const optHtml = () => { const g = opt("gfx") || "auto", v = opt("hap") !== "0"; return `<div class="opt"><div role="group" aria-label="جودة الصورة">${[["auto", "تلقائي"], ["hi", "عالية"], ["lo", "خفيفة"]].map(q => `<button type="button" data-og="${q[0]}" aria-pressed="${g === q[0]}">${q[1]}</button>`).join("")}</div><button type="button" data-oh="1" aria-pressed="${v}">📳 اهتزاز</button></div>`; };
+  document.addEventListener("click", e => { const g = e.target.closest("[data-og]"), h = e.target.closest("[data-oh]"); try { if (g) { localStorage.setItem("kh-o-gfx", g.dataset.og); ["kh-gq3", "kh-cq"].forEach(k => localStorage.removeItem(k)); document.querySelectorAll("[data-og]").forEach(b => b.setAttribute("aria-pressed", b === g)); document.dispatchEvent(new Event("gfx")); } if (h) { const on = opt("hap") === "0"; localStorage.setItem("kh-o-hap", on ? "1" : "0"); h.setAttribute("aria-pressed", on); Hit.set(!on); if (on) Hit.shake(.8); } } catch (x) {} });
+  return {opt, optHtml, KIND, U, pack, lit, dust, pacer};
 })();
 const Hit = (() => {
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent); let lab = null, last = 0, off = false; try { off = localStorage.getItem("kh-nohap") === "1"; } catch (e) {}
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent); let lab = null, last = 0, off = false; try { off = localStorage.getItem("kh-o-hap") === "0"; } catch (e) {}
   // الآيفون بلا رقم للقوة: نقرة واحدة للخفيف وأكثر للقوي. لا يعمل على الإصدارات التي أوقفته
   const tap = () => { if (!lab) { lab = document.createElement("label"); lab.setAttribute("aria-hidden", "true"); lab.style.cssText = "position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"; const i = document.createElement("input"); i.type = "checkbox"; i.tabIndex = -1; i.setAttribute("switch", ""); lab.append(i); lab.addEventListener("click", e => e.stopPropagation()); document.body.append(lab); } const f = document.activeElement; lab.click(); if (f && f !== document.activeElement && f.focus) f.focus({preventScroll: true}); };
   function shake(s) {   // s من 0 إلى 1

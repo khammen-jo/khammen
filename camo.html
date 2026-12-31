@@ -53,6 +53,8 @@
 #zm{top:2px;bottom:auto}#tst{top:auto;bottom:12px}[data-m=place] #tst,[data-m=hunt] #tst,[data-m=look] #tst{bottom:auto;top:10px}
 #jmp{position:absolute;right:18px;bottom:22px;width:78px;height:78px;margin:0;padding:0;border-radius:50%;font-size:36px;line-height:1;background:#ffd166;color:#17302f;--d:#c9973a;touch-action:none}[data-m=hunt] #jmp{right:26px;bottom:126px;width:70px;height:70px}
 #arena,#arena *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}#arena button{touch-action:manipulation}#arena #fire,#arena #jmp{touch-action:none}
+.opt{display:flex;gap:8px;margin-top:12px;align-items:stretch}.opt>div{flex:1;display:flex;background:#efe8d8;border-radius:13px;padding:3px}.opt button{flex:1;margin:0;min-height:38px;padding:4px 6px;font-size:13px;box-shadow:none;background:transparent;color:#17302f;border-radius:10px;--d:transparent}.opt>button{flex:0 0 auto;width:auto;padding:4px 12px;background:#efe8d8}.opt button[aria-pressed=true]{background:#17302f;color:#fff}
+#box::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;opacity:var(--fear,0);transition:opacity .3s;background:radial-gradient(ellipse at center,transparent 45%,rgba(70,0,8,.72) 100%)}
 </style>
 </head>
 <body>
@@ -64,14 +66,14 @@
   <div id="ovl" hidden></div>
 </div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="lang2.js?v=30"></script>
-<script src="ui.js?v=14"></script>
-<script src="snd.js?v=31"></script>
+<script src="lang2.js?v=32"></script>
+<script src="ui.js?v=32"></script>
+<script src="snd.js?v=32"></script>
 <script src="voice.js?v=29"></script>
 <script src="qrcode.js?v=8"></script>
-<script src="surf.js?v=31"></script>
+<script src="surf.js?v=32"></script>
 <script src="scenes.js?v=26"></script>
-<script src="house.js?v=31"></script>
-<script src="camo.js?v=31"></script>
+<script src="house.js?v=32"></script>
+<script src="camo.js?v=32"></script>
 </body>
 </html>

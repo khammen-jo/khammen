@@ -18,7 +18,7 @@ const Exit = (() => {
   addEventListener("beforeunload", e => { if (active()) { e.preventDefault(); e.returnValue = ""; } });
   return {set: (a, n) => { active = a; note = n || note; }, ask};
 })();
-const buzz = p => { try { navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive && navigator.vibrate(p); } catch (e) {} };
+const buzz = p => { try { localStorage.getItem("kh-o-hap") !== "0" && navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive && navigator.vibrate(p); } catch (e) {} };
 document.addEventListener("pointerdown", e => { if (e.target.closest("button,.games a")) buzz(12); }, {passive: true});
 (() => {
   const bg = document.createElement("div"); bg.id = "bg"; bg.setAttribute("aria-hidden", "true"); bg.innerHTML = "<i></i><i></i><i></i><i></i>"; document.body.prepend(bg);

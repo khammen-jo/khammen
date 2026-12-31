@@ -26,7 +26,7 @@ const Snd = (() => {
     s.buffer = b; l.type = "bandpass"; l.frequency.value = f; g.gain.value = vol; s.connect(l).connect(g).connect(out); s.start(T);
   }
   // ضربات واقعية: جسم ثقيل + احتكاك القماش + فرقعة السطح. ضجيج واحد محفوظ بدل توليده كل مرة
-  let nb = null, lastHit = 0; const MATS = {wood: [420, 2.2], stone: [900, 1.3], grass: [260, .7], carpet: [200, .6], sand: [330, .7], asphalt: [760, 1.1], tile: [1500, 1.6]};
+  let nb = null, lastHit = 0, bedN = null; const MATS = {wood: [420, 2.2], stone: [900, 1.3], grass: [260, .7], carpet: [200, .6], sand: [330, .7], asphalt: [760, 1.1], tile: [1500, 1.6]};
   function grain(t, d, f, vol, q = .8, type = "bandpass") {
     if (!nb) { const n = c.sampleRate; nb = c.createBuffer(1, n, n); const x = nb.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; }
     const s = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain(), T = c.currentTime + t; s.buffer = nb; l.type = type; l.frequency.value = f; l.Q.value = q; g.gain.setValueAtTime(.0001, T); g.gain.linearRampToValueAtTime(vol, T + .003); g.gain.exponentialRampToValueAtTime(.0008, T + d); s.connect(l).connect(g).connect(out); s.start(T, Math.random() * .7, d + .02);
@@ -35,6 +35,14 @@ const Snd = (() => {
   const chord = (t, d, a, v) => a.forEach(f => tone(t, d, f, f, "sawtooth", v, 2600));
   const P = {
     hit(s = .5, m = "carpet", metal) { const n = c.currentTime; if (n - lastHit < .045) return; lastHit = n; const k = MATS[m] || MATS.carpet, v = Math.min(1, .3 + s * .75), r = .92 + Math.random() * .16; thud(0, .1 + s * .14, (150 + s * 60) * r, v * .95); grain(0, .05 + s * .05, 700 * r, v * .55, .6); grain(.008, .09 + s * .08, k[0] * r, v * .32 * k[1], .9); if (metal) { grain(0, .2, 2300 * r, v * .35, 7); thud(0, .16, 420 * r, v * .25); } },
+    // خلفية حية: جمهور يعلو مع الحماس، ومطر، وريح. حلقة واحدة هادئة تُغلق وحدها
+    bed(v, rain = 0, wind = 0) {
+      if (!bedN) { if (!v) return; grain(0, .02, 400, .0002); const mk = (f, q, t) => { const s = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain(); s.buffer = nb; s.loop = true; s.playbackRate.value = .7 + Math.random() * .5; l.type = t || "bandpass"; l.frequency.value = f; l.Q.value = q; g.gain.value = 0; s.connect(l).connect(g).connect(out); s.start(); return g.gain; }; bedN = {a: mk(520, .9), b: mk(1150, 1.4), r: mk(3800, .5), w: mk(260, 1.6), at: 0}; }
+      const T = c.currentTime; if (v && T - bedN.at < .2) return; bedN.at = T; const k = base ? 1 : .25, z = Math.sin(T * 1.7) * .15 + 1, set = (p, x) => p.setTargetAtTime(x, T, v ? .35 : .08); set(bedN.a, v * v * .16 * k * z); set(bedN.b, v * v * v * .13 * k); set(bedN.r, rain * v ? .05 * k : 0); set(bedN.w, wind * v ? .16 * k * z : 0);
+    },
+    heart(v = .5) { thud(0, .11, 74, .3 + v * .5); thud(.17, .13, 60, .22 + v * .4); },
+    // أصوات الغرف في لعبة الاختباء
+    room(k) { if (k === "garden") { const f = 2600 + Math.random() * 1500; for (let i = 0; i < 3; i++) tone(i * .11, .07, f * (1 + i * .06), f * 1.25, "sine", .035); } else if (k === "tile") { tone(0, .05, 1500 + Math.random() * 700, 620, "sine", .06); } else if (k === "wood") { grain(0, .16, 180 + Math.random() * 120, .1, 5); } else grain(0, .5, 240, .03, 1.2); },
     land(s = .4, m = "carpet") { const k = MATS[m] || MATS.carpet; thud(0, .12, 95 + s * 30, .25 + s * .5); grain(0, .1, k[0], (.12 + s * .28) * k[1], .7); },
     step(m = "carpet", v = 1) { const k = MATS[m] || MATS.carpet, r = .85 + Math.random() * .3; grain(0, .055, k[0] * r, .085 * k[1] * v, .8); thud(0, .05, 85 * r, .09 * v); },
     pop() { tone(0, .09, 320, 1050, "sine", .5); },
