@@ -41,11 +41,32 @@ const Voice = (() => {
   }
   // هل يدعم هذا الهاتف Opus في الاتجاهين؟
   const ENC = {codec: "opus", sampleRate: OPUS, numberOfChannels: 1, bitrate: 28000}, DEC = {codec: "opus", sampleRate: 48000, numberOfChannels: 1};
-  let opus = false; (async () => { try { const a = await AudioEncoder.isConfigSupported(ENC), b = await AudioDecoder.isConfigSupported(DEC); opus = !!(a.supported && b.supported); } catch (e) {} })();
+  let opus = false, wk = null;
+  // الترميز والفك في خيط مستقل: ثقل اللعبة لا يؤخر الصوت. المفكوك يذهب من هذا الخيط إلى السماعة مباشرة
+  function Codec(ENC, DEC) {
+    const L = new Map(); let enc = null, bag = [], ts = 0, bad = 0; const no = () => { if (++bad > 2) postMessage({no: 1}); };
+    (async () => { let ok = false; try { const a = await AudioEncoder.isConfigSupported(ENC), b = await AudioDecoder.isConfigSupported(DEC); ok = !!(a.supported && b.supported); } catch (e) {} postMessage({ok}); })();
+    const end = l => { if (l.end && l.n <= 0) { l.end = false; l.port.postMessage({e: 1}); } };
+    onmessage = ({data: m}) => {
+      if (m.port) return L.set(m.id, {port: m.port, dec: null, t: 0, n: 0, end: false}); const l = L.get(m.id);
+      if (m.bye) { if (l) { L.delete(m.id); try { l.dec.close(); } catch (e) {} l.port.close(); } return; }
+      if (m.stop) { try { enc.close(); } catch (e) {} enc = null; bag = []; return; }
+      if (m.end) { if (l) { l.end = true; end(l); setTimeout(() => { if (l.end) { l.n = 0; end(l); } }, 250); } return; }
+      try {
+        if (m.f) {
+          if (!enc || enc.state !== "configured") { bag = []; ts = 0; enc = new AudioEncoder({output: k => { const u = new Uint8Array(k.byteLength); k.copyTo(u); bag.push(u); if (bag.length < 3) return; const a = bag; bag = []; const o = new Uint8Array(a.reduce((s, x) => s + 2 + x.length, 0)); let i = 0; a.forEach(x => { o[i++] = x.length & 255; o[i++] = x.length >> 8; o.set(x, i); i += x.length; }); postMessage({o}, [o.buffer]); }, error: no}); enc.configure(ENC); }
+          const d = new AudioData({format: "f32-planar", sampleRate: ENC.sampleRate, numberOfFrames: m.f.length, numberOfChannels: 1, timestamp: ts, data: m.f}); ts += 60000; enc.encode(d); d.close(); return;
+        }
+        if (!l) return; l.end = false; if (!l.dec || l.dec.state !== "configured") { l.n = 0; l.dec = new AudioDecoder({output: a => { const f = new Float32Array(a.numberOfFrames), r = a.sampleRate; a.copyTo(f, {planeIndex: 0, format: "f32-planar"}); a.close(); l.n--; l.port.postMessage({f, r}, [f.buffer]); end(l); }, error: no}); l.dec.configure(DEC); }
+        const o = m.d; for (let i = 0; i + 2 <= o.length;) { const n = o[i] | o[i + 1] << 8; i += 2; if (!n || i + n > o.length) break; l.n++; l.dec.decode(new EncodedAudioChunk({type: "key", timestamp: l.t, duration: 20000, data: o.subarray(i, i + n)})); l.t += 20000; i += n; }
+      } catch (e) { no(); }
+    };
+  }
+  try { if (window.Worker && window.AudioWorkletNode) { wk = new Worker(URL.createObjectURL(new Blob([`(${Codec})(${JSON.stringify(ENC)}, ${JSON.stringify(DEC)})`], {type: "text/javascript"}))); wk.onmessage = ({data: m}) => { if ("ok" in m) opus = m.ok; else if (m.no) { opus = false; report(true); } else if (m.o && mic) emit("~o" + b64(m.o)); }; wk.onerror = () => { opus = false; }; } } catch (e) { wk = null; }
   // المايك: نقيس مستواه، ونجهّز قطعاً صغيرة للطريق الثاني
   let level = 0, peak = 0, openAt = 0, seq = 0, hot = 0, prev = [], probe = 0, needed = true, allOpus = false, floor = .004, talking = false;
   const mod = new WeakMap(), code1 = t => URL.createObjectURL(new Blob([t], {type: "text/javascript"}));
-  const load = c => { if (!mod.has(c)) mod.set(c, c.audioWorklet ? c.audioWorklet.addModule(code1("const Core=" + Core + ";registerProcessor('kh-mic',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(960);this.n=0}process(i){const f=i[0][0];if(f)for(let k=0;k<f.length;k++){this.b[this.n++]=f[k];if(this.n===960){this.port.postMessage(this.b,[this.b.buffer]);this.b=new Float32Array(960);this.n=0}}return true}});registerProcessor('kh-out',class extends AudioWorkletProcessor{constructor(){super();this.k=Core(sampleRate);this.port.onmessage=e=>{if(e.data===0)this.x=1;else this.k.put(e.data)}}process(i,o){this.k.pull(o[0][0]);for(let n=1;n<o[0].length;n++)o[0][n].set(o[0][0]);return !this.x}})")).then(() => true, () => false) : Promise.resolve(false)); return mod.get(c); };
+  const load = c => { if (!mod.has(c)) mod.set(c, c.audioWorklet ? c.audioWorklet.addModule(code1("const Core=" + Core + ";registerProcessor('kh-mic',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(960);this.n=0}process(i){const f=i[0][0];if(f)for(let k=0;k<f.length;k++){this.b[this.n++]=f[k];if(this.n===960){this.port.postMessage(this.b,[this.b.buffer]);this.b=new Float32Array(960);this.n=0}}return true}});registerProcessor('kh-out',class extends AudioWorkletProcessor{constructor(){super();this.k=Core(sampleRate);const g=e=>{const m=e.data;if(m===0)this.x=1;else if(m.port){m.port.onmessage=x=>{if(!this.y&&x.data.f){this.y=1;this.port.postMessage(1)}g(x)};this.q=m.port}else this.k.put(m)};this.port.onmessage=g}process(i,o){this.k.pull(o[0][0]);for(let n=1;n<o[0].length;n++)o[0][n].set(o[0][0]);return !this.x}})")).then(() => true, () => false) : Promise.resolve(false)); return mod.get(c); };
   async function listenMic() {
     const c = audio(); if (!c || !mic) return; const m = mic, src = c.createMediaStreamSource(mic), z = c.createGain(), hp = c.createBiquadFilter(), l1 = c.createBiquadFilter(), l2 = c.createBiquadFilter(); z.gain.value = 0; z.connect(c.destination); let node = null;
     // فلتر يزيل هدير الهواء والتمسيك، وفلتران يمنعان تشوه الحروف الحادة عند تصغير الصوت
@@ -63,16 +84,12 @@ const Voice = (() => {
     floor = level < floor ? floor * .8 + level * .2 : Math.min(.02, floor * 1.006 + 1e-6); if (level > Math.max(.0035, floor * 2.6)) hot = T() + 900;
     if (!needed) { prev = []; talking = false; return; }
     if (T() < hot) { talking = true; prev.forEach(p => code2(p, rate)); prev = []; return code2(f, rate); }
-    if (talking) { talking = false; for (let i = 0; i < f.length; i++) f[i] *= 1 - i / f.length; code2(f, rate); return emit("~e"); }
+    if (talking) { talking = false; for (let i = 0; i < f.length; i++) f[i] *= 1 - i / f.length; code2(f, rate); if (rate === OPUS) setTimeout(() => { if (!talking) emit("~e"); }, 120); else emit("~e"); return; }
     prev.push(f); if (prev.length > 2) prev.shift(); if (T() - probe > 2000) { probe = T(); emit(""); }   // الصمت لا يستهلك إنترنت
   }
   // كل رسالة 60 جزءاً من الألف: ثلاث قطع Opus، أو قطعة واحدة بالترميز البسيط
-  let enc = null, bag = [], ts = 0;
   function code2(f, rate) {
-    if (rate === OPUS) try {
-      if (!enc || enc.state !== "configured") { bag = []; ts = 0; enc = new AudioEncoder({output: k => { const u = new Uint8Array(k.byteLength); k.copyTo(u); bag.push(u); if (bag.length < 3) return; const a = bag; bag = []; const o = new Uint8Array(a.reduce((s, x) => s + 2 + x.length, 0)); let i = 0; a.forEach(x => { o[i++] = x.length & 255; o[i++] = x.length >> 8; o.set(x, i); i += x.length; }); emit("~o" + b64(o)); }, error: () => { opus = false; }}); enc.configure(ENC); }
-      const d = new AudioData({format: "f32-planar", sampleRate: OPUS, numberOfFrames: f.length, numberOfChannels: 1, timestamp: ts, data: f}); ts += 60000; enc.encode(d); d.close(); return;
-    } catch (e) { opus = false; report(true); return; }
+    if (rate === OPUS && wk) return wk.postMessage({f}, [f.buffer]);
     emit("~p" + pack(f));
   }
   function emit(d) { const s = ++seq; if (isHost) spread(myId, s, d); else if (conn && conn.open) conn.send({t: "vo", on: true, x: {a: [s, d]}}); }
@@ -94,18 +111,19 @@ const Voice = (() => {
       }};
   }
   const last = new Map(), line = new Map();   // آخر قطعة وصلت من كل لاعب، وخزّان صوته
-  function cutLine(id) { const l = line.get(id); if (!l) return; line.delete(id); try { l.g.disconnect(); if (l.node) { if (l.node.port) l.node.port.postMessage(0); l.node.disconnect(); } if (l.dec && l.dec.state !== "closed") l.dec.close(); } catch (e) {} }
+  // الترميز الحديث لم يُخرج صوتاً على هذا الهاتف: نطلب من الجميع الترميز البسيط بدل السكوت
+  function plain() { if (!opus) return; opus = false; report(true); }
+  function cutLine(id) { const l = line.get(id); if (!l) return; line.delete(id); try { l.g.disconnect(); if (l.node) { if (l.node.port) l.node.port.postMessage(0); l.node.disconnect(); } if (l.wk) wk.postMessage({id, bye: 1}); } catch (e) {} }
   function lineOf(id, c) {
-    let l = line.get(id); if (l) return l; l = {s: 0, g: c.createGain(), wait: [], node: null, dec: null, t: 0}; line.set(id, l); l.g.gain.value = 1.5; l.g.connect(mix(c));
-    load(c).then(ok => { if (line.get(id) !== l) return; if (ok) { l.node = new AudioWorkletNode(c, "kh-out", {numberOfInputs: 0, outputChannelCount: [1]}); l.put = m => l.node.port.postMessage(m, m.f ? [m.f.buffer] : []); } else { const k = Core(c.sampleRate); l.node = c.createScriptProcessor(2048, 1, 1); l.node.onaudioprocess = e => k.pull(e.outputBuffer.getChannelData(0)); l.put = m => k.put(m); } l.node.connect(l.g); l.wait.forEach(l.put); l.wait = []; }); l.put = m => { if (l.wait.length < 20) l.wait.push(m); }; return l;
+    let l = line.get(id); if (l) return l; l = {s: 0, g: c.createGain(), wait: [], early: [], node: null, wk: false, ack: false, try: 0}; line.set(id, l); l.g.gain.value = 1.5; l.g.connect(mix(c));
+    load(c).then(ok => { if (line.get(id) !== l) return; if (ok) { l.node = new AudioWorkletNode(c, "kh-out", {numberOfInputs: 0, outputChannelCount: [1]}); l.put = m => l.node.port.postMessage(m, m.f ? [m.f.buffer] : []); l.node.port.onmessage = () => { l.ack = true; }; if (wk) try { const h = new MessageChannel(); l.node.port.postMessage({port: h.port1}, [h.port1]); wk.postMessage({id, port: h.port2}, [h.port2]); l.wk = true; l.early.forEach(d => wk.postMessage({id, d})); } catch (e) { plain(); } l.early = []; } else { const k = Core(c.sampleRate); l.node = c.createScriptProcessor(2048, 1, 1); l.node.onaudioprocess = e => k.pull(e.outputBuffer.getChannelData(0)); l.put = m => k.put(m); } l.node.connect(l.g); l.wait.forEach(l.put); l.wait = []; }); l.put = m => { if (l.wait.length < 20) l.wait.push(m); }; return l;
   }
   function hear(id, s, d) {
     last.set(id, T()); const r = ros.find(r => r[0] === id); if (!d || typeof d !== "string" || !r || !r[2]) return; if (direct(r[1])) return cutLine(id); const c = audio(); if (!c || c.state !== "running") return paint();
-    const l = lineOf(id, c); if (s <= l.s && l.s - s < 50) return; l.s = s; const k = d.slice(0, 2); if (k === "~e") return setTimeout(() => l.put({e: 1}), 30);
+    const l = lineOf(id, c); if (s <= l.s && l.s - s < 50) return; l.s = s; const k = d.slice(0, 2); if (k === "~e") return l.op && l.wk ? wk.postMessage({id, end: 1}) : l.put({e: 1});
     try {
-      if (k !== "~o") return l.put({f: unpack(k === "~p" ? d.slice(2) : d), r: k === "~p" ? PCM : 12000});
-      if (!l.dec || l.dec.state !== "configured") { l.dec = new AudioDecoder({output: a => { const f = new Float32Array(a.numberOfFrames), r = a.sampleRate; a.copyTo(f, {planeIndex: 0, format: "f32-planar"}); a.close(); l.put({f, r}); }, error: () => {}}); l.dec.configure(DEC); }
-      const o = bin(d.slice(2)); for (let i = 0; i + 2 <= o.length;) { const n = o[i] | o[i + 1] << 8; i += 2; l.dec.decode(new EncodedAudioChunk({type: "key", timestamp: l.t, duration: 20000, data: o.subarray(i, i + n)})); l.t += 20000; i += n; }
+      l.op = k === "~o"; if (!l.op) return l.put({f: unpack(k === "~p" ? d.slice(2) : d), r: k === "~p" ? PCM : 12000});
+      const o = bin(d.slice(2)); if (!l.ack && ++l.try > 30) return plain(); if (l.wk) wk.postMessage({id, d: o}); else if (l.early.length < 12) l.early.push(o);
     } catch (e) {}
   }
 
@@ -165,7 +183,7 @@ const Voice = (() => {
   }
   function set(id, on) { if (isPub() || spk.has(id) === on) return; on ? spk.add(id) : spk.delete(id); sync(); }
   function tell() { if (isHost) set(myId, !!mic); else if (conn && conn.open) conn.send({t: "vo", on: !!mic}); }
-  function off() { if (mic) mic.getTracks().forEach(t => { t.onended = null; t.stop(); }); mic = null; level = peak = 0; prev = []; talking = false; if (enc) { try { enc.close(); } catch (e) {} enc = null; } if (tap) { try { tap.src.disconnect(); tap.node.disconnect(); tap.z.disconnect(); } catch (e) {} tap = null; } [...out.keys()].forEach(p => drop(out, p)); label(); tell(); audio(); paint(); }
+  function off() { if (mic) mic.getTracks().forEach(t => { t.onended = null; t.stop(); }); mic = null; level = peak = 0; prev = []; talking = false; if (wk) wk.postMessage({stop: 1}); if (tap) { try { tap.src.disconnect(); tap.node.disconnect(); tap.z.disconnect(); } catch (e) {} tap = null; } [...out.keys()].forEach(p => drop(out, p)); label(); tell(); audio(); paint(); }
   // الإذن لا يعطيه إلا صاحب الهاتف: نطلبه، وإن كان مرفوضاً نشرح أين يغيّره
   const session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} }, nap = ms => new Promise(r => setTimeout(r, ms));
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent);

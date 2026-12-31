@@ -200,3 +200,4 @@ button.own{outline:3px dashed #e6b800;outline-offset:-3px}
 .ng .tiles>*,.ng .slots>*{margin:4px!important}.ng .top2 a>*+*,.ng .lz>*+*,.ng .cats button:first-child>*+*,.ng .row>*+*{-webkit-margin-start:8px;margin-inline-start:8px}
 
 .cm{height:112px;align-items:flex-end;padding-bottom:9px;background:#0d2b3a url(camo.jpg?v=25) center 45%/cover}.cm::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(rgba(5,20,25,0) 25%,rgba(5,20,25,.86))}.cm span,.cm em{z-index:1}.cm span{position:relative}.cm b{font-size:28px}
+.cats button{min-width:0;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}@media(max-width:400px){[dir=ltr] .cats button{font-size:12px;padding-left:2px;padding-right:2px}}
