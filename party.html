@@ -5,7 +5,7 @@
 <script src="compat.js?v=21"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>هيصة | خمّن</title>
-<meta name="description" content="32 لعبة ثلاثية الأبعاد مع أصحابك: دفش، سباق، ليزر، كرة، قنبلة وغيرها. ببلاش وبدون تحميل.">
+<meta name="description" content="33 لعبة ثلاثية الأبعاد مع أصحابك: دفش، سباق، ليزر، كرة، قنبلة وغيرها. ببلاش وبدون تحميل.">
 <link rel="preload" href="lalezar-ar.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#0b2f30">
 <link rel="manifest" href="manifest.webmanifest">
@@ -46,6 +46,9 @@
 #em{position:absolute;top:calc(58px + env(safe-area-inset-top));left:12px;width:42px;height:40px;margin:0;padding:0;font-size:20px;background:rgba(11,47,48,.8);--d:rgba(0,0,0,.5);z-index:3}#emw{position:absolute;top:calc(106px + env(safe-area-inset-top));left:12px;z-index:4;display:grid;grid-template-columns:repeat(2,46px);gap:6px;padding:7px;border-radius:16px;background:rgba(11,47,48,.92)}#emw[hidden]{display:none}#emw button{margin:0;min-height:0;width:46px;height:44px;padding:0;font-size:24px;background:rgba(255,255,255,.12);--d:rgba(0,0,0,.35)}
 #ovl.res .card{max-width:330px;padding:12px 16px;opacity:.95}#ovl.res h2{font-size:25px}#ovl.res .row{padding:3px 0;font-size:14px}
 .aw{display:flex;gap:6px;margin:8px 0 2px}.aw span{flex:1;min-width:0;background:#fff3d1;border-radius:12px;padding:6px 3px;font-size:12px;line-height:1.3}.aw i{display:block;font:normal 22px/1.2 system-ui}.aw b,.aw small{display:block;overflow:hidden;text-overflow:ellipsis}.aw small{color:#7a5a1c}
+.svb{font-weight:800;color:#17706e;margin:8px 0 0}.svb span{color:#c23f19}.outs b{display:inline-block;color:#fff;border-radius:10px;padding:4px 12px;margin:3px;font-size:18px}
+#ck{position:absolute;z-index:3;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,56vh);touch-action:none;animation:deal .35s both}#ck canvas{width:100%;display:block;touch-action:none}#ck>div{height:10px;border-radius:6px;background:rgba(0,0,0,.45);overflow:hidden;margin:6px 12% 0}#ck i{display:block;height:100%;width:0;background:#e4572e;transition:width .15s}#ck.bye{opacity:.0;transition:opacity .5s 1.1s;pointer-events:none}@keyframes deal{from{opacity:0}}
+#arena.cko .act,#arena.cko #stk{display:none!important}@media(orientation:landscape){#ck{width:min(70vh,50vw);bottom:10px}}
 </style>
 </head>
 <body>
@@ -61,14 +64,15 @@
   <button id="qt" type="button" aria-label="خروج">✕</button>
 </div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="lang2.js?v=33"></script>
+<script src="lang2.js?v=34"></script>
 <script src="ui.js?v=32"></script>
-<script src="snd.js?v=32"></script>
+<script src="snd.js?v=34"></script>
 <script src="voice.js?v=29"></script>
 <script src="qrcode.js?v=8"></script>
 <script src="surf.js?v=32"></script>
-<script src="haysa2.js?v=32"></script>
+<script src="haysa2.js?v=34"></script>
 <script src="live.js?v=32"></script>
-<script src="party.js?v=32"></script>
+<script src="party.js?v=34"></script>
+<script src="surv.js?v=34"></script>
 </body>
 </html>

@@ -202,7 +202,7 @@ Object.assign(MG, {
     bot(p) { if (!p.ca) go(p, 0, 0, .3); else { const [a, b] = W.tb, t = hyp(a[0] - p.x, a[1] - p.z) + p.i % 3 < hyp(b[0] - p.x, b[1] - p.z) + 1 ? a : b; go(p, t[0], t[1], .3); } const [q, d] = foe(p); if (q && q.ca && d < 1.4 && !p.ca) shove(p, d); }}
 });
 Object.assign(MG, MORE); Object.assign(MG.race, {L: LEN, gaps: GAPS, bars: BARS}); Object.assign(MG.statue, {L: SLEN});
-const TIME = () => G.sec || MG[W.k].T;
+const TIME = () => Surv.on() ? MG[W.k].T : G.sec || MG[W.k].T;
 const KEYS = Object.keys(MG);
 
 // ====== المحاكاة عند صاحب الغرفة ======
@@ -214,7 +214,7 @@ function build(k) {
   const m = MG[k], on = players.filter(p => p.on); W = {k, t: 0, R: R0, o: [], ev: [], tl: null, x: ""};
   const n = on.length, sh = mix(on.map((_, i) => i));
   P = on.map((q, i) => { const s = sh.indexOf(i), a = s / n * 6.283, r = m.f === "c" ? 5 : 5.2; const o = {q, id: q.id, bot: q.bot, i, tm: s % 2, x: m.race ? (s - (n - 1) / 2) * 1.3 : Math.cos(a) * r, y: 0, z: m.race ? 0 : Math.sin(a) * r * (m.f === "c" ? 1 : 1.6), vx: 0, vy: 0, vz: 0, ix: 0, iz: 0, j: 0, b: 0, a: 0, stun: 0, cool: 0, kick: 0, g: true, dead: false, fin: false, s: 0, at: 0, ck: 0}; o.a = m.race ? Math.PI : Math.atan2(-o.x, -o.z); if (m.team) { o.z = (o.tm ? -1 : 1) * rnd(3, 8); o.a = o.tm ? 0 : Math.PI; } return o; });
-  if (m.init) m.init();
+  if (Surv.on()) Surv.seat(P); if (m.init) m.init();
 }
 function step(dt) {
   const m = MG[W.k]; W.t += dt; m.step(dt);
@@ -229,7 +229,7 @@ function step(dt) {
       else if (!p.g && !p.dv && !p.bot && p.stun <= 0 && p.y > .35 && (p.vy > -3.5 || p.y > 1.1)) { p.dv = 1; p.j = 0; p.vy = Math.max(p.vy, 2.6); const w = il > .15 ? Math.atan2(p.ix, p.iz) : p.a; p.a = w; p.vx += Math.sin(w) * 6; p.vz += Math.cos(w) * 6; ev("p", p.x, p.y, p.z); } else if ((p.jt = (p.jt || 0) + dt) > .15) { p.j = 0; p.jt = 0; } }
     if (p.b) {
       p.b = 0; if (p.cool <= 0 && p.stun <= 0 && p.k !== 0) {
-        p.cool = .7; p.kick = .3; const tgt = W.k === "goal" && hyp(W.b.x - p.x, W.b.z - p.z) < 2.6 ? W.b : (q => q[0] && q[1] < (m.aim || 3) && (!m.team || q[0].tm !== p.tm) ? q[0] : null)(foe(p)); if (tgt && !p.bot) p.a = Math.atan2(tgt.x - p.x, tgt.z - p.z); const fx = Math.sin(p.a), fz = Math.cos(p.a); if (m.act) m.act(p, fx, fz); else { p.vx += fx * 4.5; p.vz += fz * 4.5; ev("p", p.x + fx, .7, p.z + fz);
+        p.cool = .7; p.kick = .3; const tgt = W.k === "goal" && hyp(W.b.x - p.x, W.b.z - p.z) < 2.6 ? W.b : (q => q[0] && q[1] < (m.aim || 3) && (!m.team || q[0].tm !== p.tm) ? q[0] : null)(foe(p)); if (tgt && !p.bot) p.a = Math.atan2(tgt.x - p.x, tgt.z - p.z); const fx = Math.sin(p.a), fz = Math.cos(p.a); if (m.act) { p.pl = (p.pl || 0) + 1; m.act(p, fx, fz); } else { p.vx += fx * 4.5; p.vz += fz * 4.5; ev("p", p.x + fx, .7, p.z + fz);
         alive().forEach(q => { const dx = q.x - p.x, dz = q.z - p.z, d = hyp(dx, dz); if (q !== p && !(m.team && q.tm === p.tm) && d < 2.1 && Math.abs(q.y - p.y) < 1.2 && (dx * fx + dz * fz) / (d || 1) > .25) { fling(q, dx + fx, dz + fz, 10); q.gr = p; q.gt = W.t + 6; Live.stat(p, "push"); Live.stat(q, "hurt"); if (q.bot && Math.random() < .16) ev("z", q.i, one([1, 3]), 0); if (p.bot && Math.random() < .1) ev("z", p.i, one([0, 4]), 0); if (m.hit) m.hit(p, q); } }); }
       }
     }
@@ -242,14 +242,14 @@ function step(dt) {
       if (m.car) { const X = dx / n, Z = dz / n, v = (a.vx - b.vx) * X + (a.vz - b.vz) * Z; if (v > 0) { const k = v * .95 + 1.2; a.vx -= X * k; a.vz -= Z * k; b.vx += X * k; b.vz += Z * k; if (v > 1.5) ev("h", (a.x + b.x) / 2, .8, (a.z + b.z) / 2, v / 11); } }
       else if (a.dv && b.stun <= 0) fling(b, dx, dz, 6, 2.5, .35); else if (b.dv && a.stun <= 0) fling(a, -dx, -dz, 6, 2.5, .35); a.x -= dx / n * o; a.z -= dz / n * o; b.x += dx / n * o; b.z += dz / n * o; } }
   const hum = P.filter(p => !p.bot), left = l.length;
-  if (W.t >= TIME() || W.done || m.live && left <= 1 || m.race && !left) return finish();
+  if (W.t >= TIME() || W.done || m.live && left <= 1 || Surv.on() && m.team && left <= 1 || m.race && !left) return finish();
   // خرج كل اللاعبين الحقيقيين: نكمل الباقي بسرعة بدل الانتظار
   if ((m.live || m.race) && !W.ff && hum.length && !l.some(p => !p.bot) && (W.ho = W.ho || W.t) < W.t - 2.5) { W.ff = 1; for (let i = 0; i < 6000 && G.phase === "play"; i++) { W.ev = []; step(1 / 60); } }
 }
 function finish() {
-  const m = MG[W.k], key = p => m.live ? p.dead ? p.at : 1e6 + (m.show ? p.s : 0) : m.race ? p.fin ? 1e6 - p.at : p.s : p.s, l = P.slice().sort((a, b) => key(b) - key(a)), PR = [5, 3, 2, 1];
-  if (m.team) { const [a, b] = W.g; P.forEach(p => { p.w = a === b ? 2 : W.g[p.tm] > W.g[1 - p.tm] ? 4 : 0; }); } else l.forEach((p, i) => { const f = l.findIndex(q => key(q) === key(p)); p.w = PR[f] || 0; });
-  P.forEach(p => { const q = players.find(q => q.id === p.id); if (q) { q.add = p.w; q.star += p.w; } }); { const i = l.findIndex(p => !p.bot); if (i >= 0) Live.learned(i, l.length); } phase("res", 4600);
+  const m = MG[W.k], sv = Surv.on(), key = p => sv && p.q.ko ? -1e9 : m.ck ? p.fin ? 1e6 - p.at : p.dead ? p.at / 1e3 - 1 : p.s : sv && m.team ? (W.g[p.tm] > W.g[1 - p.tm] ? 1e6 : 0) + (p.pl || 0) : m.live ? p.dead ? p.at : 1e6 + (m.show ? p.s : 0) : m.race ? p.fin ? 1e6 - p.at : p.s : p.s, l = P.slice().sort((a, b) => key(b) - key(a)), PR = [5, 3, 2, 1];
+  if (sv) Surv.judge(l); else if (m.team) { const [a, b] = W.g; P.forEach(p => { p.w = a === b ? 2 : W.g[p.tm] > W.g[1 - p.tm] ? 4 : 0; }); } else l.forEach((p, i) => { const f = l.findIndex(q => key(q) === key(p)); p.w = PR[f] || 0; });
+  P.forEach(p => { const q = players.find(q => q.id === p.id); if (q) { q.add = p.w; q.star += p.w; if (sv) q.ko = p.q.ko; } }); { const i = l.findIndex(p => !p.bot); if (i >= 0) Live.learned(i, l.length); } phase("res", 4600);
 }
 function phase(f, ms) { G.phase = f; G.end = ms ? Date.now() + ms : 0; push(); }
 function begin() {
@@ -257,11 +257,11 @@ function begin() {
   if (n + (want - n) < 2) return msg("تحتاج إلى لاعبَين على الأقل");
   const free = c => !players.some(p => p.c === c); for (let i = n; i < want; i++) { const c = one(COL.map((_, c) => c).filter(free)); players.push({id: "bot" + i, name: tr(HERO[c]), bot: 1, on: true, c}); } players.forEach(p => { p.star = 0; p.add = 0; p.sx = null; });
   // نبدأ بما لم يُلعب بعد، فلا تتكرر لعبة قبل أن تمر كل الألعاب المختارة
-  const on = KEYS.filter(k => !G.off.includes(k)), all = on.length ? on : KEYS, q = []; while (q.length < G.n) { let l = all.filter(k => !G.old.includes(k) && !q.includes(k)); if (!l.length) { G.old = []; l = all.filter(k => q.length < all.length ? !q.includes(k) : k !== q[q.length - 1]); if (!l.length) l = all; } q.push(one(l)); if (q.length % all.length === 0) G.old = []; } G.q = q; G.old = [...new Set([...G.old, ...q])]; if (G.test) G.q = G.test; G.r = 0; round();
+  const on = KEYS.filter(k => !G.off.includes(k)), all = on.length ? on : KEYS, q = []; while (q.length < G.n) { let l = all.filter(k => !G.old.includes(k) && !q.includes(k)); if (!l.length) { G.old = []; l = all.filter(k => q.length < all.length ? !q.includes(k) : k !== q[q.length - 1]); if (!l.length) l = all; } q.push(one(l)); if (q.length % all.length === 0) G.old = []; } G.q = q; G.old = [...new Set([...G.old, ...q])]; if (G.test) G.q = G.test; G.r = 0; if (Surv.on()) Surv.start(); round();
 }
-function round() { if (G.r >= G.q.length) return ending(); G.k = G.q[G.r++]; players = players.filter(p => p.on || p.bot); players.forEach(p => { p.add = 0; }); if (!solo && players.length < 2) { G.r = Math.max(0, G.r - 1); phase("lobby"); return msg("طلعوا الباقين، استنّى حدا يرجع"); } build(G.k); phase("intro", 4600); }
-function ending() { players.sort((a, b) => b.star - a.star); const ord = players.map(p => p.id); W = {k: "pod", t: 0, R: R0, o: [], ev: [], tl: null, x: ""}; const X = [0, -2.5, 2.5], Y = [2, 1.35, .8]; P = players.map((p, i) => ({q: p, id: p.id, i, x: i < 3 ? X[i] : (i - 5) * 1.6, y: i < 3 ? Y[i] : 0, z: i < 3 ? -1 : 2, a: 0, s: p.star, vx: 0, vz: 0})); phase("end"); }
-function view() { return {aw: G.phase === "end" ? Live.awards(players) : null, phase: G.phase, k: G.k, r: G.r, n: G.n, sec: G.sec, off: G.off, T: W && MG[W.k] ? TIME() : 0, left: G.end ? Math.max(0, G.end - Date.now()) : 0, h: myId, g: gen, players: (G.phase === "lobby" ? players.filter(p => !p.kicked) : P.map(q => players.find(p => p.id === q.id) || q.q)).map(p => ({id: p.id, name: p.name, on: p.on, bot: p.bot, c: p.c, star: p.star || 0, add: p.add || 0})), tm: P.map(p => p.tm), len: W && W.len}; }
+function round() { if (G.r >= G.q.length || Surv.on() && G.r && Surv.over()) return ending(); G.k = G.q[G.r++]; players = players.filter(p => p.on || p.bot); players.forEach(p => { p.add = 0; }); if (!solo && players.length < 2) { G.r = Math.max(0, G.r - 1); phase("lobby"); return msg("طلعوا الباقين، استنّى حدا يرجع"); } build(G.k); phase("intro", 4600); }
+function ending() { if (Surv.on()) Surv.rank(); else players.sort((a, b) => b.star - a.star); const ord = players.map(p => p.id); W = {k: "pod", t: 0, R: R0, o: [], ev: [], tl: null, x: ""}; const X = [0, -2.5, 2.5], Y = [2, 1.35, .8]; P = players.map((p, i) => ({q: p, id: p.id, i, x: i < 3 ? X[i] : (i - 5) * 1.6, y: i < 3 ? Y[i] : 0, z: i < 3 ? -1 : 2, a: 0, s: p.star, vx: 0, vz: 0})); phase("end"); }
+function view() { return {sv: G.mode === "surv" ? 1 : 0, sq: G.mode === "surv" ? G.q : null, aw: G.phase === "end" ? Live.awards(players) : null, phase: G.phase, k: G.k, r: G.r, n: G.mode === "surv" && G.phase !== "lobby" ? G.q.length : G.n, sec: G.sec, off: G.off, T: W && MG[W.k] ? TIME() : 0, left: G.end ? Math.max(0, G.end - Date.now()) : 0, h: myId, g: gen, players: (G.phase === "lobby" ? players.filter(p => !p.kicked) : P.map(q => players.find(p => p.id === q.id) || q.q)).map(p => ({id: p.id, name: p.name, on: p.on, bot: p.bot, c: p.c, star: p.star || 0, add: p.add || 0, ko: p.ko || 0})), tm: P.map(p => p.tm), len: W && W.len}; }
 const r2 = v => Math.round(v * 100) / 100;
 function frameData() { const f = {T: Math.max(0, Math.ceil((MG[W.k] ? TIME() : 0) - W.t)), R: r2(W.R), x: typeof W.x === "number" ? r2(W.x) : W.x, g: W.g, p: P.map(p => [r2(p.x), r2(p.y), r2(p.z), r2(p.a), (p.dead ? 1 : 0) | (p.fin ? 2 : 0) | (p.stun > 0 ? 4 : 0) | (W.hd === p ? 8 : 0) | (p.cool > .6 ? 16 : 0) | (p.g ? 32 : 0) | (p.dv ? 64 : 0), p.s]), o: W.o.map(o => o.map((v, i) => i ? r2(v) : v)), q: W.tl ? W.tl.join("") : "", ev: W.ev}; W.ev = []; return f; }
 function push() { const v = view(); conns.forEach((id, c) => { if (c.open) c.send({s: v}); }); render(v); }
@@ -298,8 +298,8 @@ function claim(g) {
   p.on("open", () => {
     if (done) return; if (conn && conn.open) return stop(); done = true; clearTimeout(back); clearInterval(retry); const old = peer; if (conn) { const c = conn; conn = null; c.close(); } peer = p; try { old.destroy(); } catch (e) {}
     const s = S, mid = s.phase !== "lobby" && s.phase !== "end"; p.on("disconnected", () => setTimeout(() => { if (!p.destroyed && p.disconnected) p.reconnect(); }, 1000)); isHost = true; gen = g; lostAt = 0; claiming = false; hostOn(p); Voice.hook(p); G.n = s.n; G.sec = s.sec; G.off = s.off || []; G.r = s.phase === "res" ? s.r : Math.max(0, s.r - 1); W = null; P = [];
-    players = s.players.filter(q => q.id !== s.h && !q.bot).map(q => ({id: q.id, name: q.name, c: q.c, star: q.star, add: 0, on: q.id === myId})); const want = players.length; if (!players.some(q => q.id === myId)) players.push({id: myId, name: myName, on: true, star: 0, add: 0, c: mine()});
-    const all = KEYS.filter(k => !G.off.includes(k)), rest = mix(all.filter(k => k !== s.k)); G.q = Array.from({length: Math.max(G.n, G.r)}, (_, i) => rest[i % rest.length] || s.k); $("big").innerHTML = ""; phase("lobby"); Voice.tell(); Voice.sync(); msg(mid ? "طلع صاحب الغرفة، وصرت إنت صاحبها. بنكمّل هلأ..." : "طلع صاحب الغرفة، وصرت إنت صاحبها");
+    players = s.players.filter(q => q.id !== s.h && !q.bot).map(q => ({id: q.id, name: q.name, c: q.c, star: q.star, ko: q.ko, add: 0, on: q.id === myId})); const want = players.length; if (!players.some(q => q.id === myId)) players.push({id: myId, name: myName, on: true, star: 0, add: 0, c: mine()});
+    const all = KEYS.filter(k => !G.off.includes(k)), rest = mix(all.filter(k => k !== s.k)); G.q = Array.from({length: Math.max(G.n, G.r)}, (_, i) => rest[i % rest.length] || s.k); if (s.sv) { G.mode = "surv"; if (s.sq) G.q = s.sq; } $("big").innerHTML = ""; phase("lobby"); Voice.tell(); Voice.sync(); msg(mid ? "طلع صاحب الغرفة، وصرت إنت صاحبها. بنكمّل هلأ..." : "طلع صاحب الغرفة، وصرت إنت صاحبها");
     if (mid) { const t0 = Date.now(), t = setInterval(() => { if (G.phase !== "lobby") return clearInterval(t); const on = players.filter(q => q.on).length, dt = Date.now() - t0; if (on >= want && dt > 1500 || dt > 15000) { clearInterval(t); if (on < 2) return msg("استنّى حدا يرجع، أو ابعت الكود لأصحابك"); gfx().then(ok => { if (ok && G.phase === "lobby") { msg(""); G.r >= G.q.length ? ending() : round(); } }); } }, 500); }
   });
 }
@@ -316,7 +316,7 @@ function fromGuest(c, m) {
     conns.set(c, id); push(); return Voice.sync();
   }
   const id = conns.get(c); if (!id) return; if (m.t === "vo") return Voice.set(id, m.on === true);
-  if (m.t === "e") return feel(id, m.n); if (m.t === "i" && Array.isArray(m.v)) input(id, m.v);
+  if (m.t === "ck") return carve(id, m.v, m.d); if (m.t === "e") return feel(id, m.n); if (m.t === "i" && Array.isArray(m.v)) input(id, m.v);
 }
 const mine = () => { const c = load("hero"); return Number.isInteger(c) && c >= 0 && c < 16 ? c : 0; };
 const felt = new Map(); function feel(id, n) { const i = P.findIndex(p => p.id === id), t = Date.now(); if (i < 0 || !W || !Live.EMO[n] || t - (felt.get(id) || 0) < 1100) return; felt.set(id, t); ev("z", i, n, 0); }
@@ -344,10 +344,12 @@ function setBind(f) {
   V.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { const k = b.dataset.g, off = G.off.includes(k); if (!off && G.off.length >= KEYS.length - 1) return msg("خلّي لعبة وحدة على الأقل"); msg(""); G.off = off ? G.off.filter(x => x !== k) : [...G.off, k]; b.setAttribute("aria-pressed", off); saveSet(); if (f) f(); });
 }
 const setTxt = s => `<span>${"الجولات: " + s.n}</span> <span>${s.sec ? "الوقت: " + s.sec : ""}</span>`;
+const SVM = new URLSearchParams(location.search).get("m") === "surv"; const svHow = `<ol class="how"><li>كل جولة لعبة من ألعاب الحارة: صنم، قرص السكر، شد الحبل، وجسر الزجاج.</li><li>الأضعف بكل جولة بيطلع وبيصير يتفرج.</li><li>النهائي على الصينية، وآخر واحد واقف هو الملك 👑</li></ol>`;
 function home() {
+  if (SVM) { G.mode = "surv"; document.body.classList.add("sv"); if ($("ttl")) $("ttl").textContent = tr("البقاء"); }
   const c = location.hash.slice(1).toUpperCase(), inv = /^\w{7}$/.test(c);
   const pick = `<div class="hs" role="group" aria-label="اختر شخصيتك">${HERO.map((n, i) => `<button type="button" data-h="${i}" aria-pressed="${i === mine()}"><img src="party/h${i}.webp?v=29" alt="" width="64" height="72" loading="lazy">${n}</button>`).join("")}</div>`;
-  V.innerHTML = `<div class="card"><p class="sec">اختر شخصيتك</p>${pick}${Surf.optHtml()}</div><div class="card">${inv ? '<p class="sec">أصحابك ينتظرونك</p>' : `<p class="sec">32 لعبة، وكل جولة لعبة</p><button id="solo">العب وحدك</button>${sets()}`}</div><div class="card">${inv ? "" : '<p class="sec">مع أصحابك</p>'}<input id="name" maxlength="15" placeholder="اسمك" aria-label="اسمك" value="${esc(load("name") || "")}">${inv ? `<button id="join">ادخل الغرفة ${esc(c)}</button>` : '<button id="make" class="alt">أنشئ غرفة</button>'}</div>${back}`;
+  V.innerHTML = `<div class="card"><p class="sec">اختر شخصيتك</p>${pick}${Surf.optHtml()}</div><div class="card">${inv ? '<p class="sec">أصحابك ينتظرونك</p>' : `${SVM ? svHow : '<p class="sec">33 لعبة، وكل جولة لعبة</p>'}<button id="solo">العب وحدك</button>${SVM ? "" : sets()}`}</div><div class="card">${inv ? "" : '<p class="sec">مع أصحابك</p>'}<input id="name" maxlength="15" placeholder="اسمك" aria-label="اسمك" value="${esc(load("name") || "")}">${inv ? `<button id="join">ادخل الغرفة ${esc(c)}</button>` : '<button id="make" class="alt">أنشئ غرفة</button>'}</div>${back}`;
   const go = f => () => { myName = $("name").value.trim(); if (!myName) return msg("اكتب اسمك أولاً"); if (!window.Peer) return msg("لم يتم تحميل مكتبة الاتصال، تأكد من الإنترنت وحدّث الصفحة"); keep("name", myName); V.querySelectorAll("button").forEach(b => b.disabled = true); gfx(); f(); };
   if ($("rn")) setBind(); V.querySelectorAll("[data-h]").forEach(b => b.onclick = () => { keep("hero", +b.dataset.h); V.querySelectorAll("[data-h]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
   if ($("make")) $("make").onclick = go(host); if ($("join")) $("join").onclick = go(() => { code = c; guest(); });
@@ -377,19 +379,20 @@ function roomQr() {
 }
 let ph = "", endAt = 0;
 function render(s) {
+  document.body.classList.toggle("sv", !!s.sv); if (s.sv && $("ttl")) $("ttl").textContent = tr("البقاء");
   const was = ph, ok = S && S.k === s.k && S.r === s.r; S = s; endAt = Date.now() + s.left; ph = s.phase;
   if (s.phase === "lobby") {
     arena(false); if (was === ph && $("list")) { $("list").innerHTML = list(s); if ($("cfv")) $("cfv").innerHTML = setTxt(s); return; } Snd.mood("lobby");
-    V.innerHTML = `<div class="card center"><p>كود الغرفة</p><div class="code">${esc(code)}</div><div id="qr" hidden><img alt="باركود الغرفة"></div><p class="muted" id="qrt" hidden>امسح الباركود وادخل الغرفة</p><button id="qrs" class="alt" hidden>احفظ الباركود في الصور</button><button id="share">أرسل الرابط عبر واتساب</button><button id="more" class="alt">تطبيقات أخرى أو نسخ الرابط</button>${isHost ? `<button id="go">ابدأ اللعب</button>${sets()}<p class="muted">أبقِ صفحتك مفتوحة طوال اللعبة، لأن الغرفة تعمل من هاتفك</p>` : `<p class="muted" id="cfv">${setTxt(s)}</p><p class="muted">ننتظر صاحب الغرفة ليبدأ</p>`}</div><div class="card" id="list">${list(s)}</div><p class="links"><a href="./">خروج</a></p>`;
-    const on = (i, f) => { if ($(i)) $(i).onclick = f; }, t = `تعال العب معنا «هيصة»! الكود ${code}`; on("share", () => window.open("https://wa.me/?text=" + encodeURIComponent(tr(t) + "\n" + link()), "_blank")); on("more", () => tell(t, link())); roomQr(); scrollTo(0, 0);
+    V.innerHTML = `<div class="card center"><p>كود الغرفة</p><div class="code">${esc(code)}</div><div id="qr" hidden><img alt="باركود الغرفة"></div><p class="muted" id="qrt" hidden>امسح الباركود وادخل الغرفة</p><button id="qrs" class="alt" hidden>احفظ الباركود في الصور</button><button id="share">أرسل الرابط عبر واتساب</button><button id="more" class="alt">تطبيقات أخرى أو نسخ الرابط</button>${isHost ? `<button id="go">ابدأ اللعب</button>${s.sv ? svHow : sets()}<p class="muted">أبقِ صفحتك مفتوحة طوال اللعبة، لأن الغرفة تعمل من هاتفك</p>` : `${s.sv ? svHow : `<p class="muted" id="cfv">${setTxt(s)}</p>`}<p class="muted">ننتظر صاحب الغرفة ليبدأ</p>`}</div><div class="card" id="list">${list(s)}</div><p class="links"><a href="./">خروج</a></p>`;
+    const on = (i, f) => { if ($(i)) $(i).onclick = f; }, t = (s.sv ? "تعال العب معنا «البقاء»! الكود " : "تعال العب معنا «هيصة»! الكود ") + code; on("share", () => window.open("https://wa.me/?text=" + encodeURIComponent(tr(t) + "\n" + link()), "_blank")); on("more", () => tell(t, link())); roomQr(); scrollTo(0, 0);
     on("go", async () => { $("go").disabled = true; if (await gfx()) begin(); if ($("go")) $("go").disabled = false; }); if ($("rn")) setBind(push); return;
   }
   arena(true); const o = $("ovl"), m = MG[s.k]; if (was !== ph || !ok) {
     $("arena").classList.toggle("nc", s.phase !== "play" && s.phase !== "intro"); o.hidden = s.phase === "play"; o.classList.toggle("low", s.phase !== "play"); o.classList.toggle("res", s.phase === "res"); $("big").innerHTML = "";
-    if (s.phase === "intro") { inp.x = inp.z = 0; Snd.mood("guess", 60); Snd.play("boing"); o.innerHTML = `<div class="card"><p class="muted">جولة ${s.r} من ${s.n}</p><div class="big-ic">${m.i}</div><h2>${m.n}</h2><p>${m.h}</p>${s.r === 1 && !m.nj ? `<p class="muted">في الهواء اضغط «نُط» مرة ثانية لتنزلق للأمام</p>` : ""}</div>`; setTimeout(() => { if (S === s || ph === "intro") o.hidden = true; }, 3000); }
-    if (m) { $("bp").textContent = tr(m.btn || "ادفش"); $("bj").style.display = m.nj ? "none" : ""; $("stk").style.visibility = m.tug ? "hidden" : ""; } if (s.phase === "play") { big(tr("يلا!"), "", 800); Snd.play("claps", 0, 5); }
-    if (s.phase === "res") { const l = s.players.slice().sort((a, b) => b.add - a.add || b.star - a.star), me = s.players.find(p => p.id === myId); if (me && me.add >= 4) Snd.play("zaghrouta"); else Snd.play("claps", 0, 8); o.innerHTML = `<div class="card"><h2>${m.i} ${l[0].add > 0 ? "الفائز" + (m.team ? "ون" : "") : "تعادل!"}</h2>${l.map(p => row(p, `<span class="st">+${p.add} ⭐</span> ${p.star}`)).join("")}</div>`; }
-    if (s.phase === "end") { const l = s.players.slice().sort((a, b) => b.star - a.star), me = l[0].id === myId; Snd.mood("end"); if (me) { Snd.play("champion"); confetti(); } else Snd.play("reveal"); o.innerHTML = `<div class="card"><h2>🏆 ${esc(l[0].name)}</h2>${l.slice(0, 5).map((p, i) => row(p, `${p.star} ⭐`, ["🥇", "🥈", "🥉"][i] || i + 1)).join("")}${s.aw && s.aw.length ? `<div class="aw">${s.aw.map(a => `<span><i>${esc(a[1])}</i><b>${esc(a[0])}</b><small>${esc(tr(a[2]))}</small></span>`).join("")}</div>` : ""}${isHost ? `<button id="ag">العب مرة ثانية</button>${solo ? "" : '<button id="lob" class="alt">رجوع للغرفة</button>'}` : '<p class="muted">ننتظر صاحب الغرفة ليكمل</p>'}<button id="shr" class="alt">تحدَّ أصحابك</button></div>`; if ($("ag")) $("ag").onclick = begin; if ($("lob")) $("lob").onclick = () => { players = players.filter(p => p.on && !p.bot); phase("lobby"); }; $("shr").onclick = () => tell("لعبت «هيصة»، 32 لعبة مجنونة مع الشلة. تتحداني؟", location.origin + location.pathname); }
+    if (s.phase === "intro") { inp.x = inp.z = 0; Snd.mood("guess", 60); Snd.play("boing"); o.innerHTML = `<div class="card"><p class="muted">جولة ${s.r} من ${s.n}</p><div class="big-ic">${m.i}</div><h2>${m.n}</h2><p>${m.h}</p>${s.sv ? `<p class="svb">${s.r === s.n ? "🏁 النهائي!" : "الأضعف بهالجولة بيطلع"} · <span>${"باقي " + s.players.filter(p => !p.ko).length}</span></p>` : ""}${s.r === 1 && !m.nj && !s.sv ? `<p class="muted">في الهواء اضغط «نُط» مرة ثانية لتنزلق للأمام</p>` : ""}</div>`; setTimeout(() => { if (S === s || ph === "intro") o.hidden = true; }, 3000); }
+    if (m) { $("arena").classList.toggle("cko", !!m.ck); $("bp").textContent = tr(m.btn || "ادفش"); $("bj").style.display = m.nj ? "none" : ""; $("stk").style.visibility = m.tug ? "hidden" : ""; } if (s.phase === "play") { big(tr("يلا!"), "", 800); Snd.play("claps", 0, 5); }
+    if (s.phase === "res") { const l = s.players.slice().sort((a, b) => b.add - a.add || b.star - a.star), me = s.players.find(p => p.id === myId); if (s.sv) { const out = s.players.filter(p => p.ko === s.r), a = s.players.filter(p => !p.ko), mine = me && me.ko === s.r; Snd.play(mine ? "lose" : me && !me.ko ? "zaghrouta" : "claps", 0, 8); if (mine) Hit.shake(1); o.innerHTML = `<div class="card">${out.length ? `<h2>❌ ${"طلع من اللعبة"}</h2><p class="outs">${out.map(p => `<b style="background:${COL[p.c % 16]}">${esc(p.name)}</b>`).join(" ")}</p>` : "<h2>الكل كمّل!</h2>"}<p class="svb">${mine ? "حظ أوفر، شجّع الباقين" : me && !me.ko ? "✅ إنت لسا باللعبة" : ""} <span>${"باقي " + a.length}</span></p></div>`; return world(s); } if (me && me.add >= 4) Snd.play("zaghrouta"); else Snd.play("claps", 0, 8); o.innerHTML = `<div class="card"><h2>${m.i} ${l[0].add > 0 ? "الفائز" + (m.team ? "ون" : "") : "تعادل!"}</h2>${l.map(p => row(p, `<span class="st">+${p.add} ⭐</span> ${p.star}`)).join("")}</div>`; }
+    if (s.phase === "end") { const l = s.players.slice().sort((a, b) => b.star - a.star), me = l[0].id === myId; Snd.mood("end"); if (me) { Snd.play("champion"); confetti(); } else Snd.play("reveal"); o.innerHTML = `<div class="card">${s.sv ? '<p class="muted">آخر واحد واقف</p>' : ""}<h2>${s.sv ? "👑" : "🏆"} ${esc(l[0].name)}</h2>${l.slice(0, 5).map((p, i) => row(p, s.sv ? i ? "طلع بالجولة " + p.ko : "✅" : `${p.star} ⭐`, ["🥇", "🥈", "🥉"][i] || i + 1)).join("")}${s.aw && s.aw.length ? `<div class="aw">${s.aw.map(a => `<span><i>${esc(a[1])}</i><b>${esc(a[0])}</b><small>${esc(tr(a[2]))}</small></span>`).join("")}</div>` : ""}${isHost ? `<button id="ag">العب مرة ثانية</button>${solo ? "" : '<button id="lob" class="alt">رجوع للغرفة</button>'}` : '<p class="muted">ننتظر صاحب الغرفة ليكمل</p>'}<button id="shr" class="alt">تحدَّ أصحابك</button></div>`; if ($("ag")) $("ag").onclick = begin; if ($("lob")) $("lob").onclick = () => { players = players.filter(p => p.on && !p.bot); phase("lobby"); }; $("shr").onclick = () => tell(s.sv ? "لعبت «البقاء»: آخر واحد واقف بيربح. تتحداني؟" : "لعبت «هيصة»، 33 لعبة مجنونة مع الشلة. تتحداني؟", location.origin + location.pathname + (s.sv ? "?m=surv" : "")); }
   }
   world(s); if (s.phase === "intro" && was !== ph && !s.players.some(p => p.id === myId)) big("⏳", tr("بتدخل معهم الجولة الجاية"), 3000);
 }
@@ -712,6 +715,7 @@ function pace(ms) { if (ms > 200 || Surf.opt("gfx") === "hi") return; if (++cnt 
 let errs = 0, chkAt = 0, half = false, drew = 0;   // half: الهاتف الضعيف يرسم 30 لقطة ثابتة بدل سرعة متقطعة
 function loop(now) {
   raf = requestAnimationFrame(loop); if (half && now - drew < 29) return; drew = now; try { draw(now); if (errs) errs -= .02; } catch (e) { if (++errs > 4) { errs = 0; fail(e); } }
+  if (S && (S.k === "cookie" || document.getElementById("ck"))) Cookie.sync();
   if (now - chkAt > 700 && T3 && S && !FLAT) { chkAt = now; if (built && (S.phase === "play" || S.phase === "intro") && (chars.length !== S.players.length || chars.some(c => c.g.parent !== root || root.parent !== scene || c.x !== c.x || c.y !== c.y || c.z !== c.z))) { built = ""; world(S); } if (ren.getContext().isContextLost()) { if (!lostGl) lostGl = now; else if (now - lostGl > 2500) { lostGl = 0; newRen(); } } else lostGl = 0; }
 }
 let lostGl = 0;

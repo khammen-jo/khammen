@@ -40,6 +40,7 @@ const Snd = (() => {
       if (!bedN) { if (!v) return; grain(0, .02, 400, .0002); const mk = (f, q, t) => { const s = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain(); s.buffer = nb; s.loop = true; s.playbackRate.value = .7 + Math.random() * .5; l.type = t || "bandpass"; l.frequency.value = f; l.Q.value = q; g.gain.value = 0; s.connect(l).connect(g).connect(out); s.start(); return g.gain; }; bedN = {a: mk(520, .9), b: mk(1150, 1.4), r: mk(3800, .5), w: mk(260, 1.6), at: 0}; }
       const T = c.currentTime; if (v && T - bedN.at < .2) return; bedN.at = T; const k = base ? 1 : .25, z = Math.sin(T * 1.7) * .15 + 1, set = (p, x) => p.setTargetAtTime(x, T, v ? .35 : .08); set(bedN.a, v * v * .16 * k * z); set(bedN.b, v * v * v * .13 * k); set(bedN.r, rain * v ? .05 * k : 0); set(bedN.w, wind * v ? .16 * k * z : 0);
     },
+    tune(l) { l.forEach(([t, m, d]) => { const f = hz(m); tone(t, Math.max(.12, d * .95), f, f, "triangle", .34); tone(t, Math.max(.1, d * .6), f * 2, f * 2, "sine", .09); }); },
     heart(v = .5) { thud(0, .11, 74, .3 + v * .5); thud(.17, .13, 60, .22 + v * .4); },
     // أصوات الغرف في لعبة الاختباء
     room(k) { if (k === "garden") { const f = 2600 + Math.random() * 1500; for (let i = 0; i < 3; i++) tone(i * .11, .07, f * (1 + i * .06), f * 1.25, "sine", .035); } else if (k === "tile") { tone(0, .05, 1500 + Math.random() * 700, 620, "sine", .06); } else if (k === "wood") { grain(0, .16, 180 + Math.random() * 120, .1, 5); } else grain(0, .5, 240, .03, 1.2); },

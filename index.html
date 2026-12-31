@@ -15,19 +15,29 @@
 <meta name="apple-mobile-web-app-title" content="خمّن">
 <link rel="prefetch" href="play.html">
 <link rel="stylesheet" href="style.css?v=25">
+<style>
+.hub #jf{display:grid;grid-template-columns:1fr auto;gap:8px;grid-gap:8px;margin:0 0 14px;padding:0}#jf input{margin:0;min-width:0;min-height:46px;padding:9px;font-size:16px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:none}#jf input::placeholder{color:#cfe3de}#jf button{margin:0;width:auto;padding:0 22px;background:#ffd166;color:#17302f;--d:#c9973a}
+.big1{position:relative;display:flex;align-items:center;height:136px;padding:0 18px;border-radius:22px;overflow:hidden;color:#fff;text-decoration:none;background:radial-gradient(80% 150% at 85% 110%,rgba(255,209,102,.85),transparent 70%),linear-gradient(110deg,#c23f19,#ee9a35);box-shadow:0 5px 0 #7d2a0f,0 14px 22px rgba(0,0,0,.35)}.big1 img{position:absolute;inset-inline-end:0;top:0;height:100%;width:74%;object-fit:cover;object-position:50% 30%;-webkit-mask-image:linear-gradient(to left,transparent 4%,#000 48%);mask-image:linear-gradient(to left,transparent 4%,#000 48%)}[dir=ltr] .big1 img{-webkit-mask-image:linear-gradient(to right,transparent 4%,#000 48%);mask-image:linear-gradient(to right,transparent 4%,#000 48%)}.big1 span{position:relative;max-width:52%}.big1 b{display:block;font:400 42px/1.1 Lalezar,system-ui;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.3)}.big1 small{display:block;font-size:14px;line-height:1.4;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.hm{display:grid;grid-template-columns:1fr 1fr;gap:12px;grid-gap:12px;margin-top:14px}.hm a{position:relative;min-height:124px;padding:12px 14px;border-radius:20px;overflow:hidden;color:#fff;text-decoration:none;background:linear-gradient(160deg,rgba(255,255,255,.24),transparent 58%),var(--k);box-shadow:0 4px 0 rgba(0,0,0,.4),0 12px 18px rgba(0,0,0,.28)}.hm a:nth-child(odd):last-child{grid-column:1/-1;min-height:92px}
+.hm i{display:block;font:normal 38px/1.15 system-ui;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}.hm b{display:block;font:400 23px/1.25 Lalezar,system-ui}.hm small{display:block;font-size:13px;line-height:1.35;opacity:.95}.hm em{position:absolute;top:10px;inset-inline-end:10px;font:700 12px/1.6 system-ui;background:#ffd166;color:#17302f;border-radius:8px;padding:0 8px}
+.big1,.hm a,.sm a{transition:transform .09s}.big1:active,.hm a:active,.sm a:active{transform:translateY(3px)}.big1:focus-visible,.hm a:focus-visible,.sm a:focus-visible{outline:3px solid #ffd166;outline-offset:3px}
+.hub .gt{font-size:17px;margin:22px 2px 10px}.sm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;grid-gap:14px 8px}.sm a{text-align:center;color:#fff;text-decoration:none}.sm i{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 5px;border-radius:17px;font:normal 30px/1 system-ui;background:linear-gradient(160deg,rgba(255,255,255,.3),transparent 60%),var(--k);box-shadow:0 3px 0 rgba(0,0,0,.4)}.sm b{display:block;font-size:12.5px;line-height:1.3;font-weight:700}
+@media(max-width:359px){[dir=ltr] .hd .logo{font-size:25px}[dir=ltr] .hd select{max-width:86px}[dir=ltr] .hd{column-gap:5px}}
+.ng .hm a,.ng .sm a{margin:4px}
+</style>
 </head>
 <body>
 <div id="app" class="hub"><h1 hidden>خمّن</h1><div id="view"></div><p id="msg"></p></div>
-<script src="lang2.js?v=33"></script>
+<script src="lang2.js?v=34"></script>
 <script src="ui.js?v=32"></script>
-<script src="games.js?v=33"></script>
+<script src="games.js?v=34"></script>
 <script>
 // اللعبة الأولى تعمل بخمس لغات، والباقي بالعربية
 const T = {
-  ar: ["خمّن السعر", "سيارات وأجهزة وسلع بلدك، بكم؟", "عندك كود غرفة؟", "الكود", "ادخل", "اختر لعبة", "خمّن", "اضغط المكعب لنختار لك لعبة", "بكم هذه السلعة؟", "العب مع العامة", "ادخل والعب فوراً", "طاخ طيخ", "هاتفك مسدس ليزر، وصاحبك هو الهدف", "جديد"],
+  ar: ["خمّن السعر", "سيارات وأجهزة وسلع بلدك، بكم؟", "عندك كود غرفة؟", "الكود", "ادخل", "ألعاب ثانية", "خمّن", "اضغط المكعب لنختار لك لعبة", "بكم هذه السلعة؟", "العب مع العامة", "ادخل والعب فوراً", "طاخ طيخ", "هاتفك مسدس ليزر، وصاحبك هو الهدف", "جديد"],
   en: ["Guess the Price", "Cars, gadgets and more. How much?", "Have a room code?", "Code", "Join", "More games", "Khammen", "Tap the cube for a random game", "How much?", "Play online", "With anyone, anywhere", "Laser Tag", "Your phone is the blaster", "New"],
-  fr: ["Devine le prix", "Voitures, gadgets et plus. Combien ?", "Tu as un code ?", "Code", "Entrer", "Autres jeux", "Khammen", "Touche le cube pour un jeu au hasard", "Combien ?", "En ligne", "Avec tout le monde", "Laser Tag", "Ton téléphone est le blaster", "New"],
-  es: ["Adivina el precio", "Coches, aparatos y más. ¿Cuánto?", "¿Tienes un código?", "Código", "Entrar", "Más juegos", "Khammen", "Toca el cubo para un juego al azar", "¿Cuánto?", "En línea", "Con cualquiera", "Laser Tag", "Tu móvil es el láser", "New"],
+  fr: ["Devine le prix", "Voitures, gadgets et plus. Combien ?", "Tu as un code ?", "Code", "Entrer", "Autres jeux", "Khammen", "Touche le cube pour un jeu au hasard", "Combien ?", "En ligne", "Avec tout le monde", "Laser Tag", "Ton téléphone est le blaster", "Nouveau"],
+  es: ["Adivina el precio", "Coches, aparatos y más. ¿Cuánto?", "¿Tienes un código?", "Código", "Entrar", "Más juegos", "Khammen", "Toca el cubo para un juego al azar", "¿Cuánto?", "En línea", "Con cualquiera", "Laser Tag", "Tu móvil es el láser", "Nuevo"],
   tr: ["Fiyatı Tahmin Et", "Arabalar, cihazlar ve dahası. Kaç para?", "Oda kodun var mı?", "Kod", "Gir", "Diğer oyunlar", "Khammen", "Rastgele oyun için küpe dokun", "Kaç para?", "Çevrimiçi", "Herkesle oyna", "Laser Tag", "Telefonun lazer silahı", "Yeni"]
 };
 let G = "ar"; try { G = JSON.parse(localStorage.getItem("kh-lang")) || (navigator.language || "ar").slice(0, 2); } catch (e) {}
@@ -35,23 +45,27 @@ if (!T[G]) G = "en";
 const t = T[G], $ = id => document.getElementById(id);
 document.documentElement.lang = G; document.documentElement.dir = G === "ar" ? "rtl" : "ltr"; document.querySelector("h1").textContent = t[6];
 const I = {ar: ["ثبّت خمّن على هاتفك", "إخفاء"], en: ["Install the app", "Hide"], fr: ["Installer l'appli", "Masquer"], es: ["Instalar la app", "Ocultar"], tr: ["Uygulamayı yükle", "Gizle"]}[G];
-const N = {ar: ["هيصة", "32 لعبة 3D: اركض ونُط وادفش"], en: ["Haysa", "32 wild 3D games: run, jump, push"], fr: ["Haysa", "32 jeux 3D : cours, saute, pousse"], es: ["Haysa", "32 juegos 3D: corre, salta, empuja"], tr: ["Haysa", "32 çılgın 3D oyun: koş, zıpla, it"]}[G];
+const N = {ar: ["هيصة", "33 لعبة 3D: اركض ونُط وادفش"], en: ["Haysa", "33 wild 3D games: run, jump, push"], fr: ["Haysa", "33 jeux 3D : cours, saute, pousse"], es: ["Haysa", "33 juegos 3D: corre, salta, empuja"], tr: ["Haysa", "33 çılgın 3D oyun: koş, zıpla, it"]}[G];
 const CM = {ar: ["Hide &amp; Paint 3D", "لوّن حالك، اختفِ، وخلّيهم يدوّروا عليك"], en: ["Hide &amp; Paint 3D", "Paint yourself, vanish, stay unseen"], fr: ["Hide &amp; Paint 3D", "Peins-toi, disparais, reste caché"], es: ["Hide &amp; Paint 3D", "Píntate, desaparece, que no te vean"], tr: ["Hide &amp; Paint 3D", "Boyan, kaybol, görünme"]}[G];
-const VER = 33, U = {ar: ["تحديث", "في نسخة جديدة، اكبس للتحديث", "جارٍ التحديث...", "تم التحديث ✓", "لا يوجد إنترنت، جرّب بعد قليل"], en: ["Update", "New version ready. Tap to update", "Updating...", "Updated ✓", "No internet, try again soon"], fr: ["Mettre à jour", "Nouvelle version. Touche pour mettre à jour", "Mise à jour...", "À jour ✓", "Pas d'internet, réessaie bientôt"], es: ["Actualizar", "Hay una versión nueva. Toca para actualizar", "Actualizando...", "Actualizado ✓", "Sin internet, inténtalo pronto"], tr: ["Güncelle", "Yeni sürüm var. Güncellemek için dokun", "Güncelleniyor...", "Güncellendi ✓", "İnternet yok, birazdan dene"]}[G];
+const SV = {ar: ["البقاء", "الأضعف بيطلع، وآخر واحد بيربح"], en: ["Last Standing", "Lose a round and you're out"], fr: ["Dernier debout", "Perds une manche et tu sors"], es: ["El último en pie", "Pierde una ronda y estás fuera"], tr: ["Son Kalan", "Turu kaybeden elenir"]}[G];
+const FA = {ar: ["أسرع واحد", "اكتب الجواب قبلهم"], en: ["Fastest Wins", "Type the answer first"], fr: ["Le plus rapide", "Écris la réponse en premier"], es: ["El más rápido", "Escribe antes que nadie"], tr: ["En hızlı kazanır", "Cevabı önce sen yaz"]}[G];
+const CS = {ar: "اختفِ وخلّيهم يدوّروا", en: "Paint yourself and vanish", fr: "Peins-toi et disparais", es: "Píntate y desaparece", tr: "Boyan ve kaybol"}[G], PS = {ar: "بكم هالسلعة؟", en: "How much is it?", fr: "Ça coûte combien ?", es: "¿Cuánto cuesta?", tr: "Kaç para?"}[G], LS = {ar: "تلفونك هو المسدس", en: "Your phone is the blaster", fr: "Ton téléphone est le laser", es: "Tu móvil es el láser", tr: "Telefonun silahın"}[G];
+// البطاقات الكبيرة: [الرابط، اللون، الأيقونة، الاسم، السطر، جديدة؟]
+const MAIN = [["party.html?m=surv", "#b3203f", "👑", SV[0], SV[1], 1], ...(G === "ar" ? [["play.html?g=cats", "#1c5fa8", "🗂️", "لمّة الفئات", "14 فئة: أهداف، شعارات، ألغاز", 1]] : []), ["play.html?g=fast", "#d95a1e", "⚡", FA[0], FA[1], 1], ["camo.html", "#17706e", "🎨", CM[0], CS], ["price.html", "#8a5a00", "🏷️", t[0], PS], ["laser.html", "#3b2a78", "🔫", t[11], LS], ["play.html?pub=1", "#1583a8", "🌐", t[9], t[10]]];
+const VER = 34, U = {ar: ["تحديث", "في نسخة جديدة، اكبس للتحديث", "جارٍ التحديث...", "تم التحديث ✓", "لا يوجد إنترنت، جرّب بعد قليل"], en: ["Update", "New version ready. Tap to update", "Updating...", "Updated ✓", "No internet, try again soon"], fr: ["Mettre à jour", "Nouvelle version. Touche pour mettre à jour", "Mise à jour...", "À jour ✓", "Pas d'internet, réessaie bientôt"], es: ["Actualizar", "Hay una versión nueva. Toca para actualizar", "Actualizando...", "Actualizado ✓", "Sin internet, inténtalo pronto"], tr: ["Güncelle", "Yeni sürüm var. Güncellemek için dokun", "Güncelleniyor...", "Güncellendi ✓", "İnternet yok, birazdan dene"]}[G];
 const tag = g => g.page ? "هاتف واحد" : g.solo ? "وحدك أو أصحابك" : "مع أصحابك";
 $("view").innerHTML = `<header class="hd"><div class="logo">${t[6]}</div><button id="cube" type="button" aria-label="${t[7]}" title="${t[7]}"><span class="cb">${["🏷️", "🕵️", "🎨", "🌍", "🧠", "✍️"].map(x => `<i>${x}</i>`).join("")}</span></button><select id="lang" aria-label="Language">${Object.entries({ar: "العربية", en: "English", fr: "Français", es: "Español", tr: "Türkçe"}).map(([k, n]) => `<option value="${k}"${k === G ? " selected" : ""}>${n}</option>`).join("")}</select><button id="upd" type="button" aria-label="${U[0]}" title="${U[0]}">🔄</button></header>
 <button id="new" type="button" hidden>✨ ${U[1]}</button>
 <div id="ins" hidden><button id="insb" type="button">📲 ${I[0]}</button><button id="insx" type="button" aria-label="${I[1]}">✕</button></div>
-<a class="lz cm" href="camo.html"><span><b>${CM[0]}</b><small>${CM[1]}</small></span><em>${t[13]}</em></a>
-<a class="lz hy" href="party.html"><img src="party/team.webp?v=16" alt=""><span><b>${N[0]}</b><small>${N[1]}</small></span></a>
-<div class="top2 top3"><a href="price.html" style="--k:#e4572e"><span class="ic">🏷️</span><b>${t[0]}</b></a><a href="play.html?pub=1" style="--k:#1583a8"><span class="ic">🌐</span><b>${t[9]}</b></a><a href="laser.html" style="--k:#3b2a78"><img src="laser/r.webp" alt=""><b>${t[11]}</b></a></div>
+<form id="jf"><input id="code" maxlength="9" autocomplete="off" aria-label="${t[2]}" placeholder="${t[2]}"><button>${t[4]}</button></form>
+<a class="big1" href="party.html"><img src="party/team.webp?v=16" alt=""><span><b>${N[0]}</b><small>${N[1]}</small></span></a>
+<div class="hm">${MAIN.map(m => `<a href="${m[0]}" style="--k:${m[1]}">${m[5] ? `<em>${t[13]}</em>` : ""}<i>${m[2]}</i><b>${m[3]}</b><small>${m[4]}</small></a>`).join("")}</div>
 <p class="gt">${t[5]}</p>
-<div class="games">${Object.entries(GAMES).map(([k, g]) => `<a href="play.html?g=${k}" style="--k:${g.k}"><span class="ic">${g.i}</span><b>${g.n}</b><small>${k === "num" ? "وحدك" : tag(g)}</small></a>`).join("")}</div>
-<form class="card" id="jf"><div class="joinrow"><input id="code" maxlength="9" autocomplete="off" aria-label="${t[2]}" placeholder="${t[2]}"><button>${t[4]}</button></div></form>
+<div class="sm">${Object.entries(GAMES).filter(([k]) => !["fast", "cats"].includes(k)).map(([k, g]) => `<a href="play.html?g=${k}" style="--k:${g.k}"><i>${g.i}</i><b>${g.n}</b></a>`).join("")}</div>
 <p class="links"><a href="https://www.instagram.com/khammen.game/" target="_blank" rel="noopener">Instagram</a>${G === "ar" ? `<a href="how.html">طريقة اللعب</a><a href="contact.html">تواصل معنا</a><a href="privacy.html">الخصوصية</a><a href="credits.html">حقوق الصور</a>` : `<a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="credits.html">Photo credits</a>`}</p>`;
 $("lang").onchange = () => { try { localStorage.setItem("kh-lang", JSON.stringify($("lang").value)); } catch (e) {} location.reload(); };
 $("cube").onclick = () => {
-  const k = [...Object.keys(GAMES), "price", "party", "camo"], x = k[Math.floor(Math.random() * k.length)];
+  const k = [...Object.keys(GAMES).filter(k => G === "ar" || !GAMES[k].ar), "price", "party", "camo"], x = k[Math.floor(Math.random() * k.length)];
   $("cube").classList.add("go"); setTimeout(() => { location.href = x === "price" || x === "party" || x === "camo" ? x + ".html" : "play.html?g=" + x; }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 750);
 };
 addEventListener("pageshow", () => $("cube").classList.remove("go"));
