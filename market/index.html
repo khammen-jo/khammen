@@ -193,12 +193,12 @@ function rankCorr(a, b) { // ارتباط الرتب: هل يرتفع الحجم
      fromDaily(tf): هل يُبنى هذا الفريم من اليومي لأن تقويم المصدر مختلف؟ */
 const getJSON = async (url, opt = {}) => {
   const t = new AbortController(), timer = setTimeout(() => t.abort(), 15000);
-  opt.signal?.addEventListener('abort', () => t.abort());
+  const stop = () => t.abort(); opt.signal?.addEventListener('abort', stop);
   try {
     const r = await fetch(url, { ...opt, signal: t.signal });
     if (!r.ok) throw new Error(r.status === 451 || r.status === 403 ? 'blocked' : 'HTTP ' + r.status);
     return await r.json();
-  } finally { clearTimeout(timer); }
+  } finally { clearTimeout(timer); opt.signal?.removeEventListener('abort', stop); }
 };
 const bar = (time, o, h, l, c, v, n = null) => ({ time, open:+o, high:+h, low:+l, close:+c, volume:+v, n });
 const daily = tf => tf.id === '1w' || tf.id === '1M'; // أسبوع/شهر هذا المصدر لا يطابق التقويم، فيُبنى من اليومي
@@ -306,9 +306,10 @@ class Feed {
       const r = inspect(await this.get(), this.btf);
       if (this.dead) return;
       if (!r.bars.length) throw new Error('empty');
-      this.stats.intake = r; this.base = r.bars; this.on.reset(this.derive()); this.connect();
+      this.stats.intake = r; this.base = r.bars; this.good = r.bars.at(-1).time; this.partial.add(this.good); // آخر شمعة وصلت قبل إغلاقها
+      this.on.reset(this.derive()); this.connect();
       this.watch = setInterval(() => this.check(), 5000);
-    } catch (e) { if (!this.dead) this.on.error(e); }
+    } catch (e) { if (!this.dead) { this.failed = true; this.on.error(e); } }
   }
   connect() {
     if (this.dead) return;
@@ -347,64 +348,69 @@ class Feed {
     const idle = Date.now() - this.last;
     if (this.ws?.readyState === 1 && this.ping && idle > 15000) this.ws.send(typeof this.ping === 'string' ? this.ping : JSON.stringify(this.ping));
     if (this.ws && idle > 45000) this.lost();
-    if (!this.live || Date.now() - this.lastBar > 60000) this.refill(); // انقطاع أو سوق هادئ
+    if (!this.live || this.stale || Date.now() - this.lastBar > 60000) this.refill(); // انقطاع أو سوق هادئ
   }
   /* يطلب من سجل المصدر الشموع الأخيرة فقط، يسد الفجوة، ويقارن كل شمعة مغلقة بما بناه البث المباشر */
-  async refill() {
-    if (this.busy || this.dead || !this.base.length) return;
-    this.busy = true; this.lastBar = Date.now();
-    try {
-      const need = Math.ceil((Date.now() / 1000 - this.base.at(-1).time) / this.btf.sec) + 3, full = need > 900;
-      const r = inspect(await this.get(full ? {} : { limit:Math.max(5, need) }), this.btf);
+  async refill() { // stale يبقى مرفوعاً حتى ينجح السد، حتى لو فشل طلب أو تزامن طلبان
+    this.stale = true;
+    if (this.filling || this.dead || !this.base.length) return;
+    this.filling = true; this.lastBar = Date.now();
+    try { while (this.stale && !this.dead) { this.stale = false; await this.pull(); } }
+    catch { this.stale = true; if (!this.dead && !this.live) { this.down = true; this.on.status('off'); } }
+    finally { this.filling = false; }
+  }
+  async pull() {
+      const need = Math.ceil((Date.now() / 1000 - this.good) / this.btf.sec) + 3; let full = need > 900; // good = آخر شمعة أكدها السجل
+      let r = inspect(await this.get(full ? {} : { limit:Math.max(5, need) }), this.btf);
+      if (!full && r.bars.length && r.bars[0].time > this.good) { full = true; r = inspect(await this.get(), this.btf); } // المصدر لم يصل إلى آخر شمعة مؤكدة
       if (this.dead) return;
       this.down = false; if (!this.live) this.on.status('poll');
       if (!r.bars.length) return;
-      if (full) { this.base = r.bars; this.stats.intake = r; this.more = true; this.partial.clear(); this.on.reset(this.derive(), true); return; }
-      const now = periodStart(this.btf, Date.now() / 1000), held = new Map(this.base.slice(-need - 5).map(b => [b.time, b]));
-      let changed = false; const last = this.base.at(-1).time;
+      const end = r.bars.at(-1).time, joined = r.bars[0].time <= this.good; this.good = end;
+      if (full && !joined) { this.base = r.bars; this.stats.intake = r; this.more = true; this.partial = new Set([end]); this.on.reset(this.derive()); return; }
+      const now = periodStart(this.btf, Date.now() / 1000), held = new Map(this.base.slice(-r.bars.length - 5).map(b => [b.time, b]));
+      let changed = false;
       for (const b of r.bars) {
         const h = held.get(b.time);
-        if (b.time >= now) { if (!h || b.volume > h.volume) { this.put(b); changed = true; } continue; } // الشمعة الحالية: الأحدث هو الأكبر حجماً
+        if (b.time >= now || b.time === end) { if (!h || b.volume > h.volume) { this.put(b); changed = true; } continue; } // الشمعة الحالية: الأحدث هو الأكبر حجماً
         const d = h ? diffBar(h, b) : ['new'];
         if (h && !d.length) { if (!b.checked && !h.checked) { h.checked = true; this.stats.verified++; } this.partial.delete(b.time); continue; }
         if (h && !this.partial.has(b.time)) this.stats.corrections.push({ time:b.time, keys:d, from:h, to:b });
         b.checked = true; this.put(b); changed = true; this.partial.delete(b.time);
       }
-      if (changed) this.on.reset(this.derive(), true);
+      if (changed) { this.derive(); this.on.tick(this.bars); }
       if (this.stats.corrections.length > 200) this.stats.corrections.splice(0, 100);
-    } catch { if (!this.dead && !this.live) { this.down = true; this.on.status('off'); } }
-    finally { this.busy = false; }
   }
   put(b) { // إدراج في المكان الصحيح زمنياً
     const a = this.base; let i = a.length; while (i && a[i - 1].time > b.time) i--;
     if (i && a[i - 1].time === b.time) a[i - 1] = b; else a.splice(i, 0, b);
   }
   async older() {
-    if (!this.c.canPage || !this.more || this.busy || this.dead || !this.base.length) return;
+    if (!this.c.canPage || !this.more || this.busy || this.dead || !this.base.length || Date.now() < this.wait) return;
     this.busy = true;
     try {
       const first = this.base[0].time, r = inspect(await this.get({ before:first }), this.btf);
-      if (this.dead) return;
+      if (this.dead || this.base[0].time !== first) return;
       const b = r.bars.filter(x => x.time < first), k = this.stats.intake;
       if (!b.length) this.more = false;
       else {
         for (const f of ['received', 'bad', 'duplicate', 'disorder', 'misaligned', 'quiet', 'missing']) k[f] += r[f];
         k.gaps = r.gaps.concat(k.gaps); this.base = b.concat(this.base); this.on.reset(this.derive(), true);
       }
-    } catch {} finally { this.busy = false; }
+    } catch { this.wait = Date.now() + 3000; } finally { this.busy = false; }
   }
   merge(list) {
-    let closed = false, redraw = false;
+    let closed = false;
     for (const x of list) {
       if (!validBar(x) || periodStart(this.btf, x.time) !== x.time) { this.stats.badLive++; continue; }
       if (!traded(x)) continue; // لم تحدث صفقة بعد: لا شمعة
       const l = this.base.at(-1);
       if (x.time > l.time) { this.base.push(x); closed = true; }
       else if (x.time === l.time) { if (x.volume >= l.volume) this.base[this.base.length - 1] = x; } // رسالة متأخرة لا تُرجع الشمعة للخلف
-      else { const h = this.base.at(-2); if (h?.time === x.time && x.volume >= h.volume) { if (diffBar(h, x).length) { this.put(x); redraw = !this.built; } } }
+      else { const h = this.base.at(-2); if (h?.time === x.time && x.volume >= h.volume) { if (diffBar(h, x).length) this.put(x); } }
     }
     if (this.built) { this.derive(); }
-    if (redraw && !closed) this.on.reset(this.bars, true); else this.on.tick(this.bars);
+    this.on.tick(this.bars);
     if (closed) { clearTimeout(this.verify); this.verify = setTimeout(() => this.refill(), 4000); } // راجع الشمعة المغلقة مع السجل
   }
   stop() {
@@ -414,33 +420,43 @@ class Feed {
 }
 
 /* ===== 4) المؤشرات: دوال حسابية فقط ===== */
-function ema(v, n) { // تبدأ بمتوسط بسيط لأول n قيمة، مثل TradingView
-  const out = Array(v.length).fill(null), k = 2 / (n + 1);
-  const s = v.findIndex(x => x != null); if (s < 0 || v.length < s + n) return out;
-  let e = 0; for (let i = s; i < s + n; i++) e += v[i] / n;
-  out[s + n - 1] = e;
-  for (let i = s + n; i < v.length; i++) out[i] = e = v[i] * k + e * (1 - k);
-  return out;
-}
-function rsi(c, n = 14) {
-  const out = Array(c.length).fill(null); if (c.length <= n) return out;
-  let g = 0, l = 0;
-  for (let i = 1; i <= n; i++) { const d = c[i] - c[i - 1]; if (d > 0) g += d / n; else l -= d / n; }
-  const val = () => l === 0 ? (g === 0 ? 50 : 100) : 100 - 100 / (1 + g / l);
-  out[n] = val();
-  for (let i = n + 1; i < c.length; i++) {
-    const d = c[i] - c[i - 1];
-    g = (g * (n - 1) + Math.max(d, 0)) / n; l = (l * (n - 1) + Math.max(-d, 0)) / n; out[i] = val();
+/* prev + from: يكمل من نتيجة سابقة ويعيد حساب الشموع من from فقط، بنفس العمليات ونفس الأرقام تماماً */
+function ema(v, n, out, from = 0) { // تبدأ بمتوسط بسيط لأول n قيمة، مثل TradingView
+  const k = 2 / (n + 1), s = v.findIndex(x => x != null), first = s + n - 1;
+  let i = from;
+  if (!out || s < 0 || from <= first) {
+    out = Array(v.length).fill(null); if (s < 0 || v.length < s + n) return out;
+    let e = 0; for (let j = s; j <= first; j++) e += v[j] / n;
+    out[first] = e; i = first + 1;
   }
+  for (; i < v.length; i++) out[i] = v[i] * k + out[i - 1] * (1 - k);
   return out;
 }
-function macd(c, f = 12, s = 26, g = 9) {
-  const a = ema(c, f), b = ema(c, s), line = c.map((_, i) => b[i] == null ? null : a[i] - b[i]), signal = ema(line, g);
-  return { line, signal, hist: line.map((x, i) => signal[i] == null ? null : x - signal[i]) };
+function rsi(c, n = 14, st, from = 0) { // st = { out, g, l }
+  let i = from;
+  if (!st || from <= n) {
+    st = { out:Array(c.length).fill(null), g:[], l:[] }; if (c.length <= n) return st;
+    let g = 0, l = 0;
+    for (let j = 1; j <= n; j++) { const d = c[j] - c[j - 1]; if (d > 0) g += d / n; else l -= d / n; }
+    st.g[n] = g; st.l[n] = l; i = n;
+  }
+  for (; i < c.length; i++) {
+    if (i > n) { const d = c[i] - c[i - 1]; st.g[i] = (st.g[i - 1] * (n - 1) + Math.max(d, 0)) / n; st.l[i] = (st.l[i - 1] * (n - 1) + Math.max(-d, 0)) / n; }
+    const g = st.g[i], l = st.l[i];
+    st.out[i] = l === 0 ? (g === 0 ? 50 : 100) : 100 - 100 / (1 + g / l);
+  }
+  return st;
 }
-function sma(v, n, from = 0) { // متوسط بسيط، ويمكن حسابه من شمعة معينة فقط
-  const out = Array(v.length).fill(null); let s = 0;
-  for (let i = Math.max(0, from - n + 1); i < v.length; i++) { s += v[i]; const k = i - n; if (k >= Math.max(0, from - n + 1)) s -= v[k]; if (i >= n - 1 && i >= from) out[i] = s / n; }
+function macd(c, m, from = 0, f = 12, s = 26, g = 9) {
+  if (!m) { m = { line:[], hist:[] }; from = 0; }
+  m.a = ema(c, f, m.a, from); m.b = ema(c, s, m.b, from);
+  for (let i = from; i < c.length; i++) m.line[i] = m.b[i] == null ? null : m.a[i] - m.b[i];
+  m.signal = ema(m.line, g, m.signal, from);
+  for (let i = from; i < c.length; i++) m.hist[i] = m.signal[i] == null ? null : m.line[i] - m.signal[i];
+  return m;
+}
+function sma(v, n, out = [], from = 0) { // كل قيمة تُجمع من نافذتها مباشرة، فلا يتراكم خطأ تقريب
+  for (let i = from; i < v.length; i++) { let s = 0; if (i >= n - 1) for (let j = i - n + 1; j <= i; j++) s += v[j]; out[i] = i >= n - 1 ? s / n : null; }
   return out;
 }
 
@@ -469,6 +485,7 @@ class Countdown {
   }
   priceAxisViews() { return this.axis; }
 }
+const same = (a, b) => a === b || (!!a && !!b && a.time === b.time && a.open === b.open && a.high === b.high && a.low === b.low && a.close === b.close && a.volume === b.volume);
 class ChartView {
   constructor(el, on) {
     this.on = on; this.ind = { rsi:false, macd:false };
@@ -512,10 +529,10 @@ class ChartView {
   vol(b) { return { time:this.t(b), value:b.volume, color: b.close >= b.open ? UP + 'aa' : DOWN + 'aa' }; }
   setData(bars, keep) {
     const ts = this.chart.timeScale(), old = this.bars?.length ? this.t(this.bars[0]) : null, r = ts.getVisibleLogicalRange();
-    this.bars = bars.slice();
+    this.bars = bars.slice(); this.closes = bars.map(b => b.close); this.vols = bars.map(b => b.volume);
     this.candles.setData(bars.map(b => ({ time:this.t(b), open:b.open, high:b.high, low:b.low, close:b.close })));
     this.volume.setData(bars.map(b => this.vol(b)));
-    this.vMA = sma(bars.map(b => b.volume), VOL_MA);
+    this.vMA = sma(this.vols, VOL_MA);
     this.volMA.setData(bars.flatMap((b, i) => this.vMA[i] == null ? [] : { time:this.t(b), value:this.vMA[i] }));
     this.drawInd(true); this.count.beat();
     if (keep && r && old != null) { // ثبّت مكان المشاهدة بعد إضافة تاريخ أقدم
@@ -528,17 +545,19 @@ class ChartView {
     }
     this.legend();
   }
-  tick(bars) { // يحدّث آخر شمعتين فقط
-    const last = this.bars.length - 1, from = Math.max(0, last - 1); // ما قبل الشمعة الأخيرة = تعديل تاريخي
-    this.lastIdx = last;
-    this.bars = bars.slice();
+  tick(bars) { // يحدّث الشموع التي تغيّرت فقط
+    const p = this.bars, last = p.length - 1; let from = 0;
+    while (from <= last && same(bars[from], p[from])) from++;
+    if (from > last && bars.length === p.length) return;
+    if (!p.length || bars.length < p.length || bars.length - from > 50 || p.slice(from).some((b, i) => b.time !== bars[from + i].time)) return this.setData(bars, p.length > 0);
+    this.lastIdx = last; this.bars = bars.slice();
     for (let i = from; i < bars.length; i++) {
-      const b = bars[i];
+      const b = bars[i]; this.closes[i] = b.close; this.vols[i] = b.volume;
       this.candles.update({ time:this.t(b), open:b.open, high:b.high, low:b.low, close:b.close }, i < last);
       this.volume.update(this.vol(b), i < last);
     }
-    const ma = sma(this.bars.map(b => b.volume), VOL_MA, from);
-    for (let i = from; i < bars.length; i++) if ((this.vMA[i] = ma[i]) != null) this.volMA.update({ time:this.t(bars[i]), value:ma[i] }, i < last);
+    sma(this.vols, VOL_MA, this.vMA, from);
+    for (let i = from; i < bars.length; i++) if (this.vMA[i] != null) this.volMA.update({ time:this.t(bars[i]), value:this.vMA[i] }, i < last);
     this.drawInd(false, from); this.legend();
   }
   shown() { return this.volume.data().map(d => d.value); } // ما رُسم فعلاً، للمدقق
@@ -560,14 +579,14 @@ class ChartView {
   }
   drawInd(full, from = 0) {
     if (!this.sR && !this.sM) return;
-    const c = this.bars.map(b => b.close);
+    const c = this.closes;
     const put = (s, v, color) => {
       const pt = i => v[i] == null ? { time:this.t(this.bars[i]) } : { time:this.t(this.bars[i]), value:v[i], ...(color && { color:color(i) }) };
       if (full) s.setData(v.map((_, i) => pt(i))); else for (let i = from; i < v.length; i++) s.update(pt(i), i < this.lastIdx);
     };
-    if (this.sR) put(this.sR, this.vR = rsi(c));
+    if (this.sR) put(this.sR, (this.vR = rsi(c, 14, full ? null : this.vR, from)).out);
     if (this.sM) {
-      const m = this.vM = macd(c), d = this.digits + 1, f = { priceFormat:{ type:'price', precision:d, minMove:1 / 10 ** d } };
+      const m = this.vM = macd(c, full ? null : this.vM, from), d = this.digits + 1, f = { priceFormat:{ type:'price', precision:d, minMove:1 / 10 ** d } };
       if (full) Object.values(this.sM).forEach(s => s.applyOptions(f));
       put(this.sM.hist, m.hist, i => (m.hist[i] >= 0 ? UP : DOWN) + 'aa'); put(this.sM.line, m.line); put(this.sM.signal, m.signal);
     }
@@ -575,8 +594,12 @@ class ChartView {
   legend() {
     if (!this.bars?.length) return;
     let i = this.bars.length - 1;
-    if (this.hover != null) { const k = this.bars.findIndex(b => this.t(b) === this.hover); if (k >= 0) i = k; }
-    this.on.legend(this.bars[i], this.vMA?.[i], this.sR && this.vR?.[i], this.sM && this.vM && { line:this.vM.line[i], signal:this.vM.signal[i] });
+    if (this.hover != null) { 
+      let a = 0, z = i; const h = this.hover - this.shift; // بحث ثنائي
+      while (a < z) { const m = (a + z) >> 1; if (this.bars[m].time < h) a = m + 1; else z = m; }
+      if (this.bars[a].time === h) i = a;
+    }
+    this.on.legend(this.bars[i], this.vMA?.[i], this.sR && this.vR?.out[i], this.sM && this.vM && { line:this.vM.line[i], signal:this.vM.signal[i] });
     this.fit();
   }
 }
@@ -772,7 +795,7 @@ function testAll() {
     return r; });
   show('اختبار كل الأصول من جهازك', ...rows);
 }
-addEventListener('visibilitychange', () => { if (!document.hidden) feed?.resume(); });
+addEventListener('visibilitychange', () => { if (document.hidden) return; if (feed?.failed) open(); else feed?.resume(); });
 addEventListener('pageshow', e => { if (e.persisted) feed?.resume(); });
 addEventListener('online', () => feed?.bars.length ? feed.resume() : state.asset.connector && open());
 view.toggle(state.ind); open();
