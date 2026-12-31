@@ -93,9 +93,9 @@ const Bomb = (() => {
   }
   // أفعال اللاعبين: جواب، اعتراض، تبديل فريق، نقل لاعب، توزيع عشوائي
   function act(id, t, v, r) {
-    const p = players.find(p => p.id === id); if (!p || gid !== "bomb") return;
+    const p = players.find(p => p.id === id); if (!p || !TG(gid)) return;
     if (G.phase === "lobby") { if (t === "tm" && (v === 0 || v === 1)) p.tm = v; else if (id === myId && t === "mv") { const q = players.find(q => q.id === v); if (q) q.tm = 1 - q.tm; } else if (id === myId && t === "mix") mix(players.filter(q => q.on)).forEach((q, i) => { q.tm = i % 2; }); return push(); }
-    if (G.phase !== "play" || r !== G.round) return;
+    if (gid === "ten") return Ten.act(id, t, v, r); if (G.phase !== "play" || r !== G.round) return;
     if (t === "a") {
       v = String(v).trim().slice(0, 40); if (p.tm !== R.hold) return tellNo(id, 3); const k = key(v); if (k.length < 2 && !R.B.m.has(k) || !/[\u0621-\u064Aa-z]/i.test(v)) return tellNo(id, 2);
       const i = find(R.B, v); if (R.used.has(i < 0 ? k : i)) return tellNo(id, 1); return pass(id, v, i, i < 0);
@@ -112,7 +112,7 @@ const Bomb = (() => {
     if (G.phase === "play") { if (now >= R.boom) return blow(); if (solo && R.hold === 1 && now >= R.bt) { const l = R.B.l.map((a, i) => [a[0], i]).slice(0, 60).filter(a => !R.used.has(a[1])); if (l.length) { const a = one(l); pass("bot", a[0], a[1], 0); } } return; }
     if (G.nx && now >= G.nx) { if (G.phase === "ready" || G.round < G.total) return round(); G.phase = "end"; R = null; push(); }
   }
-  function view(s) { seat(); s.players = players.filter(p => !p.kicked).map(pub1); s.bm = {sc: G.sc || [0, 0]}; if (R && (G.phase === "play" || G.phase === "reveal")) Object.assign(s.bm, {hold: R.hold, ch: R.ch.slice(-6), ob: R.ob, n: R.n, sol: G.phase === "reveal" ? R.sol : null, tie: R.tie}); }
+  function view(s) { seat(); s.players = players.filter(p => !p.kicked).map(pub1); s.bm = {sc: G.sc || [0, 0]}; if (gid === "ten") return Ten.view(s); if (R && (G.phase === "play" || G.phase === "reveal")) Object.assign(s.bm, {hold: R.hold, ch: R.ch.slice(-6), ob: R.ob, n: R.n, sol: G.phase === "reveal" ? R.sol : null, tie: R.tie}); }
   // ====== الشاشة ======
   const mine = () => (S.players.find(p => p.id === myId) || {}).tm || 0;
   function send(t, v) { if (isHost) return act(myId, t, v, G.round); if (!(conn && conn.open)) return msg("لم يعد الاتصال بعد، جرّب بعد قليل"); conn.send({t: "bm", k: t, v, r: S.round}); }
@@ -122,6 +122,7 @@ const Bomb = (() => {
     b.innerHTML = T.map((n, i) => `<div class="tm t${i}"><b>${n}</b>${s.players.filter(p => p.on && p.tm === i).map(p => isHost ? `<button type="button" class="pl" data-mv="${esc(p.id)}">${esc(p.name)} ⇄</button>` : `<span class="pl">${esc(p.name)}</span>`).join("") || `<span class="pl no">فاضي</span>`}${m === i ? `<i>إنت هون ✓</i>` : `<button type="button" class="go" data-tm="${i}">انضم إلهم</button>`}</div>`).join("") + (isHost && s.players.length > 2 ? `<button type="button" class="alt" id="tmx">🎲 وزّعنا عشوائي</button>` : "");
     b.querySelectorAll("[data-tm]").forEach(x => { x.onclick = () => send("tm", +x.dataset.tm); }); b.querySelectorAll("[data-mv]").forEach(x => { x.onclick = () => send("mv", x.dataset.mv); }); if ($("tmx")) $("tmx").onclick = () => send("mix");
   }
+  const roster = s => `<div class="tml">${T.map((n, i) => `<div><b class="t${i}">${n}</b>${s.players.filter(p => p.tm === i).map(p => `<p${p.on ? "" : ' class="muted"'}>${esc(p.name)}${Voice.has(p.id) ? " 🎙️" : ""}${Kick.btn(p.id)}<span>${p.on ? p.score : "غادر"}</span></p>`).join("")}</div>`).join("")}</div>`;
   function screen(s) {
     const b = s.bm, m = mine(), play = s.phase === "play", rev = s.phase === "reveal", rdy = s.phase === "ready", us = b.hold === m, ph = s.phase + s.round + "bomb", isNew = ph !== lastPh;
     if (!$("bq")) {
@@ -139,11 +140,13 @@ const Bomb = (() => {
     $("bsend").disabled = play && !us; $("bf").hidden = rev; const ob = play && us && z && z.u === 1 && b.ob[m] > 0;
     $("bo").innerHTML = ob ? `<button type="button" class="alt">✋ اعترض على «${esc(z.w)}» (باقي ${b.ob[m]})</button>` : rev ? `<p class="say">${us ? "نقطة للخصم 😅" : "نقطة إلكم! 🎉"}</p>${b.tie ? `<p class="dbl">تعادل! جولة حاسمة 🔥</p>` : ""}${b.sol && b.sol.length ? `<p class="muted">كان ممكن تقولوا: ${b.sol.map(esc).join("، ")}</p>` : ""}` : ""; if (ob) { const q = $("bo").firstChild; q.onpointerdown = e => e.preventDefault(); q.onclick = () => send("ob"); }
     $("bc").innerHTML = c.slice().reverse().map(x => `<span class="t${x.tm}${x.u === 2 ? " x" : ""}">${esc(x.w)}${x.u === 1 ? " ؟" : ""}${solo ? "" : `<small>${esc(x.n)}</small>`}</span>`).join("");
-    if ($("bl")) $("bl").innerHTML = `<div class="tml">${T.map((n, i) => `<div><b class="t${i}">${n}</b>${s.players.filter(p => p.tm === i).map(p => `<p${p.on ? "" : ' class="muted"'}>${esc(p.name)}${Voice.has(p.id) ? " 🎙️" : ""}${Kick.btn(p.id)}<span>${p.on ? p.score : "غادر"}</span></p>`).join("")}</div>`).join("")}</div>`;
+    if ($("bl")) $("bl").innerHTML = roster(s);
     if (isNew && rev) { Snd.play("boom"); buzz([200, 60, 120]); setTimeout(() => Snd.play(us ? "lose" : "claps", 0, 16), 900); }
   }
   // دقات ثابتة لا تكشف متى تنفجر
   setInterval(() => { if (!S || S.game !== "bomb" || S.phase !== "play" || !$("bb")) return; tick0 = 1 - tick0; Snd.play("fuse", tick0); }, 700);
-  const over = s => { const [a, b] = s.bm.sc, w = a > b ? 0 : a < b ? 1 : -1, st = s.players.slice().sort((x, y) => y.score - x.score)[0]; return {w, me: w === mine(), h: `<div class="big-ic">${w < 0 ? "🤝" : "🏆"}</div><h2>${w < 0 ? "تعادل!" : T[w] + " فاز!"}</h2><div class="price">${Math.max(a, b)} - ${Math.min(a, b)}</div>${st && st.score && !solo ? `<p class="dbl">⭐ أكثر واحد جاوب: ${esc(st.name)} (${st.score})</p>` : ""}`}; };
-  return {begin, act, tick, view, teams, screen, no, over, find, open, words};
+  const over = s => { const [a, b] = s.bm.sc, w = a > b ? 0 : a < b ? 1 : -1, st = s.players.slice().sort((x, y) => y.score - x.score)[0]; return {w, me: w === mine(), h: `<div class="big-ic">${w < 0 ? "🤝" : "🏆"}</div><h2>${w < 0 ? "تعادل!" : T[w] + " فاز!"}</h2><div class="price">${Math.max(a, b)} - ${Math.min(a, b)}</div>${st && st.score && !solo ? `<p class="dbl">⭐ ${s.game === "ten" ? "أكثر واحد جمع نقاط" : "أكثر واحد جاوب"}: ${esc(st.name)} (${st.score})</p>` : ""}`}; };
+  return {send, roster, begin, act, tick, view, teams, screen, no, over, find, open, words};
 })();
+// ألعاب الفريقين
+const TG = k => k === "bomb" ? Bomb : k === "ten" ? Ten : null;
