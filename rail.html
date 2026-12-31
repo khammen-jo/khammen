@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script src="compat.js?v=21"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>سكة النغم | خمّن</title>
+<meta name="description" content="قطار بالليل، وكل محوّل بتدعسه نغمة. العب وحدك أو مع 10 من أصحابك، ببلاش وبدون تحميل.">
+<link rel="preload" href="lalezar-ar.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#0b2f30">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon/192.png">
+<link rel="apple-touch-icon" href="icon/180.png">
+<meta name="apple-mobile-web-app-title" content="خمّن">
+<link rel="stylesheet" href="style.css?v=43">
+<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script defer src="net.js?v=42"></script>
+<style>
+#arena{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:#0a0a3c;overflow:hidden;touch-action:none;direction:ltr;color:#fff}#arena[hidden]{display:none}#cv2{z-index:1}#cv2[hidden]{display:none}#cv2,#cv3{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+#arena button{position:absolute;margin:0;padding:0;width:44px;height:40px;font-size:19px;background:rgba(14,12,50,.6);--d:rgba(0,0,0,.4);z-index:3}#qt{top:calc(9px + env(safe-area-inset-top));left:10px}#em{top:calc(9px + env(safe-area-inset-top));left:60px}#emw{position:absolute;top:calc(56px + env(safe-area-inset-top));left:10px;z-index:6;display:flex;gap:6px;background:rgba(14,12,50,.88);border-radius:14px;padding:7px}#emw[hidden]{display:none}#arena #emw button{position:static;font-size:23px}
+#hd{position:absolute;top:calc(8px + env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none;z-index:2;text-shadow:0 2px 6px rgba(0,0,30,.7)}#sc{font:400 34px/1 Lalezar,system-ui}#hp{font-size:15px;letter-spacing:1px;margin-top:3px}#cb{font:400 40px/1 Lalezar,system-ui;color:#ffe45c;height:42px;margin-top:4px}#cb small{font-size:22px;color:#7dffb0;margin-left:6px}#cb.go{animation:cb .22s}@keyframes cb{0%{transform:scale(1.35)}}
+#pb{position:absolute;top:0;left:0;right:0;height:calc(4px + env(safe-area-inset-top));z-index:2}#pb i{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#6be6ff,#ff7ad9,#ffe45c);transform-origin:left;transform:scaleX(0)}
+#bd{position:absolute;top:calc(104px + env(safe-area-inset-top));left:8px;z-index:2;pointer-events:none;display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;max-width:38vw}#bd span{display:flex;gap:5px;align-items:center;background:rgba(14,12,50,.5);border-radius:9px;padding:2px 7px;white-space:nowrap;overflow:hidden}#bd i{width:9px;height:9px;border-radius:50%;flex:none}#bd em{font-style:normal;opacity:.6}#bd b{margin-left:auto;padding-left:6px;color:#ffe45c}#bd .me{outline:2px solid #ffe45c}#bd .x{opacity:.4}
+#big{position:absolute;top:34%;left:0;right:0;text-align:center;font:400 96px/1 Lalezar,system-ui;color:#ffe45c;text-shadow:0 4px 18px rgba(0,0,40,.7);pointer-events:none;z-index:4}#big.go{animation:pp .4s}@keyframes pp{0%{transform:scale(2);opacity:0}}#ttl2{position:absolute;top:24%;left:0;right:0;text-align:center;pointer-events:none;z-index:4;opacity:0;transition:opacity .4s;text-shadow:0 2px 10px rgba(0,0,40,.8)}#ttl2.on{opacity:1}#ttl2 b{display:block;font:400 34px/1.1 Lalezar,system-ui}#ttl2 small{font-size:15px;opacity:.85}
+#toast{position:absolute;left:50%;transform:translateX(-50%);top:27%;z-index:5;background:rgba(14,12,50,.8);border-radius:14px;padding:8px 18px;font-weight:700;font-size:18px;text-align:center;width:max-content;max-width:80vw;opacity:0;transition:opacity .15s;pointer-events:none;direction:rtl}#toast.on{opacity:1}#toast small{display:block;font-size:14px;color:#ffd166}[dir=ltr] #toast{direction:ltr}
+.fly{position:absolute;top:36%;z-index:5;font-size:46px;pointer-events:none;animation:fly 2s ease-out forwards;text-align:center}.fly small{display:block;font:700 13px system-ui;text-shadow:0 1px 3px #000}@keyframes fly{0%{transform:translateY(20px) scale(.3);opacity:0}15%{transform:none;opacity:1}75%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+#ld{position:absolute;top:0;right:0;bottom:0;left:0;z-index:7;background:linear-gradient(#0a0a3c,#2a1a78 60%,#6a3a9a);display:flex;align-items:center;justify-content:center;font-size:64px}#ld[hidden]{display:none}#ld b{animation:ch .5s infinite alternate}@keyframes ch{to{transform:translateY(-8px)}}
+#ovl{position:absolute;top:0;right:0;bottom:0;left:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,5,30,.45);direction:rtl;color:#17302f}[dir=ltr] #ovl{direction:ltr}#ovl[hidden]{display:none}#ovl .card{width:100%;max-width:380px;text-align:center;margin:0;max-height:88%;overflow:auto}#ovl h2{font:400 32px/1.2 Lalezar,system-ui;margin:4px 0 8px}.big-n{font:400 56px/1 Lalezar,system-ui;color:#c23f19}#arena #ovl button{position:static;width:100%;height:auto;padding:13px;font-size:18px;margin-top:8px;background:#e4572e;--d:#9a3413}#arena #ovl button.alt{background:#17706e;--d:#0c4746}
+#arena~#mic{z-index:30}.hot{background:linear-gradient(180deg,#8a5cff,#5a2fd0);--d:#341a86;font:400 27px/1.2 Lalezar,system-ui}.sw{display:inline-block;width:16px;height:16px;border-radius:5px;margin-inline-end:6px;vertical-align:-3px;border:2px solid rgba(0,0,0,.2)}.md{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}.md button{margin:0;padding:9px 2px;min-height:62px;background:#efe8d8;color:#17302f;--d:#cbbf9f;border:3px solid transparent;font-size:22px}.md small{display:block;font:700 12px system-ui;color:#5c706d}.md button[aria-pressed=true]{background:#ffd166;border-color:#e4572e}.md.five button{min-height:42px}.sl{display:block;font-weight:700;margin-top:8px}.code{text-align:center}.wt{font:400 23px/1.3 Lalezar,system-ui;text-align:center;color:#5a2fd0;margin:8px 0}#qri{display:block;width:150px;margin:8px auto 0;border-radius:10px;background:#fff;padding:8px}
+.hero{height:118px;border-radius:14px;margin-bottom:12px;background:radial-gradient(70% 60% at 30% 0,#2fc8c0aa,transparent),linear-gradient(#0a0a3c,#2a1a78 60%,#6a3a9a);position:relative;overflow:hidden}.hero u{position:absolute;left:0;right:0;bottom:16px;height:5px;background:#8f98f0;box-shadow:0 9px 0 #5661d8}.hero b{position:absolute;left:38%;bottom:16px;font-size:62px;line-height:1}.hero i{position:absolute;top:18px;width:11px;height:11px;border-radius:50%;background:#ffd23b;box-shadow:0 0 14px 3px #ffd23b}.hero i:nth-of-type(1){left:4%}.hero i:nth-of-type(2){left:15%;top:28px;background:#ff5bf0;box-shadow:0 0 14px 3px #ff5bf0}.hero i:nth-of-type(3){left:26%;top:33px;background:#3bff6e;box-shadow:0 0 14px 3px #3bff6e}.hero i:nth-of-type(4){left:37%;top:28px;background:#3bbcff;box-shadow:0 0 14px 3px #3bbcff}.hero i:nth-of-type(5){left:48%}.hero i:nth-of-type(6){left:59%;top:28px;background:#ff3b3b;box-shadow:0 0 14px 3px #ff3b3b}.hero i:nth-of-type(7){left:70%;top:33px;background:#3bff6e;box-shadow:0 0 14px 3px #3bff6e}.hero i:nth-of-type(8){left:81%;top:28px;background:#ff5bf0;box-shadow:0 0 14px 3px #ff5bf0}.hero i:nth-of-type(9){left:92%}
+@media(orientation:landscape) and (max-height:520px){#cb{height:30px;font-size:28px}#sc{font-size:28px}#bd{top:56px;max-width:26vw}#big{top:26%}}
+</style>
+</head>
+<body>
+<div id="app"><h1 id="ttl">سكة النغم</h1><div id="view"></div><p id="msg" role="status"></p></div>
+<div id="arena" data-touch hidden>
+  <canvas id="cv3"></canvas><canvas id="cv2" hidden></canvas><div id="pb"><i id="pg"></i></div>
+  <div id="hd"><div id="sc">0</div><div id="hp"></div><div id="cb"></div></div><div id="bd"></div><div id="ttl2"></div><div id="big"></div><div id="toast" role="status"></div>
+  <button id="em" type="button" aria-label="تعابير">😀</button><div id="emw" hidden></div><div id="ld"><b>🚂</b></div><div id="ovl" hidden></div><button id="qt" type="button" aria-label="خروج">✕</button>
+</div>
+<button id="mute" type="button"></button><canvas id="fx"></canvas>
+<script src="lang2.js?v=48"></script>
+<script src="ui.js?v=43"></script>
+<script src="snd.js?v=37"></script>
+<script src="voice.js?v=40"></script>
+<script src="qrcode.js?v=8"></script>
+<script src="brawl-net.js?v=42"></script>
+<script src="dev.js?v=47"></script>
+<script src="rail-track.js?v=48"></script>
+<script src="rail-audio.js?v=48"></script>
+<script src="rail-view.js?v=48"></script>
+<script src="rail-2d.js?v=48"></script>
+<script src="rail.js?v=48"></script>
+</body>
+</html>
