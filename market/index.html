@@ -25,7 +25,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;pa
 #assetBtn svg{flex:none;color:var(--dim)}
 #price{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr}
 #tfs,#tools{display:flex;border-top:1px solid var(--line)}
-#tfs button{flex:1;min-height:44px;color:var(--dim)}
+#tfs button{flex:1 1 auto;font-size:14px;min-height:44px;color:var(--dim)}
 #tools button{padding:0 14px;min-height:44px;color:var(--dim);font-size:14px;white-space:nowrap}
 #srcBtn{flex:1;text-align:start;overflow:hidden;font-size:13px;padding-inline-end:4px}
 #tools{border-bottom:1px solid var(--line)}
@@ -33,6 +33,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;pa
 #status::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dim);margin-inline-end:6px}
 #status[data-s=live]::before{background:var(--up)}#status[data-s=poll]::before{background:#f0b45a}
 #status[data-s=off]::before,#status[data-s=none]::before{background:var(--down)}
+#auditBtn::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--dim);margin-inline-end:6px}#auditBtn[data-l=ok]::before{background:var(--up)}#auditBtn[data-l=warn]::before{background:#f0b45a}#auditBtn[data-l=bad]::before{background:var(--down)}
+.acts{display:flex;gap:10px;padding:14px 16px 6px}
 #warn{padding:6px 14px;font-size:13px;color:#f0b45a;border-bottom:1px solid var(--line)}
 main{flex:1;position:relative;min-height:0;direction:ltr}
 #chart{position:absolute;inset:0}
@@ -53,14 +55,14 @@ dialog::backdrop{background:#000a}
 .head h2{font-size:17px;margin:0}#close{min-height:44px;padding-inline:12px;color:var(--dim)}
 .row{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:7px 16px;text-align:start;border-bottom:1px solid var(--line)}
 .row[aria-current=true]{background:#23282c}.row small{display:block;color:var(--dim);font-size:13px}.row small.down{color:var(--down)}
-.sym{font-weight:700;display:block;text-align:right}.mark{white-space:nowrap}
+.sym{font-weight:700;display:block;text-align:right}.mark{white-space:nowrap;flex:none}
 #sheetBody{padding-bottom:env(safe-area-inset-bottom)}dl{margin:0;padding:8px 16px 20px}dt{color:var(--dim);font-size:13px;margin-top:12px}dd{margin:0}
 @media(orientation:portrait){#tfs{order:1}#tfs [aria-pressed=true]{box-shadow:inset 0 2px var(--ink)}}
 @media(orientation:landscape) and (max-height:500px){
 body{display:grid;grid-template:44px auto minmax(0,1fr)/auto minmax(308px,1fr) auto}
-header{padding:0 10px;min-height:0}#assetBtn{min-height:44px}#assetId{font-size:16px}#assetName,#price,#testBtn{display:none}
+header{padding:0 10px;min-height:0}#assetBtn{min-height:44px}#assetId{font-size:16px}#assetName,#price{display:none}
 #tfs,#tools{border-top:0;border-bottom:1px solid var(--line)}#tools button{padding:0 9px;min-width:44px}
-#warn,main{grid-column:1/-1}main{grid-row:3}#warn{padding-block:2px}
+#status[data-s=live]{font-size:0}#warn,main{grid-column:1/-1}main{grid-row:3}#warn{padding-block:2px}
 #sheetBody.list{display:grid;grid-template-columns:1fr 1fr}#sheet:has(.list){max-width:720px;max-height:96dvh}}
 </style>
 </head>
@@ -72,7 +74,7 @@ header{padding:0 10px;min-height:0}#assetBtn{min-height:44px}#assetId{font-size:
 <nav id="tfs" aria-label="الفريم"></nav>
 <div id="tools">
   <button id="srcBtn" aria-haspopup="dialog"><span id="status" data-s="load"></span> <bdi id="src"></bdi></button>
-  <button id="rsi">RSI</button><button id="macd">MACD</button><button id="testBtn">اختبار</button>
+  <button id="rsi">RSI</button><button id="macd">MACD</button><button id="auditBtn" aria-haspopup="dialog" data-l="na">تدقيق</button>
 </div>
 <div id="warn" hidden></div>
 <main><div id="chart"></div><div id="legend"></div><div id="wait" hidden>جارٍ تحميل الشموع…</div><button id="now" aria-label="آخر شمعة" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4l6 6-6 6M15 4v12"/></svg></button><div id="msg" hidden></div></main>
@@ -91,46 +93,104 @@ header{padding:0 10px;min-height:0}#assetBtn{min-height:44px}#assetId{font-size:
    لإضافة أصل: أضف سطراً هنا فقط. لإضافة سوق جديد: أضف موصلاً في connectors.js */
 const matchNote = days => `قيس على شموع 15 دقيقة خلال نحو ${days} يوماً حتى 30 ديسمبر 2026. الرقم 1.00 يعني أن قوة الحجم ترتفع وتنخفض مع السوق الأصلي تماماً، و0 يعني لا علاقة.`; // ارتباط رتب سبيرمان
 const ASSETS = [
-  { id:'BTCUSDT', name:'بيتكوين', connector:'binanceSpot', symbol:'BTCUSDT', digits:2, unit:'BTC',
+  { id:'BTCUSDT', check:{ connector:'okx', symbol:'BTC-USDT', source:'OKX' }, name:'بيتكوين', connector:'binanceSpot', symbol:'BTCUSDT', digits:2, unit:'BTC',
     source:'Binance Spot', scope:'حجم بورصة Binance الفورية فقط، وليس كل بورصات العالم.' },
-  { id:'XAGUSDT.P', name:'فضة', connector:'binanceFutures', symbol:'XAGUSDT', digits:3, unit:'أونصة',
+  { id:'XAGUSDT.P', check:{ connector:'okx', symbol:'XAG-USDT-SWAP', source:'OKX' }, name:'فضة', connector:'binanceFutures', symbol:'XAGUSDT', digits:3, unit:'أونصة',
     source:'Binance Futures', scope:'حجم عقد XAGUSDT الدائم على Binance فقط، وليس حجم COMEX.', match:0.71, ref:'COMEX SI',
-    alt:{ connector:'okx', symbol:'XAG-USDT-SWAP', source:'OKX Futures', scope:'حجم عقد XAG-USDT-SWAP الدائم على OKX فقط، وليس Binance ولا حجم البورصة الأصلية.', match:0.65, days:4 } },
-  { id:'XAUUSDT.P', name:'ذهب', connector:'binanceFutures', symbol:'XAUUSDT', digits:2, unit:'أونصة',
+    alt:{ connector:'okx', check:{ connector:'hyperliquid', symbol:'xyz:SILVER', source:'Hyperliquid' }, symbol:'XAG-USDT-SWAP', source:'OKX Futures', scope:'حجم عقد XAG-USDT-SWAP الدائم على OKX فقط، وليس Binance ولا حجم البورصة الأصلية.', match:0.65, days:4 } },
+  { id:'XAUUSDT.P', check:{ connector:'okx', symbol:'XAU-USDT-SWAP', source:'OKX' }, name:'ذهب', connector:'binanceFutures', symbol:'XAUUSDT', digits:2, unit:'أونصة',
     source:'Binance Futures', scope:'حجم عقد XAUUSDT الدائم على Binance فقط، وليس حجم COMEX.', match:0.75, ref:'COMEX GC',
-    alt:{ connector:'okx', symbol:'XAU-USDT-SWAP', source:'OKX Futures', scope:'حجم عقد XAU-USDT-SWAP الدائم على OKX فقط، وليس Binance ولا حجم البورصة الأصلية.', match:0.68, days:4 } },
-  { id:'CLUSDT.P', name:'نفط خام', connector:'binanceFutures', symbol:'CLUSDT', digits:2, unit:'برميل',
+    alt:{ connector:'okx', check:{ connector:'hyperliquid', symbol:'xyz:GOLD', source:'Hyperliquid' }, symbol:'XAU-USDT-SWAP', source:'OKX Futures', scope:'حجم عقد XAU-USDT-SWAP الدائم على OKX فقط، وليس Binance ولا حجم البورصة الأصلية.', match:0.68, days:4 } },
+  { id:'CLUSDT.P', check:{ connector:'okx', symbol:'CL-USDT-SWAP', source:'OKX' }, name:'نفط خام', connector:'binanceFutures', symbol:'CLUSDT', digits:2, unit:'برميل',
     source:'Binance Futures', scope:'حجم عقد CLUSDT الدائم على Binance فقط، وليس حجم NYMEX.', match:0.64, ref:'NYMEX CL',
-    alt:{ connector:'okx', symbol:'CL-USDT-SWAP', source:'OKX Futures', scope:'حجم عقد CL-USDT-SWAP الدائم على OKX فقط، وليس Binance ولا حجم البورصة الأصلية.', match:0.48, days:4 } },
+    alt:{ connector:'okx', check:{ connector:'hyperliquid', symbol:'xyz:CL', source:'Hyperliquid' }, symbol:'CL-USDT-SWAP', source:'OKX Futures', scope:'حجم عقد CL-USDT-SWAP الدائم على OKX فقط، وليس Binance ولا حجم البورصة الأصلية.', match:0.48, days:4 } },
   { id:'US30USD', name:'داو جونز', connector:null, symbol:null, digits:1, unit:'',
     source:'لا يوجد مصدر مجاني موثوق',
     why:['حجم داو الحقيقي موجود في عقد YM لدى CBOT. البث المباشر منه يحتاج اشتراكاً، ونسخته المجانية متأخرة 10 دقائق ولا يستطيع المتصفح قراءتها دون خادم وسيط.',
          'العقود البديلة على Gate وBitget وBingX حجمها ضئيل جداً، وبعضها بلا أي صفقة في أغلب الشموع. عقد MEXC لا يسمح للمتصفح بقراءته.',
          'رمز DIAUSDT على Binance عملة رقمية اسمها DIA، وليس صندوق داو جونز.'] },
-  { id:'SPX500USD', name:'إس آند بي 500', connector:'hyperliquid', symbol:'xyz:SP500', digits:1, unit:'عقد',
+  { id:'SPX500USD', check:{ connector:'okx', symbol:'US500-USDT-SWAP', source:'OKX' }, name:'إس آند بي 500', connector:'hyperliquid', symbol:'xyz:SP500', digits:1, unit:'عقد',
     source:'Hyperliquid', scope:'حجم عقد SP500 الدائم على Hyperliquid فقط، وليس حجم CME أو سوق الأسهم.', match:0.54, ref:'CME ES' },
-  { id:'NAS100USD', name:'ناسداك 100', connector:'hyperliquid', symbol:'xyz:XYZ100', digits:1, unit:'عقد',
+  { id:'NAS100USD', check:{ connector:'okx', symbol:'US100-USDT-SWAP', source:'OKX' }, name:'ناسداك 100', connector:'hyperliquid', symbol:'xyz:XYZ100', digits:1, unit:'عقد',
     source:'Hyperliquid', scope:'حجم عقد XYZ100 الدائم (يتبع ناسداك 100) على Hyperliquid فقط، وليس حجم CME.', match:0.61, ref:'CME NQ' },
-  { id:'USDJPY', name:'دولار / ين', connector:'hyperliquid', symbol:'xyz:JPY', digits:3, unit:'عقد',
+  { id:'USDJPY', check:{ connector:'bitget', symbol:'USDJPYUSDT', source:'Bitget' }, name:'دولار / ين', connector:'hyperliquid', symbol:'xyz:JPY', digits:3, unit:'عقد',
     source:'Hyperliquid', scope:'حجم عقد JPY الدائم على Hyperliquid فقط. سوق العملات العالمي بلا حجم مركزي.', match:0.33, ref:'CME 6J',
-    warn:'سيولة ضعيفة: نحو نصف شموع الدقيقة بلا صفقات. لا تعتمد على حجمه تحت 15 دقيقة.' },
-  { id:'GBPUSD', name:'باوند / دولار', connector:'kraken', symbol:'GBPUSD', wsSymbol:'GBP/USD', digits:5, unit:'GBP',
+    warn:'سيولة ضعيفة: نحو ثلث إلى نصف الدقائق بلا صفقات، وتُترك فارغة. لا تعتمد على حجمه تحت 15 دقيقة.' },
+  { id:'GBPUSD', check:{ connector:'hyperliquid', symbol:'xyz:GBP', source:'Hyperliquid' }, name:'باوند / دولار', connector:'kraken', symbol:'GBPUSD', wsSymbol:'GBP/USD', digits:5, unit:'GBP',
     source:'Kraken', scope:'حجم زوج GBP/USD الفوري على بورصة Kraken فقط. سوق العملات العالمي بلا حجم مركزي.', match:0.51, ref:'CME 6B', days:7 },
-  { id:'EURUSD', name:'يورو / دولار', connector:'kraken', symbol:'EURUSD', wsSymbol:'EUR/USD', digits:5, unit:'EUR',
+  { id:'EURUSD', check:{ connector:'hyperliquid', symbol:'xyz:EUR', source:'Hyperliquid' }, name:'يورو / دولار', connector:'kraken', symbol:'EURUSD', wsSymbol:'EUR/USD', digits:5, unit:'EUR',
     source:'Kraken', scope:'حجم زوج EUR/USD الفوري على بورصة Kraken فقط. سوق العملات العالمي بلا حجم مركزي.', match:0.57, ref:'CME 6E', days:7 },
 ];
 const TIMEFRAMES = [
   { id:'1m', label:'1د', sec:60 }, { id:'5m', label:'5د', sec:300 }, { id:'15m', label:'15د', sec:900 },
   { id:'30m', label:'30د', sec:1800 }, { id:'1h', label:'1س', sec:3600 }, { id:'4h', label:'4س', sec:14400 },
-  { id:'1d', label:'يوم', sec:86400 },
+  { id:'1d', label:'يوم', sec:86400 }, { id:'1w', label:'أسبوع', sec:604800 }, { id:'1M', label:'شهر', sec:2592000 },
 ];
 const pick = a => a.alt && (alts[a.id] ?? store.get('alt.' + a.id)) ? { ...a, ...a.alt, isAlt:true } : a; // المصدر الذي اختاره المستخدم
 
+/* ===== محرك الشموع: دوال حسابية فقط، لا شبكة ولا رسم =====
+   قاعدة ثابتة: لا تُخترع شمعة ولا رقم. ما لم يحدث فيه تداول لا يُرسم، وما ينقص يُعلن. */
+const MONDAY = 345600, WEEK = 604800; // 1970-01-05 كان يوم اثنين
+function periodStart(tf, t) {
+  if (tf.id === '1M') { const d = new Date(t * 1000); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) / 1000; }
+  if (tf.id === '1w') return Math.floor((t - MONDAY) / WEEK) * WEEK + MONDAY;
+  return Math.floor(t / tf.sec) * tf.sec;
+}
+function periodNext(tf, start) {
+  if (tf.id === '1M') { const d = new Date(start * 1000); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) / 1000; }
+  return start + tf.sec;
+}
+const validBar = b => [b.time, b.open, b.high, b.low, b.close, b.volume].every(Number.isFinite) &&
+  b.low > 0 && b.high >= Math.max(b.open, b.close) && b.low <= Math.min(b.open, b.close) && b.volume >= 0;
+const traded = b => b.volume > 0; // شمعة بلا أي صفقة = تكرار للسعر السابق من المزود، فلا تُرسم
+
+/* يفحص ما وصل من المزود كما هو، ثم يعيد الشموع السليمة التي حدث فيها تداول */
+function inspect(raw, tf) {
+  const r = { received:raw.length, bad:0, duplicate:0, disorder:0, misaligned:0, quiet:0, missing:0, gaps:[], bars:[] };
+  const seen = new Map(); let prev = -Infinity;
+  for (const b of raw) {
+    if (!validBar(b)) { r.bad++; continue; }
+    if (b.time < prev) r.disorder++;
+    if (periodStart(tf, b.time) !== b.time) r.misaligned++;
+    if (seen.has(b.time)) r.duplicate++;
+    seen.set(b.time, b); prev = b.time;
+  }
+  const all = [...seen.values()].sort((a, b) => a.time - b.time);
+  for (let i = 1; i < all.length; i++) {
+    let t = periodNext(tf, all[i - 1].time), n = 0;
+    while (t < all[i].time && n < 1e5) { t = periodNext(tf, t); n++; }
+    if (n) { r.missing += n; r.gaps.push({ from:all[i - 1].time, to:all[i].time, n }); }
+  }
+  r.bars = all.filter(traded); r.quiet = all.length - r.bars.length;
+  return r;
+}
+/* تجميع فريم أكبر من أصغر: أول افتتاح، أعلى قمة، أدنى قاع، آخر إغلاق، مجموع الحجم */
+function aggregate(bars, tf) {
+  const out = []; let c = null;
+  for (const b of bars) {
+    const t = periodStart(tf, b.time);
+    if (!c || c.time !== t) out.push(c = { ...b, time:t });
+    else { if (b.high > c.high) c.high = b.high; if (b.low < c.low) c.low = b.low; c.close = b.close; c.volume += b.volume; c.n = c.n == null || b.n == null ? null : c.n + b.n; }
+  }
+  return out;
+}
+const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e * Math.max(Math.abs(a), Math.abs(b), 1e-9);
+const PRICE_KEYS = ['open', 'high', 'low', 'close'];
+const diffBar = (a, b) => [...PRICE_KEYS.filter(k => !near(a[k], b[k], 1e-9)), ...(near(a.volume, b.volume) ? [] : ['volume'])];
+function median(v) { if (!v.length) return null; const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+function rankCorr(a, b) { // ارتباط الرتب: هل يرتفع الحجم وينخفض في الشموع نفسها؟
+  const rank = v => { const o = v.map((_, i) => i).sort((x, y) => v[x] - v[y]), r = []; for (let i = 0; i < o.length;) { let j = i; while (j < o.length && v[o[j]] === v[o[i]]) j++; for (let k = i; k < j; k++) r[o[k]] = (i + j - 1) / 2; i = j; } return r; };
+  const x = rank(a), y = rank(b), m = (a.length - 1) / 2; let p = 0, q = 0, s = 0;
+  for (let i = 0; i < a.length; i++) { p += (x[i] - m) * (y[i] - m); q += (x[i] - m) ** 2; s += (y[i] - m) ** 2; }
+  return q && s ? p / Math.sqrt(q * s) : null;
+}
+
 /* ===== 2) موصلات البيانات: لا تعرف شيئاً عن الرسم =====
    كل موصل يوفر:
-     history(asset, tf, before, signal) -> مصفوفة شموع {time, open, high, low, close, volume} تصاعدياً (time بالثواني UTC)
+     history(asset, tf, {before, limit, signal}) -> مصفوفة شموع {time, open, high, low, close, volume, n} (n = عدد الصفقات أو null) (time بالثواني UTC)
      stream(asset, tf) -> { url, hello, ping, ok(msg) -> تم الاشتراك؟, parse(msg) -> شموع أو null }
-     canPage: هل يمكن جلب تاريخ أقدم عند السحب لليسار */
+     canPage: هل يمكن جلب تاريخ أقدم عند السحب لليسار
+     fromDaily(tf): هل يُبنى هذا الفريم من اليومي لأن تقويم المصدر مختلف؟ */
 const getJSON = async (url, opt = {}) => {
   const t = new AbortController(), timer = setTimeout(() => t.abort(), 15000);
   opt.signal?.addEventListener('abort', () => t.abort());
@@ -140,18 +200,19 @@ const getJSON = async (url, opt = {}) => {
     return await r.json();
   } finally { clearTimeout(timer); }
 };
-const bar = (time, o, h, l, c, v) => ({ time, open:+o, high:+h, low:+l, close:+c, volume:+v });
+const bar = (time, o, h, l, c, v, n = null) => ({ time, open:+o, high:+h, low:+l, close:+c, volume:+v, n });
+const daily = tf => tf.id === '1w' || tf.id === '1M'; // أسبوع/شهر هذا المصدر لا يطابق التقويم، فيُبنى من اليومي
 
 const binance = (rest, ws) => ({
   canPage: true,
-  async history(a, tf, before, signal) {
+  async history(a, tf, { before, limit = 1000, signal } = {}) {
     const end = before ? '&endTime=' + (before * 1000 - 1) : '';
-    const d = await getJSON(`${rest}/klines?symbol=${a.symbol}&interval=${tf.id}&limit=1000${end}`, { signal });
-    return d.map(k => bar(k[0] / 1000, k[1], k[2], k[3], k[4], k[5]));
+    const d = await getJSON(`${rest}/klines?symbol=${a.symbol}&interval=${tf.id}&limit=${limit}${end}`, { signal });
+    return d.map(k => bar(k[0] / 1000, k[1], k[2], k[3], k[4], k[5], k[8]));
   },
   stream: (a, tf) => ({
-    url: `${ws}/${a.symbol.toLowerCase()}@kline_${tf.id}`,
-    parse: m => m.k ? [bar(m.k.t / 1000, m.k.o, m.k.h, m.k.l, m.k.c, m.k.v)] : null,
+    url: `${ws}/${a.symbol.toLowerCase()}@kline_${tf.id}`, at: m => m.E,
+    parse: m => m.k ? [bar(m.k.t / 1000, m.k.o, m.k.h, m.k.l, m.k.c, m.k.v, m.k.n)] : null,
   }),
 });
 
@@ -159,152 +220,198 @@ const CONNECTORS = {
   binanceSpot: binance('https://data-api.binance.vision/api/v3', 'wss://data-stream.binance.vision/ws'),
   binanceFutures: binance('https://fapi.binance.com/fapi/v1', 'wss://fstream.binance.com/market/ws'),
 
-  hyperliquid: {
-    canPage: true,
-    async history(a, tf, before, signal) {
+  hyperliquid: { // أسبوعه يبدأ الخميس وشهره 30 يوماً متحركة، لذلك fromDaily
+    canPage: true, fromDaily: daily,
+    async history(a, tf, { before, limit = 1000, signal } = {}) {
       const end = before ? before * 1000 - 1 : Date.now();
-      const req = { coin: a.symbol, interval: tf.id, startTime: end - tf.sec * 1e6, endTime: end };
+      const req = { coin:a.symbol, interval:tf.id, startTime:end - tf.sec * limit * 1000, endTime:end };
       const d = await getJSON('https://api.hyperliquid.xyz/info', { method:'POST', signal,
-        headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ type:'candleSnapshot', req }) });
-      return d.map(k => bar(k.t / 1000, k.o, k.h, k.l, k.c, k.v));
+        headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ type:'candleSnapshot', req }) });
+      return d.map(k => bar(k.t / 1000, k.o, k.h, k.l, k.c, k.v, k.n));
     },
     stream: (a, tf) => ({
       url: 'wss://api.hyperliquid.xyz/ws',
       hello: { method:'subscribe', subscription:{ type:'candle', coin:a.symbol, interval:tf.id } },
       ping: { method:'ping' }, ok: m => m.channel === 'subscriptionResponse',
       parse: m => m.channel === 'candle' ? [].concat(m.data).filter(k => k.s === a.symbol && k.i === tf.id)
-        .map(k => bar(k.t / 1000, k.o, k.h, k.l, k.c, k.v)) : null,
+        .map(k => bar(k.t / 1000, k.o, k.h, k.l, k.c, k.v, k.n)) : null,
     }),
   },
 
-  okx: { // بديل اختياري لعقود Binance، يختاره المستخدم بنفسه عند تعذّر الاتصال
+  okx: { // بديل اختياري لعقود Binance، ومرجع للمقارنة
     canPage: true,
-    async history(a, tf, before, signal) {
-      const iv = tf.id === '1d' ? '1Dutc' : tf.id.replace('h', 'H'), out = []; let after = before ? '&after=' + before * 1000 : '';
-      for (let i = 0; i < 3; i++) { // 300 شمعة كحد أقصى لكل طلب
-        const d = (await getJSON(`https://www.okx.com/api/v5/market/${before ? 'history-candles' : 'candles'}?instId=${a.symbol}&bar=${iv}&limit=300${after}`, { signal })).data ?? [];
+    iv: tf => ({ '1h':'1H', '4h':'4H', '1d':'1Dutc', '1w':'1Wutc', '1M':'1Mutc' })[tf.id] ?? tf.id,
+    async history(a, tf, { before, limit = 900, signal } = {}) {
+      const out = []; let after = before ? '&after=' + before * 1000 : '';
+      while (out.length < limit) { // 300 شمعة كحد أقصى لكل طلب
+        const d = (await getJSON(`https://www.okx.com/api/v5/market/${before ? 'history-candles' : 'candles'}?instId=${a.symbol}&bar=${this.iv(tf)}&limit=${Math.min(300, limit - out.length)}${after}`, { signal })).data ?? [];
         out.push(...d); if (d.length < 100) break; after = '&after=' + d.at(-1)[0];
       }
-      return out.map(k => bar(k[0] / 1000, k[1], k[2], k[3], k[4], k[6])); // k[6] = الحجم بوحدة الأصل
+      return out.reverse().map(k => bar(k[0] / 1000, k[1], k[2], k[3], k[4], k[6])); // k[6] = الحجم بوحدة الأصل
     },
     stream: (a, tf) => ({
       url: 'wss://ws.okx.com/ws/v5/business',
-      hello: { op:'subscribe', args:[{ channel:'candle' + (tf.id === '1d' ? '1Dutc' : tf.id.replace('h', 'H')), instId:a.symbol }] },
+      hello: { op:'subscribe', args:[{ channel:'candle' + CONNECTORS.okx.iv(tf), instId:a.symbol }] },
       ping: 'ping', ok: m => m.event === 'subscribe',
       parse: m => m.data ? m.data.map(k => bar(k[0] / 1000, k[1], k[2], k[3], k[4], k[6])) : null,
     }),
   },
 
-  kraken: {
-    canPage: false, // Kraken يعطي آخر 720 شمعة فقط لكل فريم
-    async history(a, tf, before, signal) {
-      const d = await getJSON(`https://api.kraken.com/0/public/OHLC?pair=${a.symbol}&interval=${tf.sec / 60}`, { signal });
+  kraken: { // يعطي آخر 720 شمعة فقط لكل فريم، وأسبوعه يبدأ الخميس
+    canPage: false, fromDaily: daily,
+    async history(a, tf, { before, limit, signal } = {}) {
+      if (before) return [];
+      const since = limit ? '&since=' + (Math.floor(Date.now() / 1000) - tf.sec * (limit + 1)) : '';
+      const d = await getJSON(`https://api.kraken.com/0/public/OHLC?pair=${a.symbol}&interval=${tf.sec / 60}${since}`, { signal });
       if (d.error?.length) throw new Error(d.error[0]);
-      const key = Object.keys(d.result).find(k => k !== 'last');
-      return d.result[key].map(k => bar(k[0], k[1], k[2], k[3], k[4], k[6]));
+      return d.result[Object.keys(d.result).find(k => k !== 'last')].map(k => bar(k[0], k[1], k[2], k[3], k[4], k[6], k[7]));
     },
     stream: (a, tf) => ({
       url: 'wss://ws.kraken.com/v2',
       hello: { method:'subscribe', params:{ channel:'ohlc', symbol:[a.wsSymbol], interval:tf.sec / 60, snapshot:true } },
-      ping: { method:'ping' }, ok: m => m.method === 'subscribe' && m.success,
+      ping: { method:'ping' }, ok: m => m.method === 'subscribe' && m.success, at: m => m.type === 'update' && m.timestamp ? Date.parse(m.timestamp) : null,
       parse: m => m.channel === 'ohlc' && m.data ? m.data.slice(-2)
-        .map(k => bar(Date.parse(k.interval_begin) / 1000, k.open, k.high, k.low, k.close, k.volume)) : null,
+        .map(k => bar(Date.parse(k.interval_begin) / 1000, k.open, k.high, k.low, k.close, k.volume, k.trades)) : null,
     }),
   },
-};
 
-/* ===== 3) جلسة بيانات: تاريخ + بث مباشر + إعادة اتصال + سد الفجوات ===== */
+  bitget: { // مرجع للمقارنة فقط
+    canPage: false,
+    async history(a, tf, { limit = 300, signal } = {}) {
+      const g = { '1h':'1H', '4h':'4H', '1d':'1Dutc', '1w':'1Wutc', '1M':'1Mutc' }[tf.id] ?? tf.id;
+      const d = await getJSON(`https://api.bitget.com/api/v2/mix/market/candles?symbol=${a.symbol}&productType=USDT-FUTURES&granularity=${g}&limit=${limit}`, { signal });
+      return d.data.map(k => bar(k[0] / 1000, k[1], k[2], k[3], k[4], k[5]));
+    },
+  },
+};
+const baseTf = (connector, tf) => CONNECTORS[connector].fromDaily?.(tf) ? TIMEFRAMES.find(t => t.id === '1d') : tf;
+
+/* ===== 3) جلسة بيانات: تاريخ + بث مباشر + مطابقة كل شمعة مغلقة مع سجل المصدر ===== */
 class Feed {
   constructor(asset, tf, on) {
-    Object.assign(this, { asset, tf, on, bars: [], dead: false, retry: 0, lastBar: Date.now(), more: true, busy: false });
-    this.c = CONNECTORS[asset.connector]; this.abort = new AbortController();
+    Object.assign(this, { asset, tf, on, base:[], bars:[], dead:false, down:false, live:false, retry:0, more:true, busy:false, lastBar:Date.now(), partial:new Set(), lag:[] });
+    this.c = CONNECTORS[asset.connector]; this.btf = baseTf(asset.connector, tf); this.built = this.btf !== tf;
+    this.abort = new AbortController();
+    this.stats = { since:Date.now(), drops:0, downMs:0, verified:0, corrections:[], intake:null, badLive:0 };
+  }
+  get(opt) { return this.c.history(this.asset, this.btf, { ...opt, signal:this.abort.signal }); }
+  derive() { // الفريم المعروض: كما وصل، أو مجموع من اليومي
+    if (!this.built) return this.bars = this.base;
+    let b = aggregate(this.base, this.tf);
+    if (!this.c.canPage && this.base.length > 700 && b.length > 1 && this.base[0].time !== b[0].time) b = b.slice(1); // أول فترة مقطوعة وليست كاملة
+    return this.bars = b;
   }
   async start() {
     try {
-      this.bars = clean(await this.c.history(this.asset, this.tf, null, this.abort.signal));
+      const r = inspect(await this.get(), this.btf);
       if (this.dead) return;
-      if (!this.bars.length) throw new Error('empty');
-      this.on.reset(this.bars); this.connect();
+      if (!r.bars.length) throw new Error('empty');
+      this.stats.intake = r; this.base = r.bars; this.on.reset(this.derive()); this.connect();
       this.watch = setInterval(() => this.check(), 5000);
     } catch (e) { if (!this.dead) this.on.error(e); }
   }
   connect() {
     if (this.dead) return;
-    const s = this.c.stream(this.asset, this.tf); let ws;
+    const s = this.c.stream(this.asset, this.btf); let ws;
     try { ws = this.ws = new WebSocket(s.url); } catch { return this.lost(); }
-    this.last = Date.now();
-    ws.onopen = () => {
-      if (s.hello) ws.send(JSON.stringify(s.hello));
-      if (this.dropped) { this.dropped = false; this.refill(); }
-    };
+    this.last = Date.now(); this.ping = s.ping;
+    ws.onopen = () => { if (s.hello) ws.send(JSON.stringify(s.hello)); };
     ws.onmessage = e => {
       if (ws !== this.ws || this.dead) return;
-      this.last = Date.now(); let r = null, ok = false;
-      try { const m = JSON.parse(e.data); r = s.parse(m); ok = r || s.ok?.(m); } catch {}
-      if (ok) { this.retry = 0; this.live = true; this.on.status('live'); }
-      if (r) { this.lastBar = Date.now(); this.merge(r); }
+      this.last = Date.now(); let r = null, ok = false, m;
+      try { m = JSON.parse(e.data); r = s.parse(m); ok = r || s.ok?.(m); } catch {}
+      if (ok && !this.live) {
+        this.retry = 0; this.live = true; this.down = false;
+        if (this.lostAt) { this.stats.downMs += Date.now() - this.lostAt; this.lostAt = 0; this.refill(); }
+        this.on.status('live');
+      }
+      if (r) { this.lastBar = Date.now(); const at = s.at?.(m); if (at) { this.lag.push(Date.now() - at); if (this.lag.length > 50) this.lag.shift(); } this.merge(r); }
     };
     ws.onclose = () => { if (ws === this.ws) this.lost(); };
-    this.ping = s.ping;
   }
   lost() {
     if (this.dead) return;
-    this.ws = null; this.live = false; this.dropped = true; if (!this.down) this.on.status('poll');
+    const w = this.ws; this.ws = null; w?.close();
+    if (!this.lostAt) { this.lostAt = Date.now(); if (this.live) this.stats.drops++; if (this.base.length) this.partial.add(this.base.at(-1).time); }
+    this.live = false; if (!this.down) this.on.status('poll');
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.connect(), Math.min(30000, 1000 * 2 ** this.retry++));
   }
-  check() { // كل 5 ثوانٍ: نبض، كشف انقطاع صامت، وتحديث احتياطي عبر REST
+  resume() { // العودة من الخلفية: iOS يقتل الاتصال بصمت، فنفتح اتصالاً جديداً ونسد الفجوة
+    if (this.dead || !this.base.length) return;
+    if (Date.now() - this.last > 10000) { this.retry = 0; const w = this.ws; this.ws = null; w?.close(); this.partial.add(this.base.at(-1).time); this.live = false; this.lostAt ||= Date.now(); this.connect(); }
+    this.refill();
+  }
+  check() {
     if (document.hidden) return;
     const idle = Date.now() - this.last;
     if (this.ws?.readyState === 1 && this.ping && idle > 15000) this.ws.send(typeof this.ping === 'string' ? this.ping : JSON.stringify(this.ping));
-    if (this.ws && idle > 45000) { const w = this.ws; this.ws = null; w.close(); this.lost(); }
-    if (!this.live || Date.now() - this.lastBar > 60000) this.refill(); // سوق هادئ: نتأكد عبر REST
+    if (this.ws && idle > 45000) this.lost();
+    if (!this.live || Date.now() - this.lastBar > 60000) this.refill(); // انقطاع أو سوق هادئ
   }
+  /* يطلب من سجل المصدر الشموع الأخيرة فقط، يسد الفجوة، ويقارن كل شمعة مغلقة بما بناه البث المباشر */
   async refill() {
-    if (this.busy || this.dead) return;
+    if (this.busy || this.dead || !this.base.length) return;
     this.busy = true; this.lastBar = Date.now();
     try {
-      const b = clean(await this.c.history(this.asset, this.tf, null, this.abort.signal));
-      if (this.dead || !b.length) return;
-      this.down = false;
-      const old = this.bars.filter(x => x.time < b[0].time);
-      const joined = !old.length || b[0].time - old.at(-1).time <= this.tf.sec * 1.5;
-      const cur = this.bars.at(-1), end = b.at(-1);
-      this.bars = joined ? old.concat(b) : b; // إن وُجدت فجوة لا يمكن سدها نبدأ من البيانات الجديدة
-      if (cur && cur.time > end.time) this.bars.push(cur);
-      this.on.reset(this.bars, true); if (!this.live) this.on.status('poll');
+      const need = Math.ceil((Date.now() / 1000 - this.base.at(-1).time) / this.btf.sec) + 3, full = need > 900;
+      const r = inspect(await this.get(full ? {} : { limit:Math.max(5, need) }), this.btf);
+      if (this.dead) return;
+      this.down = false; if (!this.live) this.on.status('poll');
+      if (!r.bars.length) return;
+      if (full) { this.base = r.bars; this.stats.intake = r; this.more = true; this.partial.clear(); this.on.reset(this.derive(), true); return; }
+      const now = periodStart(this.btf, Date.now() / 1000), held = new Map(this.base.slice(-need - 5).map(b => [b.time, b]));
+      let changed = false; const last = this.base.at(-1).time;
+      for (const b of r.bars) {
+        const h = held.get(b.time);
+        if (b.time >= now) { if (!h || b.volume > h.volume) { this.put(b); changed = true; } continue; } // الشمعة الحالية: الأحدث هو الأكبر حجماً
+        const d = h ? diffBar(h, b) : ['new'];
+        if (h && !d.length) { if (!b.checked && !h.checked) { h.checked = true; this.stats.verified++; } this.partial.delete(b.time); continue; }
+        if (h && !this.partial.has(b.time)) this.stats.corrections.push({ time:b.time, keys:d, from:h, to:b });
+        b.checked = true; this.put(b); changed = true; this.partial.delete(b.time);
+      }
+      if (changed) this.on.reset(this.derive(), true);
+      if (this.stats.corrections.length > 200) this.stats.corrections.splice(0, 100);
     } catch { if (!this.dead && !this.live) { this.down = true; this.on.status('off'); } }
     finally { this.busy = false; }
   }
+  put(b) { // إدراج في المكان الصحيح زمنياً
+    const a = this.base; let i = a.length; while (i && a[i - 1].time > b.time) i--;
+    if (i && a[i - 1].time === b.time) a[i - 1] = b; else a.splice(i, 0, b);
+  }
   async older() {
-    if (!this.c.canPage || !this.more || this.busy || this.dead || !this.bars.length) return;
+    if (!this.c.canPage || !this.more || this.busy || this.dead || !this.base.length) return;
     this.busy = true;
     try {
-      const first = this.bars[0].time;
-      const b = clean(await this.c.history(this.asset, this.tf, first, this.abort.signal)).filter(x => x.time < first);
+      const first = this.base[0].time, r = inspect(await this.get({ before:first }), this.btf);
       if (this.dead) return;
+      const b = r.bars.filter(x => x.time < first), k = this.stats.intake;
       if (!b.length) this.more = false;
-      else { this.bars = b.concat(this.bars); this.on.reset(this.bars, true); }
+      else {
+        for (const f of ['received', 'bad', 'duplicate', 'disorder', 'misaligned', 'quiet', 'missing']) k[f] += r[f];
+        k.gaps = r.gaps.concat(k.gaps); this.base = b.concat(this.base); this.on.reset(this.derive(), true);
+      }
     } catch {} finally { this.busy = false; }
   }
   merge(list) {
+    let closed = false, redraw = false;
     for (const x of list) {
-      if (!valid(x)) continue;
-      const n = this.bars.length, l = this.bars[n - 1];
-      if (x.time === l.time) this.bars[n - 1] = x;
-      else if (x.time > l.time) this.bars.push(x);
-      else if (n > 1 && this.bars[n - 2].time === x.time) this.bars[n - 2] = x;
+      if (!validBar(x) || periodStart(this.btf, x.time) !== x.time) { this.stats.badLive++; continue; }
+      if (!traded(x)) continue; // لم تحدث صفقة بعد: لا شمعة
+      const l = this.base.at(-1);
+      if (x.time > l.time) { this.base.push(x); closed = true; }
+      else if (x.time === l.time) { if (x.volume >= l.volume) this.base[this.base.length - 1] = x; } // رسالة متأخرة لا تُرجع الشمعة للخلف
+      else { const h = this.base.at(-2); if (h?.time === x.time && x.volume >= h.volume) { if (diffBar(h, x).length) { this.put(x); redraw = !this.built; } } }
     }
-    this.on.tick(this.bars);
+    if (this.built) { this.derive(); }
+    if (redraw && !closed) this.on.reset(this.bars, true); else this.on.tick(this.bars);
+    if (closed) { clearTimeout(this.verify); this.verify = setTimeout(() => this.refill(), 4000); } // راجع الشمعة المغلقة مع السجل
   }
   stop() {
-    this.dead = true; this.abort.abort(); clearInterval(this.watch); clearTimeout(this.timer);
+    this.dead = true; this.abort.abort(); clearInterval(this.watch); clearTimeout(this.timer); clearTimeout(this.verify);
     const w = this.ws; this.ws = null; w?.close();
   }
 }
-const valid = b => [b.time, b.open, b.high, b.low, b.close, b.volume].every(Number.isFinite) &&
-  b.low > 0 && b.high >= Math.max(b.open, b.close) && b.low <= Math.min(b.open, b.close) && b.volume >= 0;
-const clean = list => list.filter(valid).sort((a, b) => a.time - b.time).filter((b, i, s) => !i || b.time !== s[i - 1].time);
 
 /* ===== 4) المؤشرات: دوال حسابية فقط ===== */
 function ema(v, n) { // تبدأ بمتوسط بسيط لأول n قيمة، مثل TradingView
@@ -354,9 +461,9 @@ class Countdown {
   beat() {
     if (document.hidden) return;
     let t = '';
-    if (this.last() && this.v.sec) { // الشموع كلها تغلق على مضاعفات الفريم بتوقيت UTC
-      const s = this.v.sec - Math.floor(Date.now() / 1000) % this.v.sec, z = x => String(x).padStart(2, '0'), h = Math.floor(s / 3600);
-      t = (h ? z(h) + ':' : '') + z(Math.floor(s % 3600 / 60)) + ':' + z(s % 60);
+    if (this.last() && this.v.tf) { // بداية الفترة التالية بتوقيت UTC
+      const now = Math.floor(Date.now() / 1000), s = periodNext(this.v.tf, periodStart(this.v.tf, now)) - now, z = x => String(x).padStart(2, '0'), h = Math.floor(s / 3600);
+      t = h >= 48 ? Math.floor(h / 24) + 'd ' + z(h % 24) + 'h' : (h ? z(h) + ':' : '') + z(Math.floor(s % 3600 / 60)) + ':' + z(s % 60);
     }
     if (t !== this.txt) { this.txt = t; this.update(); }
   }
@@ -386,7 +493,7 @@ class ChartView {
     this.layout();
   }
   setup(asset, tf) {
-    this.digits = asset.digits; this.sec = tf.sec;
+    this.digits = asset.digits; this.tf = tf;
     this.shift = tf.sec >= 86400 ? 0 : -new Date().getTimezoneOffset() * 60; // عرض بتوقيت الجهاز
     this.candles.applyOptions({ priceFormat:{ type:'price', precision:asset.digits, minMove:1 / 10 ** asset.digits } });
     this.chart.applyOptions({ timeScale:{ timeVisible: tf.sec < 86400 } });
@@ -434,6 +541,7 @@ class ChartView {
     for (let i = from; i < bars.length; i++) if ((this.vMA[i] = ma[i]) != null) this.volMA.update({ time:this.t(bars[i]), value:ma[i] }, i < last);
     this.drawInd(false, from); this.legend();
   }
+  shown() { return this.volume.data().map(d => d.value); } // ما رُسم فعلاً، للمدقق
   toggle(ind) { this.ind = { ...ind }; this.layout(); if (this.bars?.length) { this.drawInd(true); this.legend(); } }
   layout() {
     this.lines?.forEach(s => this.chart.removeSeries(s));
@@ -473,6 +581,62 @@ class ChartView {
   }
 }
 
+/* ===== مدقق البيانات: مستقل، يقرأ فقط، ولا يصلح ولا يخفي ===== */
+const LOWER = { '1m':null, '5m':'1m', '15m':'5m', '30m':'15m', '1h':'15m', '4h':'1h', '1d':'4h', '1w':'1d', '1M':'1d' };
+const tfById = id => TIMEFRAMES.find(t => t.id === id);
+const when = t => new Date(t * 1000).toLocaleString('en-GB', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+const FIELD = { open:'الافتتاح', high:'القمة', low:'القاع', close:'الإغلاق', volume:'الحجم' };
+class Audit {
+  constructor(feed, view, on) { Object.assign(this, { feed, view, on, net:{}, dead:false }); this.soon = setTimeout(() => this.run(), 2500); this.loop = setInterval(() => !document.hidden && this.publish(), 10000); this.slow = setInterval(() => !document.hidden && this.run(), 600000); }
+  stop() { this.dead = true; clearTimeout(this.soon); clearInterval(this.loop); clearInterval(this.slow); }
+  async run() {
+    if (this.dead || this.busy || !this.feed.bars.length) return;
+    this.busy = true;
+    const guard = p => p.catch(() => ({ level:'na', text:'تعذّر الفحص: مصدر المقارنة لم يستجب.' }));
+    [this.net.ref, this.net.agg] = await Promise.all([guard(this.reference()), guard(this.aggregation())]);
+    this.busy = false; this.publish();
+  }
+  publish() { if (!this.dead) this.on(this.report()); }
+  report() {
+    const f = this.feed, s = f.stats, k = s.intake, wait = { level:'na', text:'جارٍ الفحص…' }; if (!k) return [];
+    const R = [], add = (name, level, text) => R.push({ name, level, text });
+    add('منطق الشموع', k.bad + s.badLive ? 'bad' : 'ok', k.bad + s.badLive ? `رُفضت ${k.bad + s.badLive} شمعة غير منطقية من المصدر ولم تُرسم.` : `${k.received} شمعة وصلت، وكلها منطقية: القمة هي الأعلى والقاع هو الأدنى.`);
+    const shown = this.view.shown(), src = f.bars, bad = shown.length === src.length ? src.filter((b, i) => shown[i] !== b.volume).length : Math.abs(shown.length - src.length);
+    add('الحجم المعروض', bad ? 'bad' : 'ok', bad ? `${bad} شمعة حجمها المعروض لا يساوي ما وصل من المصدر.` : `حجم كل الشموع المعروضة (${src.length}) يساوي ما أرسله المصدر، بلا تعديل أو تقريب.`);
+    const g = k.gaps.at(-1), quiet = k.quiet ? ` و${k.quiet} فترة بلا أي صفقة (${Math.round(100 * k.quiet / k.received)}%) تُركت فارغة.` : '';
+    add('الشموع المفقودة', k.missing ? 'bad' : k.quiet > k.received * .05 ? 'warn' : 'ok', (k.missing ? `${k.missing} شمعة لم يرسلها المصدر. آخر فجوة: ${when(g.from)} إلى ${when(g.to)}.` : 'لا توجد شموع مفقودة.') + quiet);
+    const t = k.duplicate + k.disorder + k.misaligned;
+    add('التوقيت والتكرار', t ? 'bad' : 'ok', t ? `مكررة: ${k.duplicate}، خارج الترتيب: ${k.disorder}، بداية غير صحيحة: ${k.misaligned}.` : `الترتيب سليم بلا تكرار.${f.built ? ' المصدر لا يتبع تقويم الأسبوع أو الشهر، فبُني هذا الفريم من الشموع اليومية.' : ''}`);
+    const c = s.corrections.at(-1);
+    add('المباشر مقابل السجل', c ? 'warn' : s.verified ? 'ok' : 'na', c ? `${s.corrections.length} شمعة اختلف سجل المصدر عنها بعد الإغلاق، واعتمدنا السجل. الأخيرة ${when(c.time)}: ${c.keys.map(x => `${FIELD[x]} من ${+c.from[x].toPrecision(8)} إلى ${+c.to[x].toPrecision(8)}`).join('، ')}.` : s.verified ? `${s.verified} شمعة راجعناها بعد إغلاقها مع سجل المصدر، وكلها متطابقة.` : 'ننتظر إغلاق أول شمعة لمقارنتها بسجل المصدر.');
+    R.push({ name:'مقارنة بمزود آخر', ...(this.net.ref ?? wait) }, { name:'تجميع الفريمات', ...(this.net.agg ?? wait) });
+    const lag = median(f.lag), age = Math.round((Date.now() - f.last) / 1000);
+    add('التأخير والانقطاع', !f.live ? 'bad' : s.drops ? 'warn' : 'ok', (f.live ? `آخر رسالة قبل ${age} ثانية.` : 'البث المباشر مقطوع الآن.') + (lag != null ? ` التأخير المقاس ${lag < 0 ? 'أقل من صفر، وهذا يعني أن ساعة هاتفك متأخرة' : (lag / 1000).toFixed(1) + ' ثانية'}.` : ' هذا المصدر لا يرسل وقت الإرسال، فلا يمكن قياس التأخير.') + (s.drops ? ` انقطع البث ${s.drops} مرة، مجموعها ${Math.round(s.downMs / 1000)} ثانية، وأُكملت البيانات من السجل.` : ' لا انقطاعات منذ الفتح.'));
+    return R;
+  }
+  async reference() { // مقارنة بمزود مستقل على الشموع المغلقة المشتركة
+    const f = this.feed, a = f.asset, r = a.check; if (!r) return { level:'na', text:'لا يوجد مزود ثانٍ مجاني لهذا الأصل.' };
+    const tf = baseTf(r.connector, f.btf), mine = tf === f.btf ? f.base : inspect(await f.c.history(a, tf, { limit:300 }), tf).bars; // تقويمان مختلفان: نقارن باليومي
+    const x = inspect(await CONNECTORS[r.connector].history(r, tf, { limit:300 }), tf).bars, now = periodStart(tf, Date.now() / 1000);
+    const m = new Map(x.map(b => [b.time, b])), pair = mine.filter(b => b.time < now && m.has(b.time)).slice(-250).map(b => [b, m.get(b.time)]);
+    if (pair.length < 15) return { level:'na', text:`الشموع المشتركة مع ${r.source} قليلة (${pair.length}) ولا تكفي للحكم.` };
+    const d = median(pair.map(([p, q]) => 100 * Math.abs(p.close / q.close - 1))), v = rankCorr(pair.map(p => p[0].volume), pair.map(p => p[1].volume));
+    return { level: d < .15 ? 'ok' : d < .5 ? 'warn' : 'bad', diff:d, vol:v, n:pair.length, text:`${pair.length} شمعة مع ${r.source}: فرق الإغلاق المعتاد ${d.toFixed(3)}%، وتشابه حركة الحجم ${v?.toFixed(2) ?? '—'} من 1. كمية الحجم تختلف طبيعياً لأن كل بورصة تسجل صفقاتها فقط.` };
+  }
+  async aggregation() { // هل يساوي الفريم الكبير مجموع الأصغر؟
+    const f = this.feed, a = f.asset; let hi = f.btf, lo = tfById(LOWER[hi.id]), H = f.base;
+    if (!lo) { lo = hi; hi = tfById('5m'); H = inspect(await f.c.history(a, hi, { limit:200 }), hi).bars; }
+    const L = lo === f.btf ? f.base : inspect(await f.c.history(a, lo, {}), lo).bars;
+    const now = periodStart(hi, Date.now() / 1000), first = L[0].time, m = new Map(aggregate(L, hi).map(b => [b.time, b]));
+    const P = H.filter(b => b.time < now && b.time >= first && m.has(b.time)).slice(-300), bad = P.map(b => ({ b, k:diffBar(b, m.get(b.time)) })).filter(x => x.k.length);
+    if (P.length < 3) return { level:'na', text:'لا توجد شموع مشتركة كافية.' };
+    const w = bad.at(-1), name = `${hi.label} من ${lo.label}`;
+    return { level: bad.length ? 'warn' : 'ok', n:P.length, bad:bad.length, text: bad.length ? `${bad.length} من ${P.length} شمعة (${name}) لا تساوي مجموع الأصغر. آخرها ${when(w.b.time)}: ${w.k.map(k => FIELD[k]).join('، ')}. الاختلاف من سجل المصدر نفسه.` : `${P.length} شمعة (${name}): السعر والحجم يساويان مجموع الشموع الأصغر.` };
+  }
+}
+const LEVEL = { ok:['سليم', 'up'], warn:['انتبه', 'mid'], bad:['مشكلة', 'down'], na:['لم يُقس', ''] };
+const worst = R => ['bad', 'warn', 'ok'].find(l => R.some(r => r.level === l)) ?? 'na';
+
 /* ===== 6) التطبيق: يربط البيانات بالرسم والواجهة ===== */
 const alts = {}; // يُبقي الاختيار يعمل حتى لو كان التخزين معطلاً
 const $ = id => document.getElementById(id);
@@ -484,7 +648,7 @@ const state = {
   tf: TIMEFRAMES.find(t => t.id === store.get('tf')) ?? TIMEFRAMES[1],
   ind: { rsi:false, macd:false, ...store.get('ind', {}) }, tests: {},
 };
-let feed = null, frame = 0;
+let feed = null, audit = null, report = [], frame = 0;
 const view = new ChartView($('chart'), {
   nearStart: () => feed?.older(),
   away: v => { $('now').hidden = !v; },
@@ -492,7 +656,7 @@ const view = new ChartView($('chart'), {
   legendHeight: () => $('legend').offsetHeight,
   legend(b, ma, r, m) {
     const d = state.asset.digits, L = $('legend'); L.className = b.close >= b.open ? 'up' : 'down';
-    L.replaceChildren(...[['O', b.open.toFixed(d)], ['H', b.high.toFixed(d)], ['L', b.low.toFixed(d)], ['C', b.close.toFixed(d)], ['Vol', big(b.volume)], ...(ma != null ? [['MA20', big(ma)]] : []),
+    L.replaceChildren(...[['O', b.open.toFixed(d)], ['H', b.high.toFixed(d)], ['L', b.low.toFixed(d)], ['C', b.close.toFixed(d)], ['Vol', big(b.volume) + (/^[A-Z]/.test(state.asset.unit) ? ' ' + state.asset.unit : '')], ...(ma != null ? [['MA20', big(ma)]] : []),
       ...(r != null ? [['RSI', r.toFixed(1)]] : []), ...(m?.signal != null ? [['MACD', +m.line.toPrecision(4) + ' / ' + +m.signal.toPrecision(4)]] : [])]
       .map(([k, v]) => { const s = el('span', '', k + ' '); s.append(el('b', k === 'MA20' ? 'ma' : '', v)); return s; }));
   },
@@ -513,7 +677,7 @@ function message(title, lines, retry, a) {
   if (retry) { const b = el('button', 'solid', 'إعادة المحاولة'); b.onclick = open; $('msg').append(b); if (a.alt) $('msg').append(' ', swap(a)); }
 }
 function open() {
-  feed?.stop(); feed = null; cancelAnimationFrame(frame); frame = 0;
+  feed?.stop(); audit?.stop(); feed = audit = null; onAudit([]); cancelAnimationFrame(frame); frame = 0;
   const a = pick(state.asset), { tf } = state; lastPrice = null;
   store.set('asset', a.id); store.set('tf', tf.id);
   $('assetId').textContent = a.id; $('assetName').textContent = a.name;
@@ -527,13 +691,23 @@ function open() {
   const f = feed = new Feed(a, tf, {
     reset(bars, keep) { if (f !== feed) return; $('wait').hidden = true; view.setData(bars, keep); showPrice(bars.at(-1)); },
     tick(bars) { if (f !== feed || frame) return; frame = requestAnimationFrame(() => { frame = 0; if (f === feed) { view.tick(f.bars); showPrice(f.bars.at(-1)); } }); },
-    status(s) { if (f === feed) status(s); },
+    status(s) { if (f === feed && $('status').dataset.s !== s) { status(s); audit?.publish(); } },
     error(e) {
       if (f !== feed) return; status('off');
       message('تعذّر الوصول إلى ' + a.source, [e.message === 'blocked' ? 'المصدر يرفض الاتصال من شبكتك أو بلدك الحالي.' : 'تحقق من الإنترنت. إذا فتحت الملف داخل معاينة تطبيق آخر، فافتحه في متصفح Chrome لأن المعاينة تمنع الاتصال بالبورصات.', 'لن يُستبدل المصدر دون اختيارك، ولن تُعرض بيانات وهمية.'], true, a);
     },
   });
-  f.start();
+  f.start().then(() => { if (f === feed && f.bars.length) audit = new Audit(f, view, onAudit); });
+}
+/* نتيجة المدقق */
+let openAudit = false;
+function onAudit(R) { report = R; $('auditBtn').dataset.l = R.length ? worst(R) : 'na'; if (openAudit && sheet.open) drawAudit(); }
+function drawAudit() {
+  const rows = report.map(r => { const x = el('div', 'row'), l = el('span'); l.append(el('b', '', r.name), el('small', '', r.text)); x.append(l, el('b', 'mark ' + LEVEL[r.level][1], LEVEL[r.level][0])); return x; });
+  if (!rows.length) rows.push(el('div', 'row', state.asset.connector ? 'البيانات لم تصل بعد.' : 'لا يوجد مصدر لتدقيقه.'));
+  const b = el('div', 'acts'), again = el('button', 'solid', 'أعد الفحص'), all = el('button', 'solid', 'اختبر كل الأصول');
+  again.onclick = () => { again.textContent = 'جارٍ الفحص…'; audit?.run(); }; all.onclick = testAll; b.append(again, all);
+  show('تدقيق ' + state.asset.id + ' على ' + state.tf.label, ...rows, b); openAudit = true;
 }
 
 $('now').onclick = () => view.toLatest();
@@ -544,7 +718,7 @@ for (const k of ['rsi', 'macd']) {
   $(k).onclick = () => { state.ind[k] = !state.ind[k]; $(k).setAttribute('aria-pressed', state.ind[k]); store.set('ind', state.ind); view.toggle(state.ind); };
 }
 const sheet = $('sheet');
-function show(title, ...nodes) { $('sheetTitle').textContent = title; $('sheetBody').className = nodes[0]?.classList.contains('row') ? 'list' : ''; $('sheetBody').replaceChildren(...nodes); if (!sheet.open) sheet.showModal(); }
+function show(title, ...nodes) { openAudit = false; $('sheetTitle').textContent = title; $('sheetBody').className = nodes[0]?.classList.contains('row') ? 'list' : ''; $('sheetBody').replaceChildren(...nodes); if (!sheet.open) sheet.showModal(); }
 $('close').onclick = () => sheet.close();
 sheet.onclick = e => { if (e.target === sheet) sheet.close(); };
 $('assetBtn').onclick = () => show('اختر الأصل', ...ASSETS.map(x => {
@@ -558,11 +732,14 @@ $('srcBtn').onclick = () => {
   const a = pick(state.asset), dl = el('dl'), add = (k, v) => dl.append(el('dt', '', k), el('dd', '', v));
   add('المصدر', a.source);
   if (a.connector) {
+    const b = feed?.bars.at(-1);
+    add('نوع الحجم', 'حجم تداول حقيقي (Real Volume): مجموع الكميات المنفذة فعلاً، بوحدة ' + a.unit + '.');
+    add('Tick Volume', 'غير مستخدم هنا. هو عدد الحركات أو الصفقات وليس الكمية.' + (b?.n != null ? ` مثال من الشمعة الحالية: ${big(b.volume)} ${a.unit} كمية حقيقية، من ${b.n.toLocaleString('en')} صفقة.` : ''));
     add('التوقيت', 'مباشر، دون تأخير متعمد من المصدر.');
     add('ماذا يمثل الحجم؟', a.scope); add('التكلفة', 'مجاني، دون حساب أو مفتاح.');
     if (a.match) add('التشابه مع ' + a.ref, a.match.toFixed(2) + ' من 1.00. ' + matchNote(a.days ?? 14));
     if (a.warn) add('تنبيه', a.warn);
-    if (!CONNECTORS[a.connector].canPage) add('التاريخ المتاح', 'آخر 720 شمعة لكل فريم.');
+    if (!CONNECTORS[a.connector].canPage) add('التاريخ المتاح', 'آخر 720 شمعة لكل فريم من الدقيقة إلى اليومي.');
   } else a.why.forEach((w, i) => add(i ? 'أيضاً' : 'السبب', w));
   if (a.alt) { const d = el('dd'); d.style.marginTop = '16px'; d.append(swap(a)); dl.append(d); }
   show(a.id, dl);
@@ -570,10 +747,9 @@ $('srcBtn').onclick = () => {
 
 /* اختبار كل أصل من جهاز المستخدم */
 async function testAsset(a) {
-  const c = CONNECTORS[a.connector], tf = TIMEFRAMES[0], raw = await c.history(a, tf), ok = clean(raw);
+  const c = CONNECTORS[a.connector], tf = TIMEFRAMES[0], r = inspect(await c.history(a, tf), tf), ok = r.bars;
   if (ok.length < 100) throw new Error('التاريخ ناقص');
-  if (ok.length !== raw.length) throw new Error('شموع غير سليمة: ' + (raw.length - ok.length));
-  if (!ok.some(b => b.volume > 0)) throw new Error('لا يوجد حجم');
+  if (r.bad || r.duplicate || r.disorder) throw new Error('شموع غير سليمة: ' + (r.bad + r.duplicate + r.disorder));
   const age = Date.now() / 1000 - ok.at(-1).time;
   if (age > 900) throw new Error('آخر شمعة قديمة: ' + Math.round(age / 60) + ' دقيقة');
   const s = c.stream(a, tf);
@@ -584,19 +760,21 @@ async function testAsset(a) {
     ws.onmessage = e => { try { const m = JSON.parse(e.data); if (s.parse(m)?.length || s.ok?.(m)) end(true); } catch {} };
     ws.onerror = () => end(false);
   });
-  const zero = Math.round(100 * ok.filter(b => !b.volume).length / ok.length);
+  const zero = Math.round(100 * r.quiet / r.received);
   return { live, text: `${ok.length} شمعة، ${live ? 'البث المباشر يعمل' : 'لم يصل بث خلال 25 ثانية، سيُستعمل التحديث كل 5 ثوانٍ'}${zero ? `، ${zero}% من الدقائق بلا صفقات` : ''}` };
 }
-$('testBtn').onclick = () => {
+$('auditBtn').onclick = drawAudit;
+function testAll() {
   const rows = ASSETS.map(pick).map(a => { const r = el('div', 'row'), l = el('span'), o = el('small', '', 'جارٍ الاختبار…'); l.append(el('bdi', 'sym', a.id), o); const m = el('b', 'mark', '…'); r.append(l, m);
     const done = (cls, mark, text) => { m.className = 'mark ' + cls; m.textContent = mark; o.textContent = text; };
     if (!a.connector) done('down', 'غير متوفر', a.source);
     else testAsset(a).then(x => done(x.live ? 'up' : 'mid', x.live ? 'جاهز' : 'جزئي', x.text), e => done('down', 'فشل', e.message === 'blocked' ? 'المصدر يرفض الاتصال من شبكتك' : e.name === 'TypeError' || e.name === 'AbortError' ? 'تعذّر الاتصال بالمصدر' : e.message));
     return r; });
-  show('اختبار البيانات من جهازك', ...rows);
-};
-addEventListener('visibilitychange', () => { if (!document.hidden && feed?.bars.length) feed.refill(); });
-addEventListener('online', () => feed?.bars.length ? feed.refill() : open());
+  show('اختبار كل الأصول من جهازك', ...rows);
+}
+addEventListener('visibilitychange', () => { if (!document.hidden) feed?.resume(); });
+addEventListener('pageshow', e => { if (e.persisted) feed?.resume(); });
+addEventListener('online', () => feed?.bars.length ? feed.resume() : state.asset.connector && open());
 view.toggle(state.ind); open();
 </script>
 </body>
