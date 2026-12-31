@@ -333,6 +333,7 @@ const X2 = {
 "قوة الضربة": ["Shot power", "Force", "Fuerza", "Vuruş gücü"],
 "مكان الضربة على الكرة": ["Where to hit the cue ball", "Point d'impact sur la blanche", "Punto de golpe en la blanca", "Beyazda vuruş noktası"],
 "فرق ضد فرق، ناس حقيقيين": ["Team vs team, real players", "Équipe contre équipe, vrais joueurs", "Equipo contra equipo, gente real", "Takım takıma, gerçek oyuncular"],
+"60 ثانية": ["60 s", "60 s", "60 s", "60 sn"],
 "الملعب كامل": ["Whole arena", "Toute l'arène", "Arena completa", "Tüm saha"],
 "كاميرا بتلحقك": ["Follow camera", "Caméra qui te suit", "Cámara que te sigue", "Takip kamerası"],
 "كاميرا خلفك": ["Camera behind you", "Caméra derrière toi", "Cámara detrás de ti", "Arkandan kamera"],
