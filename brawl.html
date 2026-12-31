@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="خمّن">
 <link rel="stylesheet" href="style.css?v=38">
 <script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script defer src="net.js?v=37"></script>
+<script defer src="net.js?v=42"></script>
 <style>
 #arena{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:#1b2338;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#arena[hidden]{display:none}body.nos{overflow:hidden}
 .code{font-size:27px!important;letter-spacing:4px!important;text-align:center}#cv3{display:block;width:100%;height:100%}#arena #cv3{position:absolute;top:0;left:0}
@@ -22,7 +22,7 @@
 #sc{top:calc(9px + env(safe-area-inset-top));left:62px;right:62px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:12px}#sc span{border-radius:9px;padding:2px 7px;border:2px solid rgba(255,255,255,.3);white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.6)}#sc b{display:inline-block;max-width:62px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#sc .x{opacity:.42}#sc .me{border-color:#fff}
 #big{top:30%;left:0;right:0;text-align:center;font:400 92px/1 Lalezar,system-ui;color:#ffd166;-webkit-text-stroke:2px #17302f}#big small{display:block;font:400 30px/1.3 Lalezar,system-ui;color:#fff;-webkit-text-stroke:0}.pop.go{animation:pp .35s}@keyframes pp{0%{transform:scale(2);opacity:0}}
 #inf{top:44%;left:0;right:0;text-align:center;font-size:24px;color:#ffd166}
-#toast{top:21%;left:50%;transform:translateX(-50%);background:rgba(15,20,34,.82);border-radius:14px;padding:7px 18px;font-size:19px;opacity:0;transition:opacity .2s;white-space:nowrap;text-shadow:none}#toast.on{opacity:1}
+#net{top:calc(54px + env(safe-area-inset-top));left:12px;font-size:12px;background:rgba(190,40,30,.8);border-radius:9px;padding:3px 8px;direction:ltr;text-shadow:none}#net[hidden]{display:none}#sts{position:fixed;bottom:4px;left:4px;z-index:99;margin:0;font:11px/1.3 monospace;background:rgba(0,0,0,.65);color:#7dff9a;padding:4px 6px;pointer-events:none;direction:ltr}#toast{top:21%;left:50%;transform:translateX(-50%);background:rgba(15,20,34,.82);border-radius:14px;padding:7px 18px;font-size:19px;opacity:0;transition:opacity .2s;white-space:nowrap;text-shadow:none}#toast.on{opacity:1}
 #fd{top:calc(74px + env(safe-area-inset-top));right:12px;left:auto;font-size:13px;text-align:end;direction:ltr}#fd div{background:rgba(15,20,34,.55);border-radius:9px;padding:2px 9px;margin-bottom:4px;text-shadow:none}
 #dz{left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:120px;height:11px;border-radius:8px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.6);overflow:hidden}#dz[hidden]{display:none}#dz i{display:block;height:100%;width:0;transition:width .12s}
 #qt{position:absolute;top:calc(9px + env(safe-area-inset-top));left:10px;width:44px;height:40px;margin:0;padding:0;background:rgba(15,20,34,.7);--d:rgba(0,0,0,.5);z-index:3}
@@ -46,14 +46,14 @@
 <body>
 <div id="app"><h1 id="ttl">هوشة</h1><div id="view"></div><p id="msg" role="status"></p></div>
 <div id="arena" hidden>
-  <div id="sc" class="h"></div><div id="fd" class="h"></div><div id="big" class="h"></div><div id="inf" class="h"></div><div id="toast" class="h" role="status"></div><div id="dz" class="h" hidden><i id="dzb"></i></div>
+  <div id="sc" class="h"></div><div id="fd" class="h"></div><div id="big" class="h"></div><div id="inf" class="h"></div><div id="net" class="h" hidden></div><div id="toast" class="h" role="status"></div><div id="dz" class="h" hidden><i id="dzb"></i></div>
   <div id="stk" class="idle"><i></i></div>
   <button id="bp" class="act" type="button" aria-label="لكمة">👊</button><button id="bk" class="act" type="button" aria-label="ركلة">🦵</button><button id="bg1" class="act" type="button" aria-label="امسك">✋</button><button id="bj" class="act" type="button" aria-label="نط">⬆️</button><button id="gh" type="button">ارمِ عليهم 🎁</button>
   <div id="ovl" hidden></div><button id="qt" type="button" aria-label="خروج">✕</button>
 </div>
 <div hidden><canvas id="cv3"></canvas></div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="lang2.js?v=41"></script>
+<script src="lang2.js?v=42"></script>
 <script src="ui.js?v=32"></script>
 <script src="snd.js?v=37"></script>
 <script src="voice.js?v=40"></script>
@@ -61,6 +61,7 @@
 <script src="brawl-maps.js?v=41"></script>
 <script src="brawl-ani.js?v=41"></script>
 <script src="brawl-view.js?v=41"></script>
-<script src="brawl.js?v=41"></script>
+<script src="brawl-net.js?v=42"></script>
+<script src="brawl.js?v=42"></script>
 </body>
 </html>

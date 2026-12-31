@@ -42,11 +42,14 @@
     const self = {
       ready: () => up, load: () => ws ? ws.bufferedAmount : 0,
       sub(t) { if (subs.has(t)) return; subs.add(t); if (up) sub(t); },
+      unsub(t) { if (subs.delete(t) && up) pkt(0xA2, new Uint8Array([0, 2]), str(t)); },
       pub(t, d) { if (up) pkt(0x30, str(t), d); },
       stop() { dead = true; clearInterval(beat); clearTimeout(timer); if (ws) setTimeout(() => { try { ws.close(); } catch (e) {} }, 300); }
     };
     open(); return self;
   }
+
+  window.KhHub = {Hub, HUBS};   // تستعملها «هوشة» لتوزيع اللاعبين العشوائيين
 
   // --- التشفير: المفتاح واسم القناة من رمز الغرفة ---
   const rooms = new Map();
