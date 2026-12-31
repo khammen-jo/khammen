@@ -12,7 +12,7 @@
 <link rel="icon" href="icon/192.png">
 <link rel="apple-touch-icon" href="icon/180.png">
 <meta name="apple-mobile-web-app-title" content="خمّن">
-<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="style.css?v=43">
 <script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script defer src="net.js?v=42"></script>
 <style>
@@ -30,7 +30,7 @@
 @keyframes up{from{transform:translateY(30px) scale(.9);opacity:0}}
 #ovl .row{padding:7px 0}#ovl.low button{margin-top:8px;padding:10px;min-height:44px}#ovl .big-ic{font-size:54px;line-height:1.1}#ovl h2{font:400 32px/1.2 Lalezar,system-ui;margin:4px 0}#ovl p{font-size:16px;line-height:1.5;margin:6px 0}
 #qt{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;width:42px;height:40px;margin:0;padding:0;background:rgba(11,47,48,.8);--d:rgba(0,0,0,.5);z-index:3}
-#cm{position:absolute;top:calc(10px + env(safe-area-inset-top));left:62px;width:42px;height:40px;margin:0;padding:0;font-size:18px;background:rgba(11,47,48,.8);--d:rgba(0,0,0,.5);z-index:3}#arena.nc #cm{display:none}
+#cm{position:absolute;top:calc(10px + env(safe-area-inset-top));left:62px;width:42px;height:40px;margin:0;padding:0;font-size:20px;background:#ffd166;--d:#c9973a;z-index:3}#arena.nc #cm{display:none}
 .act{position:absolute;margin:0;width:98px;height:98px;padding:0;border-radius:50%;font-size:18px;z-index:2;touch-action:none}
 #bj{right:14px;bottom:calc(112px + env(safe-area-inset-bottom));background:#1f8a4c;--d:#125c31}#bp{right:108px;bottom:calc(34px + env(safe-area-inset-bottom));background:#e4572e;--d:#a83a19}
 #stk{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.55);pointer-events:none}#stk i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(255,255,255,.85)}
@@ -53,7 +53,7 @@
 </head>
 <body>
 <div id="app"><h1 id="ttl">هيصة</h1><div id="view"></div><p id="msg" role="status"></p></div>
-<div id="arena" class="nc" hidden>
+<div id="arena" data-touch class="nc" hidden>
   <canvas id="cv3"></canvas>
   <div id="tm" class="h"></div><div id="inf" class="h"></div><div id="sc" class="h"></div><div id="big" class="h"></div>
   <div id="stk" class="idle"><i></i></div>
@@ -64,8 +64,8 @@
   <button id="qt" type="button" aria-label="خروج">✕</button>
 </div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="lang2.js?v=42"></script>
-<script src="ui.js?v=32"></script>
+<script src="lang2.js?v=43"></script>
+<script src="ui.js?v=43"></script>
 <script src="snd.js?v=37"></script>
 <script src="voice.js?v=40"></script>
 <script src="qrcode.js?v=8"></script>

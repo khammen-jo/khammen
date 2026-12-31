@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon/180.png">
 <meta name="apple-mobile-web-app-title" content="خمّن">
 <link rel="prefetch" href="play.html">
-<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="style.css?v=43">
 <style>
 .hub #jf{display:grid;grid-template-columns:1fr auto;gap:8px;grid-gap:8px;margin:0 0 14px;padding:0}#jf input{margin:0;min-width:0;min-height:46px;padding:9px;font-size:16px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:none}#jf input::placeholder{color:#cfe3de}#jf button{margin:0;width:auto;padding:0 22px;background:#ffd166;color:#17302f;--d:#c9973a}
 .big1{position:relative;display:flex;align-items:center;height:136px;padding:0 18px;border-radius:22px;overflow:hidden;color:#fff;text-decoration:none;background:radial-gradient(80% 150% at 85% 110%,rgba(255,209,102,.85),transparent 70%),linear-gradient(110deg,#c23f19,#ee9a35);box-shadow:0 5px 0 #7d2a0f,0 14px 22px rgba(0,0,0,.35)}.big1 img{position:absolute;inset-inline-end:0;top:0;height:100%;width:74%;object-fit:cover;object-position:50% 30%;-webkit-mask-image:linear-gradient(to left,transparent 4%,#000 48%);mask-image:linear-gradient(to left,transparent 4%,#000 48%)}[dir=ltr] .big1 img{-webkit-mask-image:linear-gradient(to right,transparent 4%,#000 48%);mask-image:linear-gradient(to right,transparent 4%,#000 48%)}.big1 span{position:relative;max-width:52%}.big1 b{display:block;font:400 42px/1.1 Lalezar,system-ui;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.3)}.big1 small{display:block;font-size:14px;line-height:1.4;text-shadow:0 1px 2px rgba(0,0,0,.5)}
@@ -28,8 +28,8 @@
 </head>
 <body>
 <div id="app" class="hub"><h1 hidden>خمّن</h1><div id="view"></div><p id="msg"></p></div>
-<script src="lang2.js?v=42"></script>
-<script src="ui.js?v=32"></script>
+<script src="lang2.js?v=43"></script>
+<script src="ui.js?v=43"></script>
 <script src="games.js?v=40"></script>
 <script>
 // اللعبة الأولى تعمل بخمس لغات، والباقي بالعربية
@@ -53,7 +53,7 @@ const CS = {ar: "اختفِ وخلّيهم يدوّروا", en: "Paint yourself 
 // البطاقات الكبيرة: [الرابط، اللون، الأيقونة، الاسم، السطر، جديدة؟]
 const BW = {ar: ["هوشة", "حيوانات تتضارب، ارمِهم برا!"], en: ["Animal Brawl", "Punch, grab, throw them off!"], fr: ["Bagarre", "Frappe, attrape, jette-les !"], es: ["Pelea animal", "¡Golpea, agarra y lánzalos!"], tr: ["Hayvan Kavgası", "Vur, tut, aşağı at!"]}[G];
 const MAIN = [["brawl.html", "#d9482b", "👊", BW[0], BW[1], 1], ["party.html?m=surv", "#b3203f", "👑", SV[0], SV[1], 1], ...(G === "ar" ? [["play.html?g=bomb", "#33404a", "💣", "قنبلة الفريقين", "جاوبوا وارموها قبل ما تنفجر", 1], ["play.html?g=ten", "#6a3fb0", "🔟", "العشرة", "فريقين يكشفوا أشهر 10 أجوبة", 1], ["play.html?g=mafia", "#2a2140", "😈", "المافيا", "ليل، شكوك، وتصويت", 1], ["play.html?g=phone", "#c2418f", "☎️", "تلفون الرسم", "اكتب، ارسم، واضحكوا", 1], ["play.html?g=lie", "#0f7a5a", "🤥", "كذبة", "اخترع جواباً يصدقوه", 1], ["play.html?g=cats", "#1c5fa8", "🗂️", "لمّة الفئات", "14 فئة: أهداف، شعارات، ألغاز"]] : [["play.html?g=fast", "#d95a1e", "⚡", FA[0], FA[1], 1]]), ["camo.html", "#17706e", "🎨", CM[0], CS], ["price.html", "#8a5a00", "🏷️", t[0], PS], ["laser.html", "#3b2a78", "🔫", t[11], LS], ["play.html?pub=1", "#1583a8", "🌐", t[9], t[10]]];
-const VER = 42, U = {ar: ["تحديث", "في نسخة جديدة، اكبس للتحديث", "جارٍ التحديث...", "تم التحديث ✓", "لا يوجد إنترنت، جرّب بعد قليل"], en: ["Update", "New version ready. Tap to update", "Updating...", "Updated ✓", "No internet, try again soon"], fr: ["Mettre à jour", "Nouvelle version. Touche pour mettre à jour", "Mise à jour...", "À jour ✓", "Pas d'internet, réessaie bientôt"], es: ["Actualizar", "Hay una versión nueva. Toca para actualizar", "Actualizando...", "Actualizado ✓", "Sin internet, inténtalo pronto"], tr: ["Güncelle", "Yeni sürüm var. Güncellemek için dokun", "Güncelleniyor...", "Güncellendi ✓", "İnternet yok, birazdan dene"]}[G];
+const VER = 43, U = {ar: ["تحديث", "في نسخة جديدة، اكبس للتحديث", "جارٍ التحديث...", "تم التحديث ✓", "لا يوجد إنترنت، جرّب بعد قليل"], en: ["Update", "New version ready. Tap to update", "Updating...", "Updated ✓", "No internet, try again soon"], fr: ["Mettre à jour", "Nouvelle version. Touche pour mettre à jour", "Mise à jour...", "À jour ✓", "Pas d'internet, réessaie bientôt"], es: ["Actualizar", "Hay una versión nueva. Toca para actualizar", "Actualizando...", "Actualizado ✓", "Sin internet, inténtalo pronto"], tr: ["Güncelle", "Yeni sürüm var. Güncellemek için dokun", "Güncelleniyor...", "Güncellendi ✓", "İnternet yok, birazdan dene"]}[G];
 const tag = g => g.page ? "هاتف واحد" : g.solo ? "وحدك أو أصحابك" : "مع أصحابك";
 $("view").innerHTML = `<header class="hd"><div class="logo">${t[6]}</div><button id="cube" type="button" aria-label="${t[7]}" title="${t[7]}"><span class="cb">${["🏷️", "🕵️", "🎨", "🌍", "🧠", "✍️"].map(x => `<i>${x}</i>`).join("")}</span></button><select id="lang" aria-label="Language">${Object.entries({ar: "العربية", en: "English", fr: "Français", es: "Español", tr: "Türkçe"}).map(([k, n]) => `<option value="${k}"${k === G ? " selected" : ""}>${n}</option>`).join("")}</select><button id="upd" type="button" aria-label="${U[0]}" title="${U[0]}">🔄</button></header>
 <button id="new" type="button" hidden>✨ ${U[1]}</button>

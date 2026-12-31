@@ -50,3 +50,14 @@ const Kick = (() => {
   const show = () => { if (S && $("list")) $("list").innerHTML = list(S); };
   return api;
 })();
+
+// ====== وقت اللعب: لا تحديد نص ولا تكبير عند الكبستين، والصفحة خلف اللعبة لا تُرسم ======
+(() => {
+  const A = document.getElementById("arena"); if (!A) return; const on = () => !A.hidden, set = () => { document.body.classList.toggle("inplay", on()); if (on()) wipe(); };
+  const wipe = () => { try { const s = getSelection(); if (s && s.rangeCount && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) s.removeAllRanges(); } catch (e) {} };
+  new MutationObserver(set).observe(A, {attributes: true, attributeFilter: ["hidden"]}); set();
+  const typing = e => e.target.closest && e.target.closest("input, textarea, select");
+  ["selectstart", "dblclick", "gesturestart", "gesturechange"].forEach(t => document.addEventListener(t, e => { if (on() && !typing(e) && e.cancelable) e.preventDefault(); }, {passive: false})); document.addEventListener("selectionchange", () => { if (on()) wipe(); });
+  // أزرار اللعب تعمل باللمس مباشرة، فنمنع معها تصرف الهاتف الافتراضي
+  if (A.hasAttribute("data-touch")) A.addEventListener("touchstart", e => { const t = e.target; if (e.cancelable && (t.closest(".act") || !t.closest("button, input, label, select, a, #ovl, #emw"))) e.preventDefault(); }, {passive: false});
+})();

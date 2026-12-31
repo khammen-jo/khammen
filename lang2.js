@@ -258,6 +258,7 @@ const X2 = {
 "✅ إنت لسا باللعبة": ["✅ You are still in", "✅ Tu es encore en jeu", "✅ Sigues en juego", "✅ Hâlâ oyundasın"],
 "آخر واحد واقف": ["Last one standing", "Dernier debout", "El último en pie", "Son kalan"],
 "لعبت «البقاء»: آخر واحد واقف بيربح. تتحداني؟": ["I played Last Standing. Can you beat me?", "J'ai joué à Dernier debout. Tu me défies ?", "Jugué a El último en pie. ¿Me retas?", "Son Kalan oynadım. Var mısın?"],
+"اسحب يمين الشاشة لتلف الكاميرا، و🎥 لتغيّر المنظور": ["Drag the right side to turn the camera, 🎥 changes the view", "Glisse à droite pour tourner la caméra, 🎥 change la vue", "Arrastra a la derecha para girar la cámara, 🎥 cambia la vista", "Kamerayı çevirmek için sağı kaydır, 🎥 görünümü değiştirir"],
 "الملعب كامل": ["Whole arena", "Toute l'arène", "Arena completa", "Tüm saha"],
 "كاميرا بتلحقك": ["Follow camera", "Caméra qui te suit", "Cámara que te sigue", "Takip kamerası"],
 "كاميرا خلفك": ["Camera behind you", "Caméra derrière toi", "Cámara detrás de ti", "Arkandan kamera"],
