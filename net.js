@@ -96,6 +96,8 @@
     if (!id) addEventListener("pagehide", () => links.forEach((t, c) => { try { c.close(); } catch (e) {} }));   // من يغلق الصفحة يخرج فوراً
     // رجع من واتساب أو من قفل الشاشة بعد غياب: نعيد الاتصال فوراً بدل انتظار أن يكتشف الهاتف أنه انقطع
     let away = 0; if (!id) document.addEventListener("visibilitychange", () => { if (document.hidden) { away = Date.now(); return; } const t = away; away = 0; if (!t || stopped || Date.now() - t < 9000 || typeof pub !== "undefined" && pub) return; links.forEach((t, c) => { if (c.open) { links.delete(c); try { c.close(); } catch (e) {} } }); const again = n => { if (stopped) return; try { if (typeof conn !== "undefined" && conn && conn.open) return; if (!p.disconnected && typeof connect === "function") return connect(); } catch (e) {} if (n) setTimeout(again, 700, n - 1); }; setTimeout(again, 400, 6); });
+    // مكالمة المايك مع لاعب طلع أو انقطع نته تفشل وحدها، وصوته يمر عبر الغرفة. هذا ليس عطلاً في الغرفة فلا نُظهره كخطأ
+    const dialed = new Set(), emit = p.emit; p.emit = function (e, x) { if (e === "error" && x && x.type === "peer-unavailable") { const to = String(x.message || "").split(" ").pop(); if (!dialed.has(to)) return false; } return emit.apply(p, arguments); };
     const hail = c => c.dial && c.dial();
     const start = () => { if (!hubs && !stopped) hubs = HUBS.map(u => Hub(u, (h, t, d) => { const f = heard.get(t); if (!f) return; chain.set(h, (chain.get(h) || Promise.resolve()).then(() => f(h, d)).catch(() => {})); }, () => pipes.forEach(hail))); return hubs || []; };
     const listen = (t, f) => { heard.set(t, f); start().forEach(h => h.sub(t)); };
@@ -113,6 +115,7 @@
     }); }); });
 
     p.connect = (to, o) => {
+      dialed.add(String(to));
       let rtc = null, pipe = null, live = null, over = false, t0 = 0, t1 = 0, t2 = 0; const born = Date.now();
       const f = events({peer: to, close() { if (over) return; over = true; clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); const was = !!live; if (!was && Date.now() - born > 3500) slowNet = true; if (rtc) rtc.close(); if (pipe) pipe.close(); live = null; if (was) f.fire("close"); }, send(m) { if (live) live.send(m); }});
       Object.defineProperties(f, {open: {get: () => !!(live && live.open)}, relay: {get: () => !!live && live === pipe}, dataChannel: {get: () => rtc && live === rtc ? rtc.dataChannel : null}, peerConnection: {get: () => rtc ? rtc.peerConnection : null}});
@@ -127,7 +130,7 @@
         listen(r.t + "/" + key, async (h, d) => { const m = await unlock(r.k, d); if (m.c !== key) return; if (m.k === "x") return pipe.hub() && pipe.hub() !== h ? 0 : pipe.end(); if (m.k === "ok") return pipe.start(h); if (pipe.hub() === h) pipe.data(m); });
         const again = setInterval(() => { if (over || pipe.open || stopped) return clearInterval(again); pipe.dial(); }, 1500);
       }, ONLY || slowNet ? 0 : WAIT);
-      t2 = setTimeout(() => { if (!over && !live && typeof msg === "function" && !(typeof pub !== "undefined" && pub)) msg("الاتصال بطيء، نحاول مرة أخرى..."); }, 5500);
+      t2 = setTimeout(() => { if (!over && !live && !stopped && typeof msg === "function" && !(typeof pub !== "undefined" && pub)) msg("الاتصال بطيء، نحاول مرة أخرى..."); }, 5500);
       return f;
     };
     p.destroy = () => { if (!stopped) { stopped = true; clearInterval(tick); clearInterval(guard); [...pipes.values()].forEach(c => c.close()); const h = hubs; if (h) setTimeout(() => h.forEach(x => x.stop()), 200); } destroy(); };

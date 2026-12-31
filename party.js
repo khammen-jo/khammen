@@ -274,7 +274,7 @@ function host() {
   peer.on("open", () => { msg(""); if (isHost) return; isHost = true; players = [{id: myId, name: myName, on: true, star: 0, c: mine()}]; push(); Voice.sync(); });
   hostOn(peer);
   peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
-  peer.on("error", e => { if (e.type === "unavailable-id") { if (isHost) return rejoin(); peer.destroy(); return host(); } msg("مشكلة في الاتصال: " + e.type); if (!isHost) V.querySelectorAll("button").forEach(b => b.disabled = false); });
+  peer.on("error", e => { if (e.type === "unavailable-id") { if (isHost) return rejoin(); peer.destroy(); return host(); } if (e.type === "peer-unavailable") return; msg("مشكلة في الاتصال: " + e.type); if (!isHost) V.querySelectorAll("button").forEach(b => b.disabled = false); });
 }
 function gone(c) { const id = conns.get(c); conns.delete(c); seen.delete(c); if (!id || [...conns.values()].includes(id)) return; const p = players.find(p => p.id === id); if (p) p.on = false; const q = P.find(q => q.id === id); if (q && !q.dead && G.phase === "play" && MG[W.k]) out(q); push(); Voice.sync(); }
 // هاتف سكت 8 ثوانٍ أثناء اللعب يعني صاحبه خرج: نكمل بدونه، وإن رجع يدخل وحده
