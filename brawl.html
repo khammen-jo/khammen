@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script src="compat.js?v=21"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>هوشة | خمّن</title>
+<meta name="description" content="هوشة حيوانات ثلاثية الأبعاد مع أصحابك: الكم، امسك، ارمي. لحد 10 لاعبين، ببلاش وبدون تحميل.">
+<link rel="preload" href="lalezar-ar.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#0b2f30">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon/192.png">
+<link rel="apple-touch-icon" href="icon/180.png">
+<meta name="apple-mobile-web-app-title" content="خمّن">
+<link rel="stylesheet" href="style.css?v=38">
+<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script defer src="net.js?v=37"></script>
+<style>
+#arena{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:#1b2338;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#arena[hidden]{display:none}body.nos{overflow:hidden}
+.code{font-size:27px!important;letter-spacing:4px!important;text-align:center}#cv3{display:block;width:100%;height:100%}#arena #cv3{position:absolute;top:0;left:0}
+.h{position:absolute;color:#fff;font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.45);pointer-events:none;z-index:2}
+#sc{top:calc(9px + env(safe-area-inset-top));left:62px;right:62px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:12px}#sc span{border-radius:9px;padding:2px 7px;border:2px solid rgba(255,255,255,.3);white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.6)}#sc b{display:inline-block;max-width:62px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#sc .x{opacity:.42}#sc .me{border-color:#fff}
+#big{top:30%;left:0;right:0;text-align:center;font:400 92px/1 Lalezar,system-ui;color:#ffd166;-webkit-text-stroke:2px #17302f}#big small{display:block;font:400 30px/1.3 Lalezar,system-ui;color:#fff;-webkit-text-stroke:0}.pop.go{animation:pp .35s}@keyframes pp{0%{transform:scale(2);opacity:0}}
+#inf{top:44%;left:0;right:0;text-align:center;font-size:24px;color:#ffd166}
+#toast{top:21%;left:50%;transform:translateX(-50%);background:rgba(15,20,34,.82);border-radius:14px;padding:7px 18px;font-size:19px;opacity:0;transition:opacity .2s;white-space:nowrap;text-shadow:none}#toast.on{opacity:1}
+#fd{top:calc(74px + env(safe-area-inset-top));right:12px;left:auto;font-size:13px;text-align:end;direction:ltr}#fd div{background:rgba(15,20,34,.55);border-radius:9px;padding:2px 9px;margin-bottom:4px;text-shadow:none}
+#dz{left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:120px;height:11px;border-radius:8px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.6);overflow:hidden}#dz[hidden]{display:none}#dz i{display:block;height:100%;width:0;transition:width .12s}
+#qt{position:absolute;top:calc(9px + env(safe-area-inset-top));left:10px;width:44px;height:40px;margin:0;padding:0;background:rgba(15,20,34,.7);--d:rgba(0,0,0,.5);z-index:3}
+.act{position:absolute;margin:0;padding:0;border-radius:50%;z-index:2;touch-action:none;font-size:34px;line-height:1;width:74px;height:74px;border:3px solid rgba(255,255,255,.5);opacity:.94}.act small{display:block;font-size:11px;font-weight:700;margin-top:1px}.act.dn{transform:translateY(4px) scale(.95);filter:brightness(1.18)}
+#bp{right:calc(96px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));width:92px;height:92px;font-size:42px;background:#e4572e;--d:#9a3413}#bg1{right:calc(12px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom));width:82px;height:82px;font-size:38px;background:#2f8df0;--d:#1b5fae}#bj{right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));background:#1f8a4c;--d:#125c31}#bk{right:calc(104px + env(safe-area-inset-right));bottom:calc(128px + env(safe-area-inset-bottom));background:#a45cf0;--d:#6b36a8}
+#gh{position:absolute;display:none;right:14px;bottom:calc(30px + env(safe-area-inset-bottom));width:auto;margin:0;padding:12px 18px;font-size:19px;background:#ffd166;color:#17302f;--d:#c9973a;z-index:2}#gh:disabled{opacity:.45}#arena.dead .act,#arena.dead #stk{display:none}#arena.dead #gh{display:block}
+#stk{position:absolute;width:108px;height:108px;margin:-54px;border-radius:50%;background:rgba(255,255,255,.17);border:3px solid rgba(255,255,255,.5);pointer-events:none;z-index:2}#stk i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(255,255,255,.85)}#stk.idle{left:calc(92px + env(safe-area-inset-left));bottom:calc(40px + env(safe-area-inset-bottom));opacity:.6}
+#ovl{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:flex-end;justify-content:center;padding:14px 14px calc(22px + env(safe-area-inset-bottom));pointer-events:none;z-index:4}#ovl[hidden]{display:none}#ovl .card{width:100%;max-width:390px;text-align:center;margin:0;padding:12px 16px;animation:up .3s}@keyframes up{from{transform:translateY(40px);opacity:0}}#ovl h2{font:400 32px/1.2 Lalezar,system-ui;margin:2px 0 8px}.wn{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.wn span{background:var(--c);color:#fff;border-radius:10px;padding:3px 9px;font-size:14px;font-weight:700;text-shadow:0 1px 1px rgba(0,0,0,.5)}.wn b{color:#fff6c8}
+.coin{color:#9a6500;font-weight:800;font-size:18px;margin:8px 0 0}
+#arena~#mic{z-index:30}
+.st0{padding:0 0 12px;overflow:hidden}#stage{height:min(40vh,330px);background:linear-gradient(#241b52,#a8489a);touch-action:pan-y;border-radius:inherit}#stage.sm{height:230px;border-radius:16px;overflow:hidden;margin:10px 0}#pk{padding:10px 12px 0}
+.tabs{display:flex;gap:5px;align-items:center}.tabs button{margin:0;width:auto;min-height:38px;padding:5px 10px;font-size:14px;background:#efe8d8;color:#17302f;--d:#cbbf9f;border-radius:11px}.tabs button[aria-pressed=true]{background:#17302f;color:#fff;--d:#081514}.tabs .coin{margin:0;margin-inline-start:auto;font-size:15px;white-space:nowrap}
+#pk .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:10px}#pk .grid button{margin:0;min-height:66px;padding:5px 1px;background:#efe8d8;color:#17302f;--d:#cbbf9f;border:3px solid transparent;font-size:11.5px;line-height:1.2}#pk .grid button[aria-pressed=true]{background:#ffd166;border-color:#e4572e}#pk .grid i{display:block;font:normal 27px/1.15 system-ui}#pk .grid .dot{width:32px;height:32px;border-radius:50%;margin:4px auto;border:2px solid rgba(0,0,0,.2)}#pk .grid small{display:block;color:#9a6500;font-weight:800}
+.hot{background:linear-gradient(180deg,#ff7a3d,#d9421a);--d:#8f2a0c;font:400 28px/1.2 Lalezar,system-ui}
+.sw{display:inline-block;width:16px;height:16px;border-radius:5px;margin-inline-end:6px;vertical-align:-3px;border:2px solid rgba(0,0,0,.2)}
+.opt{display:flex;gap:6px;align-items:center;margin-top:10px}.opt span{font-weight:700}.opt button{flex:1;margin:0;min-height:40px;padding:4px;font-size:14px;background:#efe8d8;color:#17302f;--d:#cbbf9f}.opt button[aria-pressed=true]{background:#17302f;color:#fff;--d:#081514}
+.cfg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tms{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tms>div{border:3px solid var(--t);border-radius:14px;padding:8px}.tms button{margin:8px 0 0;padding:8px;min-height:40px;font-size:14px}.tms>div>b{color:var(--t)}
+@media(orientation:landscape) and (max-height:520px){#big{top:20%;font-size:74px}#stk.idle{left:calc(110px + env(safe-area-inset-left));bottom:calc(56px + env(safe-area-inset-bottom))}#sc{font-size:11px}#ovl .card{max-width:460px}.st0{display:grid;grid-template-columns:1fr 1.2fr}#stage{height:300px}}
+</style>
+</head>
+<body>
+<div id="app"><h1 id="ttl">هوشة</h1><div id="view"></div><p id="msg" role="status"></p></div>
+<div id="arena" hidden>
+  <div id="sc" class="h"></div><div id="fd" class="h"></div><div id="big" class="h"></div><div id="inf" class="h"></div><div id="toast" class="h" role="status"></div><div id="dz" class="h" hidden><i id="dzb"></i></div>
+  <div id="stk" class="idle"><i></i></div>
+  <button id="bp" class="act" type="button" aria-label="لكمة">👊</button><button id="bk" class="act" type="button" aria-label="ركلة">🦵</button><button id="bg1" class="act" type="button" aria-label="امسك">✋</button><button id="bj" class="act" type="button" aria-label="نط">⬆️</button><button id="gh" type="button">ارمِ عليهم 🎁</button>
+  <div id="ovl" hidden></div><button id="qt" type="button" aria-label="خروج">✕</button>
+</div>
+<div hidden><canvas id="cv3"></canvas></div>
+<button id="mute" type="button"></button><canvas id="fx"></canvas>
+<script src="lang2.js?v=41"></script>
+<script src="ui.js?v=32"></script>
+<script src="snd.js?v=37"></script>
+<script src="voice.js?v=40"></script>
+<script src="brawl-phys.js?v=41"></script>
+<script src="brawl-maps.js?v=41"></script>
+<script src="brawl-ani.js?v=41"></script>
+<script src="brawl-view.js?v=41"></script>
+<script src="brawl.js?v=41"></script>
+</body>
+</html>
