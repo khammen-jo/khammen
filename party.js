@@ -213,7 +213,7 @@ function ground(x, z) {
 function build(k) {
   const m = MG[k], on = players.filter(p => p.on); W = {k, t: 0, R: R0, o: [], ev: [], tl: null, x: ""};
   const n = on.length, sh = mix(on.map((_, i) => i));
-  P = on.map((q, i) => { const s = sh.indexOf(i), a = s / n * 6.283, r = m.f === "c" ? 5 : 5.2; const o = {id: q.id, bot: q.bot, i, tm: s % 2, x: m.race ? (s - (n - 1) / 2) * 1.3 : Math.cos(a) * r, y: 0, z: m.race ? 0 : Math.sin(a) * r * (m.f === "c" ? 1 : 1.6), vx: 0, vy: 0, vz: 0, ix: 0, iz: 0, j: 0, b: 0, a: 0, stun: 0, cool: 0, kick: 0, g: true, dead: false, fin: false, s: 0, at: 0, ck: 0}; o.a = m.race ? Math.PI : Math.atan2(-o.x, -o.z); if (m.team) { o.z = (o.tm ? -1 : 1) * rnd(3, 8); o.a = o.tm ? 0 : Math.PI; } return o; });
+  P = on.map((q, i) => { const s = sh.indexOf(i), a = s / n * 6.283, r = m.f === "c" ? 5 : 5.2; const o = {q, id: q.id, bot: q.bot, i, tm: s % 2, x: m.race ? (s - (n - 1) / 2) * 1.3 : Math.cos(a) * r, y: 0, z: m.race ? 0 : Math.sin(a) * r * (m.f === "c" ? 1 : 1.6), vx: 0, vy: 0, vz: 0, ix: 0, iz: 0, j: 0, b: 0, a: 0, stun: 0, cool: 0, kick: 0, g: true, dead: false, fin: false, s: 0, at: 0, ck: 0}; o.a = m.race ? Math.PI : Math.atan2(-o.x, -o.z); if (m.team) { o.z = (o.tm ? -1 : 1) * rnd(3, 8); o.a = o.tm ? 0 : Math.PI; } return o; });
   if (m.init) m.init();
 }
 function step(dt) {
@@ -259,26 +259,56 @@ function begin() {
   // نبدأ بما لم يُلعب بعد، فلا تتكرر لعبة قبل أن تمر كل الألعاب المختارة
   const on = KEYS.filter(k => !G.off.includes(k)), all = on.length ? on : KEYS, q = []; while (q.length < G.n) { let l = all.filter(k => !G.old.includes(k) && !q.includes(k)); if (!l.length) { G.old = []; l = all.filter(k => q.length < all.length ? !q.includes(k) : k !== q[q.length - 1]); if (!l.length) l = all; } q.push(one(l)); if (q.length % all.length === 0) G.old = []; } G.q = q; G.old = [...new Set([...G.old, ...q])]; if (G.test) G.q = G.test; G.r = 0; round();
 }
-function round() { if (G.r >= G.q.length) return ending(); G.k = G.q[G.r++]; players = players.filter(p => p.on || p.bot); players.forEach(p => { p.add = 0; }); build(G.k); phase("intro", 4600); }
-function ending() { players.sort((a, b) => b.star - a.star); const ord = players.map(p => p.id); W = {k: "pod", t: 0, R: R0, o: [], ev: [], tl: null, x: ""}; const X = [0, -2.5, 2.5], Y = [2, 1.35, .8]; P = players.map((p, i) => ({id: p.id, i, x: i < 3 ? X[i] : (i - 5) * 1.6, y: i < 3 ? Y[i] : 0, z: i < 3 ? -1 : 2, a: 0, s: p.star, vx: 0, vz: 0})); phase("end"); }
-function view() { return {phase: G.phase, k: G.k, r: G.r, n: G.n, sec: G.sec, off: G.off, T: W && MG[W.k] ? TIME() : 0, left: G.end ? Math.max(0, G.end - Date.now()) : 0, players: players.filter(p => !p.kicked).map(p => ({id: p.id, name: p.name, on: p.on, bot: p.bot, c: p.c, star: p.star || 0, add: p.add || 0})), tm: P.map(p => p.tm), len: W && W.len}; }
+function round() { if (G.r >= G.q.length) return ending(); G.k = G.q[G.r++]; players = players.filter(p => p.on || p.bot); players.forEach(p => { p.add = 0; }); if (!solo && players.length < 2) { G.r = Math.max(0, G.r - 1); phase("lobby"); return msg("طلعوا الباقين، استنّى حدا يرجع"); } build(G.k); phase("intro", 4600); }
+function ending() { players.sort((a, b) => b.star - a.star); const ord = players.map(p => p.id); W = {k: "pod", t: 0, R: R0, o: [], ev: [], tl: null, x: ""}; const X = [0, -2.5, 2.5], Y = [2, 1.35, .8]; P = players.map((p, i) => ({q: p, id: p.id, i, x: i < 3 ? X[i] : (i - 5) * 1.6, y: i < 3 ? Y[i] : 0, z: i < 3 ? -1 : 2, a: 0, s: p.star, vx: 0, vz: 0})); phase("end"); }
+function view() { return {phase: G.phase, k: G.k, r: G.r, n: G.n, sec: G.sec, off: G.off, T: W && MG[W.k] ? TIME() : 0, left: G.end ? Math.max(0, G.end - Date.now()) : 0, h: myId, g: gen, players: (G.phase === "lobby" ? players.filter(p => !p.kicked) : P.map(q => players.find(p => p.id === q.id) || q.q)).map(p => ({id: p.id, name: p.name, on: p.on, bot: p.bot, c: p.c, star: p.star || 0, add: p.add || 0})), tm: P.map(p => p.tm), len: W && W.len}; }
 const r2 = v => Math.round(v * 100) / 100;
 function frameData() { const f = {T: Math.max(0, Math.ceil((MG[W.k] ? TIME() : 0) - W.t)), R: r2(W.R), x: typeof W.x === "number" ? r2(W.x) : W.x, g: W.g, p: P.map(p => [r2(p.x), r2(p.y), r2(p.z), r2(p.a), (p.dead ? 1 : 0) | (p.fin ? 2 : 0) | (p.stun > 0 ? 4 : 0) | (W.hd === p ? 8 : 0) | (p.cool > .6 ? 16 : 0) | (p.g ? 32 : 0) | (p.dv ? 64 : 0), p.s]), o: W.o.map(o => o.map((v, i) => i ? r2(v) : v)), q: W.tl ? W.tl.join("") : "", ev: W.ev}; W.ev = []; return f; }
 function push() { const v = view(); conns.forEach((id, c) => { if (c.open) c.send({s: v}); }); render(v); }
 
 // ====== الغرفة ======
+function hostOn(p) { p.on("connection", c => { c.on("data", m => { if (p === peer) fromGuest(c, m); }); c.on("close", () => gone(c)); }); }
 function host() {
   msg("لحظة من فضلك..."); const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; code = Array.from({length: 7}, () => one([...abc])).join("");
   peer = new Peer(PRE + code); Voice.hook(peer);
   peer.on("open", () => { msg(""); if (isHost) return; isHost = true; players = [{id: myId, name: myName, on: true, star: 0, c: mine()}]; push(); Voice.sync(); });
-  peer.on("connection", c => {
-    c.on("data", m => fromGuest(c, m));
-    c.on("close", () => { const id = conns.get(c); conns.delete(c); if (!id || [...conns.values()].includes(id)) return; const p = players.find(p => p.id === id); if (p) p.on = false; const q = P.find(q => q.id === id); if (q && !q.dead && G.phase === "play") out(q); push(); Voice.sync(); });
-  });
+  hostOn(peer);
   peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
-  peer.on("error", e => { if (e.type === "unavailable-id" && !isHost) { peer.destroy(); return host(); } msg("مشكلة في الاتصال: " + e.type); if (!isHost) V.querySelectorAll("button").forEach(b => b.disabled = false); });
+  peer.on("error", e => { if (e.type === "unavailable-id") { if (isHost) return rejoin(); peer.destroy(); return host(); } msg("مشكلة في الاتصال: " + e.type); if (!isHost) V.querySelectorAll("button").forEach(b => b.disabled = false); });
 }
+function gone(c) { const id = conns.get(c); conns.delete(c); seen.delete(c); if (!id || [...conns.values()].includes(id)) return; const p = players.find(p => p.id === id); if (p) p.on = false; const q = P.find(q => q.id === id); if (q && !q.dead && G.phase === "play" && MG[W.k]) out(q); push(); Voice.sync(); }
+// هاتف سكت 8 ثوانٍ أثناء اللعب يعني صاحبه خرج: نكمل بدونه، وإن رجع يدخل وحده
+const seen = new Map(); let beatAt = Date.now();
+setInterval(() => {
+  const n = Date.now(), slept = n - beatAt > 3500; beatAt = n;
+  if (isHost && !solo) { if (slept) conns.forEach((_, c) => seen.set(c, n)); else if (G.phase === "play") [...conns.keys()].forEach(c => { if (n - (seen.get(c) || n) > 8000) { gone(c); try { c.close(); } catch (e) {} } }); if (slept && G.phase !== "lobby") probe(); }
+  if (!isHost && S && peer && code) { if (slept) heard = n; if (conn && conn.open && S.phase !== "lobby" && n - heard > 8000) { const c = conn; conn = null; c.close(); lose(); } if (lostAt) rescue(n); }
+}, 1000);
+// ====== خرج صاحب الغرفة: يستلمها واحد من الباقين وتكمل اللعبة بنفس النقاط ======
+let gen = 0, heard = Date.now(), lostAt = 0, claiming = false, tries = 0;
+const roomId = g => PRE + code + (g ? "-" + g : "");
+function lose(fast) { if (!S || isHost) return; if (!lostAt) { lostAt = Date.now() - (fast ? 3500 : 0); tries = 0; } if (!$("arena").hidden) big("⏳", tr("انقطع الاتصال، نحاول العودة..."), 0); connect(); }
+function rescue(n) {
+  if (claiming || conn && conn.open) return; const l = S.players.filter(p => p.on && !p.bot && p.id !== S.h), k = l.findIndex(p => p.id === myId); if (k >= 0 && n - lostAt > 5000 + k * 9000) return claim((S.g || 0) + 1); if ((n - lostAt) / 1000 % 4 < 1) connect();
+}
+function claim(g) {
+  claiming = true; const p = new Peer(roomId(g)), back = setTimeout(() => stop(), 9000); let done = false;
+  const stop = () => { if (done) return; done = true; clearTimeout(back); p.destroy(); claiming = false; lostAt = Date.now(); connect(); };
+  p.on("error", () => { if (!done) stop(); });
+  p.on("open", () => {
+    if (done) return; if (conn && conn.open) return stop(); done = true; clearTimeout(back); clearInterval(retry); const old = peer; if (conn) { const c = conn; conn = null; c.close(); } peer = p; try { old.destroy(); } catch (e) {}
+    const s = S, mid = s.phase !== "lobby" && s.phase !== "end"; p.on("disconnected", () => setTimeout(() => { if (!p.destroyed && p.disconnected) p.reconnect(); }, 1000)); isHost = true; gen = g; lostAt = 0; claiming = false; hostOn(p); Voice.hook(p); G.n = s.n; G.sec = s.sec; G.off = s.off || []; G.r = s.phase === "res" ? s.r : Math.max(0, s.r - 1); W = null; P = [];
+    players = s.players.filter(q => q.id !== s.h && !q.bot).map(q => ({id: q.id, name: q.name, c: q.c, star: q.star, add: 0, on: q.id === myId})); const want = players.length; if (!players.some(q => q.id === myId)) players.push({id: myId, name: myName, on: true, star: 0, add: 0, c: mine()});
+    const all = KEYS.filter(k => !G.off.includes(k)), rest = mix(all.filter(k => k !== s.k)); G.q = Array.from({length: Math.max(G.n, G.r)}, (_, i) => rest[i % rest.length] || s.k); $("big").innerHTML = ""; phase("lobby"); Voice.tell(); Voice.sync(); msg(mid ? "طلع صاحب الغرفة، وصرت إنت صاحبها. بنكمّل هلأ..." : "طلع صاحب الغرفة، وصرت إنت صاحبها");
+    if (mid) { const t0 = Date.now(), t = setInterval(() => { if (G.phase !== "lobby") return clearInterval(t); const on = players.filter(q => q.on).length, dt = Date.now() - t0; if (on >= want && dt > 1500 || dt > 15000) { clearInterval(t); if (on < 2) return msg("استنّى حدا يرجع، أو ابعت الكود لأصحابك"); gfx().then(ok => { if (ok && G.phase === "lobby") { msg(""); G.r >= G.q.length ? ending() : round(); } }); } }, 500); }
+  });
+}
+// رجع صاحب الغرفة القديم بعد ما استلمها غيره: يدخل عندهم لاعباً
+function probe() { const c = peer.connect(roomId(gen + 1), {reliable: true}); if (!c) return; const t = setTimeout(() => c.close(), 9000); c.on("open", () => { clearTimeout(t); c.close(); rejoin(); }); }
+function rejoin() { try { sessionStorage.setItem("auto", code); } catch (e) {} location.hash = code; location.reload(); }
+addEventListener("pagehide", () => { if (isHost && !solo) conns.forEach((_, c) => { try { if (c.open) c.send({bye: 1}); } catch (e) {} }); });
 function fromGuest(c, m) {
+  seen.set(c, Date.now());
   if (!m || typeof m !== "object") return;
   if (m.t === "join") {
     if (Kick.refuse(m, c)) return; const id = String(m.id).slice(0, 30), p = players.find(p => p.id === id);
@@ -294,14 +324,14 @@ function input(id, v) { const p = P.find(p => p.id === id); if (!p || p.bot) ret
 function guest() {
   msg("جارٍ دخول الغرفة..."); peer = new Peer(); Voice.hook(peer); peer.on("open", connect);
   peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
-  peer.on("error", e => { if (e.type === "peer-unavailable" && !S) { peer.destroy(); clearInterval(retry); home(); return msg("لم نجد الغرفة، تأكد أن صاحبها ما زال فاتحاً الصفحة"); } msg("مشكلة في الاتصال، نحاول مرة أخرى..."); });
+  peer.on("error", e => { if (e.type === "peer-unavailable" && S) return; if (e.type === "peer-unavailable" && tries < 3) return connect(); if (e.type === "peer-unavailable") { peer.destroy(); clearInterval(retry); home(); return msg("لم نجد الغرفة، تأكد أن صاحبها ما زال فاتحاً الصفحة"); } msg("مشكلة في الاتصال، نحاول مرة أخرى..."); });
   retry = setInterval(() => { if ((!conn || !conn.open) && !peer.disconnected && !peer.destroyed) connect(); }, 6000);
 }
 function connect() {
-  if (conn && conn.open) return; if (conn) conn.close(); const c = conn = peer.connect(PRE + code, {reliable: true});
-  c.on("open", () => { msg(""); c.send({t: "join", id: myId, name: myName, dev: Kick.dev, c: mine()}); Voice.tell(); });
-  c.on("data", m => { if (c !== conn) return; if (Kick.got(m)) { arena(false); return; } if (m.full) { clearInterval(retry); peer.destroy(); home(); return msg("الغرفة ممتلئة، الحد 8 لاعبين"); } if (m.vo) return Voice.got(m.vo); if (m.f) return take(m.f); if (m.s) render(m.s); });
-  c.on("close", () => { if (c === conn) msg("انقطع الاتصال، نحاول العودة..."); });
+  if (conn && conn.open || claiming || isHost || !peer || peer.destroyed) return; if (conn) { const o = conn; conn = null; o.close(); } const g = S ? (S.g || 0) + tries++ % 2 : tries++ % 3, c = conn = peer.connect(roomId(g), {reliable: true}); if (!c) return;
+  c.on("open", () => { if (c !== conn) return; heard = Date.now(); msg(""); c.send({t: "join", id: myId, name: myName, dev: Kick.dev, c: mine()}); Voice.tell(); });
+  c.on("data", m => { if (c !== conn || !m) return; heard = Date.now(); if (m.bye) { conn = null; c.close(); return lose(true); } if (lostAt && (m.s || m.f)) { lostAt = 0; $("big").innerHTML = ""; } if (Kick.got(m)) { arena(false); return; } if (m.full) { clearInterval(retry); peer.destroy(); home(); return msg("الغرفة ممتلئة، الحد 8 لاعبين"); } if (m.vo) return Voice.got(m.vo); if (m.f) return take(m.f); if (m.s) render(m.s); });
+  c.on("close", () => { if (c === conn) { msg("انقطع الاتصال، نحاول العودة..."); if (S) lose(); } });
 }
 
 // ====== الشاشات ======
@@ -320,6 +350,7 @@ function home() {
   const go = f => () => { myName = $("name").value.trim(); if (!myName) return msg("اكتب اسمك أولاً"); if (!window.Peer) return msg("لم يتم تحميل مكتبة الاتصال، تأكد من الإنترنت وحدّث الصفحة"); keep("name", myName); V.querySelectorAll("button").forEach(b => b.disabled = true); gfx(); f(); };
   if ($("rn")) setBind(); V.querySelectorAll("[data-h]").forEach(b => b.onclick = () => { keep("hero", +b.dataset.h); V.querySelectorAll("[data-h]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
   if ($("make")) $("make").onclick = go(host); if ($("join")) $("join").onclick = go(() => { code = c; guest(); });
+  try { if ($("join") && sessionStorage.getItem("auto") === c && load("name")) { sessionStorage.removeItem("auto"); setTimeout(() => window.Peer && $("join") && $("join").click(), 600); } } catch (e) {}
   if ($("solo")) $("solo").onclick = async () => { $("solo").disabled = true; msg("لحظة من فضلك..."); if (!await gfx()) { $("solo").disabled = false; return; } msg(""); isHost = solo = true; players = [{id: myId, name: tr("أنت"), on: true, star: 0, c: mine()}]; begin(); };
 }
 function list(s) { return s.players.filter(p => !p.bot).map(p => `<div class="row"><b><i class="sw" style="background:${COL[p.c % 16]}"></i>${esc(p.name)}${Voice.has(p.id) ? " 🎙️" : ""}${Kick.btn(p.id)}</b><span>${p.on ? "جاهز" : "غادر"}</span></div>`).join(""); }
@@ -359,7 +390,7 @@ function render(s) {
     if (s.phase === "res") { const l = s.players.slice().sort((a, b) => b.add - a.add || b.star - a.star), me = s.players.find(p => p.id === myId); if (me && me.add >= 4) Snd.play("zaghrouta"); else Snd.play("claps", 0, 8); o.innerHTML = `<div class="card"><h2>${m.i} ${l[0].add > 0 ? "الفائز" + (m.team ? "ون" : "") : "تعادل!"}</h2>${l.map(p => row(p, `<span class="st">+${p.add} ⭐</span> ${p.star}`)).join("")}</div>`; }
     if (s.phase === "end") { const l = s.players.slice().sort((a, b) => b.star - a.star), me = l[0].id === myId; Snd.mood("end"); if (me) { Snd.play("champion"); confetti(); } else Snd.play("reveal"); o.innerHTML = `<div class="card"><h2>🏆 ${esc(l[0].name)}</h2>${l.slice(0, 5).map((p, i) => row(p, `${p.star} ⭐`, ["🥇", "🥈", "🥉"][i] || i + 1)).join("")}${isHost ? `<button id="ag">العب مرة ثانية</button>${solo ? "" : '<button id="lob" class="alt">رجوع للغرفة</button>'}` : '<p class="muted">ننتظر صاحب الغرفة ليكمل</p>'}<button id="shr" class="alt">تحدَّ أصحابك</button></div>`; if ($("ag")) $("ag").onclick = begin; if ($("lob")) $("lob").onclick = () => { players = players.filter(p => p.on && !p.bot); phase("lobby"); }; $("shr").onclick = () => tell("لعبت «هيصة»، 32 لعبة مجنونة مع الشلة. تتحداني؟", location.origin + location.pathname); }
   }
-  world(s);
+  world(s); if (s.phase === "intro" && was !== ph && !s.players.some(p => p.id === myId)) big("⏳", tr("بتدخل معهم الجولة الجاية"), 3000);
 }
 const row = (p, r, n = "") => `<div class="row"><b>${n} <i class="sw" style="background:${COL[p.c % 16]}"></i>${esc(p.name)}</b><span>${r}</span></div>`;
 let bt = 0; function big(t, s, ms) { $("big").innerHTML = esc(t) + (s ? `<small>${esc(s)}</small>` : ""); clearTimeout(bt); if (ms) bt = setTimeout(() => { $("big").innerHTML = ""; }, ms); }
@@ -371,11 +402,13 @@ function hud(f) {
 }
 
 // ====== التحكم ======
-const inp = {x: 0, z: 0, j: 0, b: 0}, keysDown = new Set(); let stick = null, lastSend = "", sendT = 0;
-$("arena").addEventListener("pointerdown", e => { if (e.target.closest("button")) return; e.preventDefault(); if (stick) return; stick = {id: e.pointerId, x: e.clientX, y: e.clientY}; const s = $("stk"); s.classList.remove("idle"); s.style.left = e.clientX + "px"; s.style.top = e.clientY + "px"; });
-addEventListener("pointermove", e => { if (!stick || e.pointerId !== stick.id) return; let dx = e.clientX - stick.x, dy = e.clientY - stick.y; const d = hyp(dx, dy), m = 50; if (d > m) { const k = m / d, s = $("stk"); if (d > m + 14) { stick.x += dx * (1 - (m + 14) / d); stick.y += dy * (1 - (m + 14) / d); s.style.left = stick.x + "px"; s.style.top = stick.y + "px"; } dx *= k; dy *= k; } $("stk").firstElementChild.style.transform = `translate(${dx}px,${dy}px)`; const n = hyp(dx, dy) || 1, v = d < 5 ? 0 : Math.min(1, .35 + d / 38); inp.x = dx / n * v; inp.z = dy / n * v; });
-const lift = e => { if (!stick || e.pointerId !== stick.id) return; stick = null; inp.x = inp.z = 0; const s = $("stk"); s.className = "idle"; s.style.left = s.style.top = ""; s.firstElementChild.style.transform = ""; };
+const inp = {x: 0, z: 0, j: 0, b: 0}, keysDown = new Set(); let look = null, lookAt = 0, stick = null, lastSend = "", sendT = 0;
+$("arena").addEventListener("pointerdown", e => { if (e.target.closest("button")) return; e.preventDefault(); if (e.pointerType !== "mouse" && e.clientX > innerWidth * .5 || e.pointerType === "mouse" && e.button === 2) { if (!look) look = {id: e.pointerId, x: e.clientX}; return; } if (stick) return; stick = {id: e.pointerId, x: e.clientX, y: e.clientY}; const s = $("stk"); s.classList.remove("idle"); s.style.left = e.clientX + "px"; s.style.top = e.clientY + "px"; });
+addEventListener("pointermove", e => { if (look && e.pointerId === look.id) { yawD -= (e.clientX - look.x) / innerWidth * (S && MG[S.k] && MG[S.k].race && cmode < 2 ? 1.2 : 3.2); if (S && MG[S.k] && MG[S.k].race) yawD = cl(yawD, -.7, .7); look.x = e.clientX; lookAt = performance.now(); return; } if (!stick || e.pointerId !== stick.id) return; let dx = e.clientX - stick.x, dy = e.clientY - stick.y; const d = hyp(dx, dy), m = 50; if (d > m) { const k = m / d, s = $("stk"); if (d > m + 14) { stick.x += dx * (1 - (m + 14) / d); stick.y += dy * (1 - (m + 14) / d); s.style.left = stick.x + "px"; s.style.top = stick.y + "px"; } dx *= k; dy *= k; } $("stk").firstElementChild.style.transform = `translate(${dx}px,${dy}px)`; const n = hyp(dx, dy) || 1, v = d < 5 ? 0 : Math.min(1, .2 + (d - 5) / 34); inp.x = dx / n * v; inp.z = dy / n * v; });
+const lift = e => { if (look && e.pointerId === look.id) { look = null; return; } if (!stick || e.pointerId !== stick.id) return; stick = null; inp.x = inp.z = 0; const s = $("stk"); s.className = "idle"; s.style.left = s.style.top = ""; s.firstElementChild.style.transform = ""; };
 addEventListener("pointerup", lift); addEventListener("pointercancel", lift);
+// مكالمة أو خروج من الصفحة: لا يبقى اللاعب يركض وحده
+const freeHands = () => { look = null; keysDown.clear(); if (stick) lift({pointerId: stick.id}); inp.x = inp.z = 0; }; addEventListener("blur", freeHands); document.addEventListener("visibilitychange", () => { if (document.hidden) freeHands(); });
 $("bj").addEventListener("pointerdown", e => { e.preventDefault(); inp.j++; }); $("bp").addEventListener("pointerdown", e => { e.preventDefault(); inp.b++; buzz(18); });
 $("arena").addEventListener("contextmenu", e => e.preventDefault()); $("arena").addEventListener("touchmove", e => e.preventDefault(), {passive: false});
 $("qt").onclick = () => Exit.ask(() => location.replace("./"));
@@ -383,18 +416,18 @@ const KM = {ArrowUp: "u", KeyW: "u", ArrowDown: "d", KeyS: "d", ArrowLeft: "l", 
 const keyMove = () => { inp.x = (keysDown.has("r") ? 1 : 0) - (keysDown.has("l") ? 1 : 0); inp.z = (keysDown.has("d") ? 1 : 0) - (keysDown.has("u") ? 1 : 0); };
 addEventListener("keydown", e => { if ($("arena").hidden || e.repeat) return; if (KM[e.code]) { keysDown.add(KM[e.code]); keyMove(); e.preventDefault(); } if (e.code === "Space") { inp.j++; e.preventDefault(); } if (e.code === "KeyX" || e.code === "Enter" || e.code.startsWith("Shift")) inp.b++; });
 addEventListener("keyup", e => { if (KM[e.code]) { keysDown.delete(KM[e.code]); keyMove(); } });
-function sendInput(now) { const v = [r2(inp.x), r2(inp.z), inp.j, inp.b]; if (isHost) return input(myId, v); const k = v.join(); if (k === lastSend && now - sendT < 250 || now - sendT < 30) return; lastSend = k; sendT = now; if (conn && conn.open) conn.send({t: "i", v}); }
+function sendInput(now) { const y = chase.on || Math.abs(yaw) > .01 ? yaw : 0, cs = Math.cos(y), sn = Math.sin(y), v = [r2(inp.x * cs + inp.z * sn), r2(-inp.x * sn + inp.z * cs), inp.j, inp.b]; if (isHost) return input(myId, v); const k = v.join(); if (k === lastSend && now - sendT < 250 || now - sendT < 30) return; lastSend = k; sendT = now; if (conn && conn.open) conn.send({t: "i", v}); }
 
 // ====== الرسم ======
 let T3 = null, gfxP = null, ren, scene, cam, sun, chars = [], root = null, objs = [], F = null, raf = 0, tiles = null, tcol = "", plat = null, puffs = null, camZ = 0, shake = 0, sea, tq = null;
 const loadErr = "جهازك لا يدعم الرسم ثلاثي الأبعاد، جرّب كروم أو سفاري";
 // بدون WebGL2 أو بذاكرة 1 جيجا: نستعمل الرسم الخفيف party2d.js
 const FLAT = (() => { if (/[?&]flat=1/.test(location.search) || (navigator.deviceMemory || 8) <= 1) return true; try { const g = document.createElement("canvas").getContext("webgl2"); if (!g) return true; const x = g.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); return false; } catch (e) { return true; } })();
-let d2P = null; const flatLoad = () => d2P || (d2P = new Promise((ok, no) => { const x = document.createElement("script"); x.src = "party2d.js?v=29"; x.onload = ok; x.onerror = no; document.head.append(x); }).then(() => D2.load()).catch(e => { console.log(e); d2P = null; msg("تعذر تحميل اللعبة، تأكد من الإنترنت"); return false; }));
+let d2P = null; const flatLoad = () => d2P || (d2P = new Promise((ok, no) => { const x = document.createElement("script"); x.src = "party2d.js?v=30"; x.onload = ok; x.onerror = no; document.head.append(x); }).then(() => D2.load()).catch(e => { console.log(e); d2P = null; msg("تعذر تحميل اللعبة، تأكد من الإنترنت"); return false; }));
 function gfx() {
   if (FLAT) return flatLoad();
   return gfxP || (gfxP = import("./party/three.js?v=17").then(async t => {
-    T3 = t; await Promise.all([0, 1, 2, 3, 4, 5, 6, 7].map(i => HD[i] || loadHuman(i))); ren = new t.WebGLRenderer({canvas: $("cv3"), antialias: true, powerPreference: "high-performance"}); ren.setPixelRatio(pr = Math.min(1.75, devicePixelRatio || 1)); ren.toneMapping = t.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05; scene = new t.Scene(); cam = new t.PerspectiveCamera(36, 1, 1, 420);
+    T3 = t; await Promise.all([0, 1, 2, 3, 4, 5, 6, 7].map(i => HD[i] || loadHuman(i))); mkRen(t); scene = new t.Scene(); cam = new t.PerspectiveCamera(36, 1, 1, 420);
     hemi = new t.HemisphereLight(0xffffff, 0xa08a78, 2.1); scene.add(hemi); sun = new t.DirectionalLight(0xfff2d8, 2.6); sun.position.set(-7, 15, 6); sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, {left: -17, right: 17, top: 19, bottom: -17, near: 1, far: 50}); sun.shadow.bias = -.0006; sun.shadow.normalBias = .035; scene.add(sun, sun.target);
     sea = new t.Mesh(new t.PlaneGeometry(520, 520), new t.MeshLambertMaterial({map: duneMap()})); duneMap().repeat.set(26, 26); sea.rotation.x = -Math.PI / 2; sea.position.y = -7; scene.add(sea);
     puffs = Array.from({length: 60}, () => ({l: 0, p: new t.Vector3(), v: [0, 0, 0]})); puffM = inst(G3.puff(), new t.MeshBasicMaterial(), 60); streakM = inst(G3.box(), new t.MeshBasicMaterial({transparent: true, opacity: .38, depthWrite: false}), 72); streaks = Array.from({length: 72}, () => ({l: 0, p: new t.Vector3(), q: new t.Quaternion(), n: 0, w: 0})); scene.add(puffM, streakM);
@@ -403,13 +436,13 @@ function gfx() {
 }
 // الجودة: 2 خامات واقعية وانعكاسات، 1 إضاءة خفيفة مع المؤثرات، 0 أخف شيء. تنخفض وحدها إذا بطّأ الهاتف
 let hemi, dome, glow, puffM, streakM, streaks, rays = null, crowd = null, limbs = null, introAt = 0, cheer = 0;
-let Q = (() => { const u = /[?&]q=([012])/.exec(location.search), k = load("gq"); if (u) return +u[1]; if (k && Date.now() - k[1] < 3 * 864e5) return k[0]; if (/iPhone|iPad/.test(navigator.userAgent)) return 2; return (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4 ? 1 : 2; })();
-let shd = !/[?&]q=[01]/.test(location.search) && !((load("gq") || [])[2] === 0 && Date.now() - load("gq")[1] < 3 * 864e5);   // ظلال حقيقية، أول شيء يخفّ إن بطّأ الهاتف
+let Q = (() => { const u = /[?&]q=([012])/.exec(location.search), k = load("gq3"); if (u) return +u[1]; if (k && Date.now() - k[1] < 3 * 864e5) return k[0]; if (/iPhone|iPad/.test(navigator.userAgent)) return 2; return (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4 ? 1 : 2; })();
+let shd = !/[?&]q=[01]/.test(location.search) && !((load("gq3") || [])[2] === 0 && Date.now() - load("gq3")[1] < 3 * 864e5);   // ظلال حقيقية، أول شيء يخفّ إن بطّأ الهاتف
 const shadows = on => { shd = on; ren.shadowMap.enabled = on; ren.shadowMap.type = 1; sun.castShadow = on; };
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const inst = (g, m, n) => { const o = new T3.InstancedMesh(g, m, n); o.frustumCulled = false; const z = new T3.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < n; i++) o.setMatrixAt(i, z); return o; };
 function soft(rgb) { const v = document.createElement("canvas"); v.width = v.height = 64; const x = v.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, `rgba(${rgb},1)`); g.addColorStop(.35, `rgba(${rgb},.62)`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const q = new T3.CanvasTexture(v); q.colorSpace = T3.SRGBColorSpace; return q; }
-function lowQ(q) { const a = VC, b = TM; Q = q; VC = TM = null; hmats.splice(0).forEach(m => m && m.dispose()); const n = vmat(), k = tmat(); if (root) root.traverse(o => { if (o.material === a) o.material = n; else if (o.material === b) o.material = k; else if (o.hm >= 0) o.material = hmat(o.hm); }); if (a) { a.dispose(); b.dispose(); } if (Q < 2) shd = false; shadows(shd); hemi.intensity = Q > 1 ? .9 : 2.3; sun.intensity = Q > 1 ? 2.9 : 2.5; if (rays) rays.visible = Q > 0; if (crowd) crowd.forEach(c => { c.visible = Q > 0; }); }
+function lowQ(q) { const a = VC, b = TM; Q = q; VC = TM = null; hmats.splice(0).forEach(m => m && m.dispose()); const n = vmat(), k = tmat(); if (root) root.traverse(o => { if (o.material === a) o.material = n; else if (o.material === b) o.material = k; else if (o.hm >= 0) o.material = hmat(o.hm); }); if (a) { a.dispose(); b.dispose(); } if (Q < 2) shd = false; shadows(shd); hemi.color.set(Q > 1 ? 0xcfe0ff : 0xffffff); hemi.intensity = Q > 1 ? .75 : 2.2; sun.intensity = Q > 1 ? 3.5 : 2.6; if (rays) rays.visible = Q > 0; if (crowd) crowd.forEach(c => { c.visible = Q > 0; }); }
 const gc = {}, memo = (k, f) => gc[k] || (gc[k] = f());
 const G3 = {
   puff: () => memo("pf", () => new T3.IcosahedronGeometry(.16, 0)), box: () => memo("bx", () => new T3.BoxGeometry(1, 1, 1)), ball: () => memo("bl", () => new T3.SphereGeometry(1, 20, 14)), disc: () => memo("dc", () => new T3.CircleGeometry(1, 28)), cyl: () => memo("cy", () => new T3.CylinderGeometry(1, 1, 1, 28)),
@@ -428,12 +461,13 @@ vec3 aN = abs(vOn); vec2 dU = aN.y > .6 ? vOp.xz : aN.x > .6 ? vOp.zy : vOp.xy; 
 { vec3 sX = dFdx(-vViewPosition), sY = dFdy(-vViewPosition), R1 = cross(sY, normal), R2 = cross(normal, sX); float fD = dot(sX, R1); vec3 gR = sign(fD) * (dFdx(dT) * R1 + dFdy(dT) * R2); normal = normalize(abs(fD) * normal - .055 * dA * gR); }` : "#include <normal_fragment_maps>").replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp(vMr.x + (dT - .5) * .35, .05, 1.);").replace("#include <metalnessmap_fragment>", "float metalnessFactor = vMr.y;").replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += vColor.rgb * vMr.z;"); }; m.customProgramCacheKey = () => "mr" + hi; return m; };
 let VC = null, TM = null; const vmat = () => VC || (VC = addMR(Q > 1 ? new T3.MeshStandardMaterial({vertexColors: true}) : new T3.MeshLambertMaterial({vertexColors: true}))), tmat = () => TM || (TM = Q > 1 ? new T3.MeshStandardMaterial({roughness: .62, map: tileMap(), bumpMap: tileMap(), bumpScale: 1.6}) : new T3.MeshLambertMaterial({map: tileMap()}));
 function fuse(parts) {
-  const P = [], N = [], C = [], X = [], c = new T3.Color(), M = new T3.Matrix4(), v = new T3.Vector3(), q = new T3.Quaternion(), e = new T3.Euler();
+  let T = 0; parts.forEach(([g]) => { T += g.index ? g.index.count : g.attributes.position.count; });
+  const P = new Float32Array(T * 3), N = new Float32Array(T * 3), C = new Float32Array(T * 3), X = new Float32Array(T * 3), c = new T3.Color(), M = new T3.Matrix4(), inv = new T3.Matrix4(), v = new T3.Vector3(), q = new T3.Quaternion(), e = new T3.Euler(), A = new T3.Vector3(), B = new T3.Vector3(); let o = 0;
   parts.forEach(([g, col, x = 0, y = 0, z = 0, a = 1, b = a, d = a, rx = 0, ry = 0, rz = 0, em = 0]) => {
-    const mr = MR[col] || [.8, 0, 0]; c.set(col); M.compose(new T3.Vector3(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), new T3.Vector3(a, b, d)); const p = g.attributes.position, n = g.attributes.normal, ix = g.index, L = ix ? ix.count : p.count, inv = M.clone().invert().transpose();
-    for (let i = 0; i < L; i++) { const k = ix ? ix.getX(i) : i; v.fromBufferAttribute(p, k).applyMatrix4(M); P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, k).transformDirection(inv); N.push(v.x, v.y, v.z); C.push(c.r, c.g, c.b); X.push(mr[0], mr[1], em); }
+    const mr = MR[col] || [.8, 0, 0]; c.set(col); M.compose(A.set(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), B.set(a, b, d)); const p = g.attributes.position, n = g.attributes.normal, ix = g.index, L = ix ? ix.count : p.count; inv.copy(M).invert().transpose();
+    for (let i = 0; i < L; i++, o += 3) { const k = ix ? ix.getX(i) : i; v.fromBufferAttribute(p, k).applyMatrix4(M); P[o] = v.x; P[o + 1] = v.y; P[o + 2] = v.z; v.fromBufferAttribute(n, k).transformDirection(inv); N[o] = v.x; N[o + 1] = v.y; N[o + 2] = v.z; C[o] = c.r; C[o + 1] = c.g; C[o + 2] = c.b; X[o] = mr[0]; X[o + 1] = mr[1]; X[o + 2] = em; }
   });
-  const g = new T3.BufferGeometry(); g.setAttribute("position", new T3.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new T3.Float32BufferAttribute(N, 3)); g.setAttribute("color", new T3.Float32BufferAttribute(C, 3)); g.setAttribute("mr", new T3.Float32BufferAttribute(X, 3)); return g;
+  const g = new T3.BufferGeometry(); [["position", P], ["normal", N], ["color", C], ["mr", X]].forEach(([k, a]) => g.setAttribute(k, new T3.BufferAttribute(a, 3))); return g;
 }
 // ====== شخصيات واقعية: مجسمات بشرية (MakeHuman / HumanForge، رخصة CC0) خففناها، والحركة محسوبة بالكود ======
 const HN = ["hip", "sp", "ch", "nk", "hd", "la", "lf", "lh", "ra", "rf", "rh", "lt", "ls", "lo", "rt", "rs", "ro"], HP = [-1, 0, 1, 2, 3, 2, 5, 6, 2, 8, 9, 0, 11, 12, 0, 14, 15], ROBE = [1, 2, 3, 4], HS = 1.5, HD = [], hmats = [];
@@ -444,7 +478,8 @@ async function loadHuman(n) {
   img.flipY = false; img.colorSpace = T3.SRGBColorSpace; img.anisotropy = 4; const J = HP.map((_, i) => new T3.Vector3(h.j[i * 3], h.j[i * 3 + 1], h.j[i * 3 + 2])), D = (a, b) => J[b].clone().sub(J[a]).normalize(), L = (a, b) => J[b].distanceTo(J[a]);
   gc["hm" + n] = g; HD[n] = {g, img, J, lod, inv: J.map(j => new T3.Matrix4().makeTranslation(-j.x, -j.y, -j.z)), d: {5: D(5, 6), 6: D(6, 7), 8: D(8, 9), 9: D(9, 10), 11: D(11, 12), 12: D(12, 13), 14: D(14, 15), 15: D(15, 16)}, lt: L(11, 12), ls: L(12, 13)};
 }
-const hmat = n => dress(n) && hmats[n] || (hmats[n] = Q > 1 ? new T3.MeshStandardMaterial({map: HD[n].img, alphaTest: .4, side: T3.DoubleSide, roughness: .78, envMapIntensity: .8}) : new T3.MeshLambertMaterial({map: HD[n].img, alphaTest: .4, side: T3.DoubleSide}));
+const rim = m => { m.onBeforeCompile = h => { h.fragmentShader = h.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n{ float rF = pow(1. - clamp(abs(dot(normalize(vViewPosition), normal)), 0., 1.), 3.2); totalEmissiveRadiance += vec3(1., .62, .34) * rF * .3 * (diffuseColor.rgb + .18); }"); }; m.customProgramCacheKey = () => "rim"; return m; };
+const hmat = n => dress(n) && hmats[n] || (hmats[n] = Q > 1 ? rim(new T3.MeshStandardMaterial({map: HD[n].img, bumpMap: HD[n].img, bumpScale: 1.6, alphaTest: .4, side: T3.DoubleSide, roughness: .66, envMapIntensity: 1})) : new T3.MeshLambertMaterial({map: HD[n].img, alphaTest: .4, side: T3.DoubleSide}));
 function human(n, m) {
   const h = dress(n), bones = h.J.map((j, i) => { const b = new T3.Bone(); b.position.copy(j); if (HP[i] >= 0) b.position.sub(h.J[HP[i]]); return b; }); bones.forEach((b, i) => { if (HP[i] >= 0) bones[HP[i]].add(b); });
   const o = new T3.SkinnedMesh(h.g, m || hmat(n)); o.hm = m ? -1 : n; o.add(bones[0]); o.bind(new T3.Skeleton(bones, h.inv), new T3.Matrix4()); o.frustumCulled = false; o.H = {h, bones, w: bones.map(() => new T3.Quaternion()), a: null, robe: ROBE.includes(h.base == null ? n : h.base)}; o.castShadow = true; if (!m) gear(o, n); return o;
@@ -477,10 +512,15 @@ function gait(c, v, now, i, o) {
   return t;
 }
 function hero(p, team) {
-  const n = p.c % 16, c = COL[n], g = new T3.Group(), b = human(n); b.scale.setScalar(HS); g.add(b);
+  const key = [p.id, p.c, p.name, team].join("|"), old = pool.get(key);
+  if (old) { root.add(old.g, old.sh, old.ring, old.tag); if (old.ar) root.add(old.ar); old.H.a = old.tp = null; return Object.assign(old, {nq: 0, x: 0, y: 0, z: 0, run: 0, pa: 0, v: 0}); }
+  const h = heroNew(p, team); pool.set(key, h); return h;
+}
+function heroNew(p, team) {
+  const n = p.c % 16, c = COL[n], g = new T3.Group(), b = (() => { try { return human(n); } catch (e) { console.log(e); return human(n < 8 ? n : LOOK[n - 8].b); } })(); b.scale.setScalar(HS); g.add(b);
   if (b.cape) g.cape = b.cape; const sh = new T3.Object3D(); sh.rotation.x = -Math.PI / 2;
   const me = p.id === myId, tc = team == null ? c : team ? "#ff8a2b" : "#2f8df0", ring = mesh(memo("rg" + me, () => new T3.RingGeometry(me ? .8 : .78, me ? 1.06 : .88, 32)), memo("rm" + tc + me, () => new T3.MeshBasicMaterial({color: tc, transparent: true, opacity: me ? 1 : .8, depthWrite: false, toneMapped: false})), 0, .03, 0); ring.rotation.x = -Math.PI / 2;
-  const tag = new T3.Sprite(new T3.SpriteMaterial({map: txt(p.name, me ? "#ffd166" : "#fff"), depthTest: false, transparent: true, toneMapped: false, fog: false})); tag.scale.set(3.6, .9, 1); tag.renderOrder = 5;
+  const tag = new T3.Sprite(new T3.SpriteMaterial({map: (() => { try { return txt(p.name, me ? "#ffd166" : "#fff"); } catch (e) { return null; } })(), depthTest: false, transparent: true, toneMapped: false, fog: false})); tag.scale.set(3.6, .9, 1); tag.renderOrder = 5;
   const bomb = new T3.Mesh(memo("bmb", () => fuse([[G3.low(), "#22262b", 0, 3.1, .1, .5], [G3.post(), "#d9a05b", .15, 3.6, .1, .07, .28, .07], [G3.puff(), "#ff8a2b", .15, 3.82, .1, 1.5, 1.5, 1.5, 0, 0, 0, 2.5]])), vmat()); bomb.visible = false; g.add(bomb);
   let ar = null; if (me) { ar = new T3.Mesh(memo("arw", () => fuse([[G3.pyr(), "#ffc632", 0, 0, 0, .34, .5, .34, Math.PI, 0, 0, .6]])), vmat()); root.add(ar); }
   root.add(g, sh, ring, tag); return {q: new T3.Quaternion(), H: b.H, g, b, sh, ring, tag, bomb, ar, x: 0, y: 0, z: 0, run: 0, pa: 0, v: 0, me};
@@ -514,7 +554,7 @@ function scenery(th, race) {
 }
 // ارتفاع الشمس واتجاهها لكل مكان. السماء تُحسب بتشتت رايلي مرة واحدة وتُخزّن ألوانها، فلا تكلف شيئاً أثناء اللعب
 const SKIN = ["#d9a074", "#e0ab80", "#f0c39c", "#edc09a"];
-const SUN = {desert: [7, -.5, "#ffd9a8"], tent: [4, .45, "#ffcf9c"], petra: [16, -.7, "#ffe6c4"], village: [38, .6, "#fff4de"], souq: [5, -.35, "#ffd2a0"]}, skyC = {};
+const SUN = {desert: [7, -.5, "#ffd9a8"], tent: [4, .45, "#ffcf9c"], petra: [10, -.7, "#ffd9ac"], village: [13, .6, "#ffdcae"], souq: [5, -.35, "#ffd2a0"]}, skyC = {};
 function sky(th) {
   if (skyC[th]) return skyC[th]; const [el, az] = SUN[th], e = el * Math.PI / 180, sd = new T3.Vector3(Math.sin(az) * Math.cos(e), Math.sin(e), -Math.cos(az) * Math.cos(e)), bR = [5.8e-6, 13.5e-6, 33.1e-6], bM = 5e-6, p = dome.geometry.attributes.position, c = new Float32Array(p.count * 3), v = new T3.Vector3(), day = Math.min(1, el / 30), low = Math.pow(1 - sd.y, 4);
   const at = v => { const y = Math.max(.015, v.y), am = 1 / (y + .15 * Math.pow(Math.max(3.9, 93.885 - Math.acos(y) * 57.3), -1.253)), mu = v.dot(sd), pR = .0597 * (1 + mu * mu), pM = .0796 * (1 - .58) / Math.pow(1.5776 - 1.52 * mu, 1.5), as = 1 / (sd.y + .09); const ho = Math.pow(1 - y, 3) * (1 - day), ze = (1 - day) * y; return bR.map((b, n) => { const tint = 1 + ho * [.55, -.12, -.5][n] + ze * [.35, -.1, .45][n], tr = Math.exp(-(b * 8400 + bM * 1250) * am), li = Math.exp(-b * 8400 * as * 1.7); return Math.min(1.1, tint * (b * pR + bM * pM) / (b + bM) * (1 - tr) * 9.5 * (li * low + (1 - low)) * (.75 + day * .25) + .02); }); };
@@ -569,9 +609,21 @@ function world(s) {
   if (FLAT) {
     if (typeof D2 === "undefined") { gfx().then(ok => ok && S === s && world(s)); return; } const id = s.phase + "|" + s.k + s.r + s.players.map(p => p.id + p.c); if (id.replace(/^(intro|play|res)/, "") === built) return; built = id.replace(/^(intro|play|res)/, ""); F = null; hudK = ""; D2.reset(); root = {}; chars = s.players.map(() => ({x: 0, y: 0, z: 0})); if (isHost && W) take(frameData()); return;
   }
-  if (!T3) { gfx().then(ok => ok && S === s && world(s)); return; } const id = s.phase === "end" ? "pod" + s.r + s.players.map(p => p.star) : s.k + s.r + s.players.map(p => p.id + p.c); if (id === built) return; built = id; F = null; tq = null; tiles = plat = pane = null; tcol = ""; objs = []; hudK = "";
-  if (root) { scene.remove(root); const kept = new Set(Object.values(gc)); root.traverse(o => { if (o.skeleton) o.skeleton.dispose(); if (o.isInstancedMesh) o.dispose(); else if (o.geometry && !o.isSprite && !kept.has(o.geometry)) o.geometry.dispose(); if (o.material && o.isSprite) { o.material.map.dispose(); o.material.dispose(); } }); } root = new T3.Group(); scene.add(root);
-  const pod = s.phase === "end", m = pod ? {f: "c", c: "#f7e9c8", rim: "#c9d1d6", th: "tent"} : MG[s.k], f = m.f; useSky(m.th); sea.material.color.set(THEME[m.th][1]); sea.position.y = m.open ? -.35 : -10.3; fit.k = "";
+  if (!T3) { gfx().then(ok => ok && S === s && world(s)); return; } const id = s.phase === "end" ? "pod" + s.r + s.players.map(p => p.star) : s.k + s.r + s.players.map(p => p.id + p.c); if (id === built) return; built = id;
+  try { assemble(s); bad = 0; } catch (e) { fail(e); }
+}
+let bad = 0; const pool = new Map();
+// فشل بناء الجولة (ذاكرة الهاتف غالباً): نفرّغ ونخفف ونعيد، ولا نكمل بلاعبين غير ظاهرين
+function fail(e) { console.log(e); keep("err", String(e && e.stack || e).slice(0, 400)); built = ""; F = null; chars = []; objs = []; pool.forEach(junk); pool.clear(); purge(null); try { if (Q > 0) lowQ(Q - 1); } catch (x) {} if (++bad < 8) setTimeout(() => { if (S && !built && !$("arena").hidden) world(S); }, 150 * bad); }
+const wipe = t => { if (t.image && t.image.getContext) t.image.width = t.image.height = 0; };
+function junk(h) { [h.g, h.ring, h.tag, h.ar].forEach(o => o && o.parent && o.parent.remove(o)); if (h.b.skeleton) h.b.skeleton.dispose(); if (h.tag.material.map) { h.tag.material.map.dispose(); wipe(h.tag.material.map); } h.tag.material.dispose(); }
+// أرضيات الألعاب السابقة تأخذ ذاكرة كبيرة، فنبقي أرضية الجولة الحالية فقط
+function purge(k) { const kill = (o, n) => { if (o[n]) { o[n].dispose(); if (o[n].isTexture) wipe(o[n]); delete o[n]; } }; KEYS.forEach(g => { if (g === k) return; kill(TXC, "f" + g); [true, false].forEach(h => kill(gc, "fm" + g + h)); Object.keys(FL).forEach(d => { kill(TXC, "r" + g + d); [true, false].forEach(h => kill(gc, "sm" + g + d + h)); }); }); }
+function assemble(s) {
+  F = null; tq = null; tiles = plat = pane = null; tcol = ""; objs = []; hudK = "";
+  pool.forEach(h => [h.g, h.sh, h.ring, h.tag, h.ar].forEach(o => o && root && root.remove(o))); if (root) { scene.remove(root); const kept = new Set(Object.values(gc)); root.traverse(o => { if (o.skeleton) o.skeleton.dispose(); if (o.isInstancedMesh) o.dispose(); else if (o.geometry && !o.isSprite && !kept.has(o.geometry)) o.geometry.dispose(); if (o.material && o.isSprite) { o.material.map.dispose(); o.material.dispose(); } }); } root = new T3.Group(); scene.add(root); purge(s.phase === "end" ? null : s.k); const opt = f => { try { return f(); } catch (e) { console.log(e); keep("err", String(e && e.stack || e).slice(0, 400)); return null; } };
+  const pod = s.phase === "end", m = pod ? {f: "c", c: "#f7e9c8", rim: "#c9d1d6", th: "tent"} : MG[s.k], f = m.f; useSky(m.th); sea.material.color.set(THEME[m.th][1]); sea.position.y = m.open ? -.35 : -10.3; fit.k = ""; yaw = yawD = 0; chase.on = 0;
+  chars = s.players.map((p, i) => hero(p, m.team ? s.tm[i] : null)); setLimbs(); const now = new Set(chars); pool.forEach((h, k) => { if (!now.has(h)) { junk(h); pool.delete(k); } });
   const o = [], a = (...p) => o.push(p), D = dark(m.c), rz = Math.PI / 4;
   if (f === "c") { const q = []; const cy = memo("cy6", () => new T3.CylinderGeometry(1, 1, 1, 72)); q.push([cy, m.rim, 0, -.35, 0, 1, .7, 1], [cy, dark(m.rim), 0, -1.1, 0, .8, .9, .8], [cy, m.c, 0, -.33, 0, .9, .7, .9], [cy, D, 0, -.325, 0, .5, .7, .5], [cy, m.c, 0, -.32, 0, .45, .7, .45]); for (let i = 0; i < 16; i++) { const t = i / 16 * 6.283; q.push([G3.box(), i % 2 ? "#c3202f" : D, Math.cos(t) * .7, .015, Math.sin(t) * .7, .1, .02, .1, 0, -t + rz]); } plat = new T3.Mesh(fuse(q), vmat()); plat.castShadow = plat.receiveShadow = true; plat.scale.set(R0 + .25, 1, R0 + .25); root.add(plat); }
   if (f === "w") { a(G3.box(), dark(m.c), 0, -.5, 0, HX * 2, 1, HZ * 2); root.add(ground2(s.k, m)); }
@@ -584,8 +636,8 @@ function world(s) {
   }
   if (pod) [[0, 2], [-2.5, 1.35], [2.5, .8]].forEach(([x, h], i) => a(G3.box(), ["#ffc531", "#cfd8dc", "#d08a4e"][i], x, h / 2, -1, 2.3, h, 2));
   const RL = f === "r" ? m.L : 0, seat = (x, y, z, w, d, i) => m.open || a(G3.box(), i % 2 ? "#8a5a34" : "#a8703c", x, y - .4, z, w, .8, d); if (RL) for (let r = 0; r < 3; r++) [-1, 1].forEach(q => seat(q * (7.6 + r * 1.15), -1.2 + r * .7, -RL / 2 - 1, 1.15, RL + 8, r)); else { for (let r = 0; r < 4; r++) seat(0, -2 + r * .8, -HZ - 2.6 - r * 1.2, 26, 1.2, r); for (let r = 0; r < 3; r++) { [-1, 1].forEach(q => seat(q * (HX + 2.6 + r * 1.2), -2 + r * .8, 0, 1.2, 28, r)); if (!pod) seat(0, -2 - r * .8, HZ + 2.6 + r * 1.2, 26, 1.2, r); } }
-  if (o.length) { const g = new T3.Mesh(fuse(o), vmat()); g.frustumCulled = false; g.castShadow = g.receiveShadow = true; root.add(g); } const sc = scenery(m.th, RL / 1.7); sc.scale.setScalar(1.7); root.add(sc); rays = beams(m.th, RL / 1.7); rays.scale.setScalar(1.7); rays.visible = Q > 0; root.add(rays); crowd = m.open ? [] : fans(RL, pod); introAt = s.phase === "intro" && !calm ? performance.now() : 0;
-  chars = s.players.map((p, i) => hero(p, m.team ? s.tm[i] : null)); setLimbs(); camZ = camN = camX = camY = 0; size(); if (isHost && W) take(frameData());
+  if (o.length) { const g = new T3.Mesh(fuse(o), vmat()); g.frustumCulled = false; g.castShadow = g.receiveShadow = true; root.add(g); } rays = null; crowd = []; opt(() => { const sc = scenery(m.th, RL / 1.7); sc.scale.setScalar(1.7); root.add(sc); }); opt(() => { rays = beams(m.th, RL / 1.7); rays.scale.setScalar(1.7); rays.visible = Q > 0; root.add(rays); }); if (!m.open && Q > 0) crowd = opt(() => fans(RL, pod)) || []; introAt = s.phase === "intro" && !calm ? performance.now() : 0;
+  camZ = camN = camX = camY = 0; size(); if (isHost && W) take(frameData());
 }
 function make(o) {
   const t = o[0], g = new T3.Group(), F = (k, f) => { const h = new T3.Mesh(memo("ob" + k, () => fuse(f())), vmat()); h.castShadow = h.receiveShadow = true; g.add(h); }, G = G3;
@@ -633,14 +685,22 @@ function frame(kind) {
   const k = kind + innerWidth + "x" + innerHeight; if (fit.k === k) return fit; fit.k = k; const v = new T3.Vector3(), round = kind === "c", tilt = fit.t = cam.aspect < 1 ? 1 : .82, bx = round ? R0 + .4 : HX + .5, bz = round ? R0 + .4 : HZ + .5, wide = cam.aspect >= 1, P = round ? Array.from({length: 16}, (_, i) => [Math.cos(i / 8 * Math.PI) * bx, 0, Math.sin(i / 8 * Math.PI) * bz]) : [[-bx, 0, -bz], [bx, 0, -bz], [-bx, 0, bz], [bx, 0, bz]];
   for (let D = 18; D < 90; D += .5) for (let z = -3; z <= 7; z += .5) { cam.position.set(0, Math.sin(tilt) * D, z + Math.cos(tilt) * D); cam.lookAt(0, 0, z); cam.updateMatrixWorld(); if (P.every(p => { v.set(...p).project(cam); return Math.abs(v.x) < .97 && v.y < (wide ? .84 : .76) && v.y > (wide ? -.95 : -.93); })) { fit.D = D; fit.z = z; return fit; } } return fit;
 }
-let near = load("cam") !== 0, camN = 0, camX = 0, camY = 0, camZm = .36;
+let cmode = [0, 1, 2].includes(load("cam2")) ? load("cam2") : 1, near = cmode > 0, yaw = 0, yawD = 0, camN = 0, camX = 0, camY = 0, camZm = .16; const chase = {on: 0, x: 0, z: 0, y: 0};
 if (FLAT) $("cm").style.display = "none";
-if ($("cm")) $("cm").onclick = () => { near = !near; keep("cam", near ? 1 : 0); big(tr(near ? "كاميرا قريبة" : "كاميرا بعيدة"), "", 900); };
-let lt = 0, acc = 0, net = 0, slow = 0, cnt = 0, pr = 0;
+if ($("cm")) $("cm").onclick = () => { cmode = (cmode + 1) % 3; near = cmode > 0; yaw = yawD = 0; if (cmode === 2) chase.set = 1; keep("cam2", cmode); big(tr(["الملعب كامل", "كاميرا بتلحقك", "كاميرا خلفك"][cmode]), "", 900); };
+let cap = false, was0 = 0, cut = 0, lt = 0, acc = 0, net = 0, slow = 0, cnt = 0, pr = 0;
 // إذا بطّأ الهاتف نخفف الدقة تلقائياً حتى تبقى الحركة سلسة
-function pace(ms) { if (ms > 200) return; if (++cnt <= 0) return; slow += ms; if (cnt < 50) return; const a = slow / cnt; slow = cnt = 0; if (a <= 21) return; if (shd && pr <= 1.5) { shadows(false); keep("gq", [Q, Date.now(), 0]); cnt = -40; } else if (Q > 0 && pr <= 1.2) { lowQ(Q - 1); keep("gq", [Q, Date.now(), 0]); useSky(MG[S.k].th); cnt = -40; } else if (pr > .8) { pr = Math.max(.8, pr * .82); ren.setPixelRatio(pr); size(); } }
+function pace(ms) { if (ms > 200) return; if (++cnt <= 0) return; slow += ms; if (cnt < 50) return; const a = slow / cnt; slow = cnt = 0; if (cap || a <= 21) return; if (was0 && a > 30 && a < 36 && a > was0 * .92) { cap = true; if (cut) { shadows(true); keep("gq3", [Q, Date.now(), 1]); } return; } was0 = a; if (shd) { cut = 1; shadows(false); keep("gq3", [Q, Date.now(), 0]); cnt = -40; } else if (Q > 0 && pr <= 1.2) { cut = 0; lowQ(Q - 1); keep("gq3", [Q, Date.now(), 0]); useSky(MG[S.k].th); cnt = -40; } else if (pr > .8) { cut = 0; pr = Math.max(.8, pr * .82); ren.setPixelRatio(pr); size(); } }
+let errs = 0, chkAt = 0;
 function loop(now) {
-  raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - lt) / 1000 || .016); if (S && S.phase === "play" && T3) pace(now - lt); lt = now; sendInput(now);
+  raf = requestAnimationFrame(loop); try { draw(now); if (errs) errs -= .02; } catch (e) { if (++errs > 4) { errs = 0; fail(e); } }
+  if (now - chkAt > 700 && T3 && S && !FLAT) { chkAt = now; if (built && (S.phase === "play" || S.phase === "intro") && (chars.length !== S.players.length || chars.some(c => c.g.parent !== root || root.parent !== scene || c.x !== c.x || c.y !== c.y || c.z !== c.z))) { built = ""; world(S); } if (ren.getContext().isContextLost()) { if (!lostGl) lostGl = now; else if (now - lostGl > 2500) { lostGl = 0; newRen(); } } else lostGl = 0; }
+}
+let lostGl = 0;
+function newRen() { const a = $("cv3"), b = a.cloneNode(false); a.replaceWith(b); try { ren.dispose(); } catch (e) {} Object.values(skyC).forEach(k => { k.env = null; }); mkRen(T3); shadows(shd); size(); if (S && MG[S.k]) useSky(MG[S.k].th); }
+function mkRen(t) { const c = $("cv3"); ren = new t.WebGLRenderer({canvas: c, antialias: true, powerPreference: "high-performance"}); ren.setPixelRatio(pr = pr || Math.min(1.75, devicePixelRatio || 1)); ren.toneMapping = t.ACESFilmicToneMapping; ren.toneMappingExposure = 1.08; c.addEventListener("webglcontextrestored", () => setTimeout(() => { Object.values(skyC).forEach(k => { k.env = null; }); if (S && MG[S.k]) useSky(MG[S.k].th); }, 50)); }
+function draw(now) {
+  const dt = Math.min(.05, (now - lt) / 1000 || .016); if (S && S.phase === "play" && T3) pace(now - lt); lt = now; sendInput(now);
   if (isHost && W) {
     if (S.phase === "play") { acc += dt; while (acc > 1 / 60 && G.phase === "play") { acc -= 1 / 60; step(1 / 60); } }
     if (now - net > 48) { net = now; const f = frameData(); conns.forEach((id, c) => { const q = c.dataChannel; if (c.open && !(q && q.bufferedAmount > 30000)) c.send({f}); }); take(f); }
@@ -652,7 +712,7 @@ function loop(now) {
     const v = Math.min(1.2, hyp(c.x - ox, c.z - oz) / dt / SP), gr = fl & 32, vis = !dead; c.g.visible = c.sh.visible = c.tag.visible = vis; c.ring.visible = vis && !pod; if (!vis) { if (c.ar) c.ar.visible = false; return shade(c, i, false); }
     const mg = pod ? {} : MG[S.k], rd = mg.ride ? 1.55 : mg.car ? .1 : 0, dv = fl & 64, seat = mg.car || S.k === "chairs" && F.x === "r" && F.o.some(o => hyp(o[1] - c.x, o[3] - c.z) < .4); c.g.position.set(c.x, c.y + rd, c.z); if (c.nq) c.g.quaternion.slerp(c.q, e); else { c.nq = 1; c.g.quaternion.copy(c.q); } const sx = c.x - ox, sz = c.z - oz; if (S.phase === "play" && hyp(sx, sz) / dt > 9) streak(c.x - sx, c.y + 1.2, c.z - sz, sx, 0, sz, .05, "#ffffff", 2); c.v += (v - c.v) * Math.min(1, dt * 14); c.run += dt * (3.5 + c.v * 9); c.pa += ((fl & 16 ? 1 : 0) - c.pa) * Math.min(1, dt * 20); if (c.ar) { c.ar.visible = !pod; c.ar.position.set(c.x, c.y + (fl & 8 ? 6.3 : 4.3 + (S.k && MG[S.k] && !pod ? (MG[S.k].top || 0) + (MG[S.k].ride ? 1.9 : 0) : 0)) + Math.sin(now / 200) * .15, c.z); c.ar.rotation.y = now / 500; }
     const frozen = S.k === "statue" && c.v < .04 && F.x === "r"; if (!frozen || !c.H.a) setPose(c.H, gait(c, c.v, now, i, {air: !gr && !pod, push: c.pa, stun: fl & 4, bomb: fl & 8, ride: rd > 0, sit: seat, dive: dv, tug: mg.tug ? 1 + Math.sin(now / 130 + i * .3) * .25 : 0, win: pod && i < 3, clap: pod && i >= 3}), 1 - Math.exp(-dt * 20)); if (c.g.cape) c.g.cape.rotation.x = .12 + Math.min(1, c.v) * .75 + Math.sin(now / 130 + i) * .07 * (1 + c.v); c.b.position.y = pod && i < 3 ? Math.abs(Math.sin(now / 210 + i)) * .3 : 0;
-    const g = S.k && !pod && MG[S.k].f === "c" && hyp(c.x, c.z) > F.R + .25 || c.y < -.3 ? 0 : 1; c.sh.visible = !!g && !pod; c.ring.visible = c.ring.visible && !!g; c.sh.position.set(c.x, .03, c.z); const k = Math.max(.3, .62 - c.y * .1); c.sh.scale.set(k * 1.7, k * 1.7, 1); c.ring.position.set(c.x, .04, c.z); c.tag.position.set(c.x, c.y + (fl & 8 ? 5.2 : 3.2 + rd), c.z); c.bomb.visible = !!(fl & 8); if (fl & 8) { const z = 1 + Math.sin(now / 70) * .09; c.bomb.scale.set(z, z, z); }
+    const g = S.k && !pod && MG[S.k].f === "c" && hyp(c.x, c.z) > F.R + .25 || c.y < -.3 ? 0 : 1; c.sh.visible = !!g && !pod; c.ring.visible = c.ring.visible && !!g; c.sh.position.set(c.x, .03, c.z); const k = Math.max(.3, .62 - c.y * .1); c.sh.scale.set(k * 1.7, k * 1.7, 1); c.ring.position.set(c.x, .04, c.z); { const z = 1 - chase.on * .38; c.tag.scale.set(3.6 * z, .9 * z, 1); } c.tag.position.set(c.x, c.y + (fl & 8 ? 5.2 : 3.2 + rd), c.z); c.bomb.visible = !!(fl & 8); if (fl & 8) { const z = 1 + Math.sin(now / 70) * .09; c.bomb.scale.set(z, z, z); }
     shade(c, i, true);
   });
   if (pane) paintGlass(F.q); if (plat && S.k === "spin") plat.rotation.y = -(plat.w = plat.w == null ? F.x : plat.w + (F.x - plat.w) * e);
@@ -662,10 +722,19 @@ function loop(now) {
     if (o[0] === "L" && Math.abs(g.r - gr0) / dt > 1.2) [-1, 1].forEach(q => { const w = g.r - gr0, R = 7.6 * q, X = Math.cos(g.r) * R, Z = Math.sin(g.r) * R; streak(X, .45, Z, -Math.sin(g.r) * R * w, 0, Math.cos(g.r) * R * w, .05, "#ffd9a0"); }); if (o[0] === "C") g.rotation.y = now / 400 + i; if (o[0] === "R") { g.children[1].position.y = 13 * (1 - g.r) + .4; g.children[1].rotation.x = now / 200; g.children[0].material.opacity = .2 + g.r * .5; } });
   if (plat && !pod) plat.scale.x = plat.scale.z = F.R + .25; if (tiles) paint(F.q, dt, now);
   effects(dt);
-  const race = !pod && MG[S.k].race, th = Math.tan(18 * Math.PI / 180), asp = cam.aspect; let D = pod ? Math.max(4.7 / (th * asp) + .5, 13) : race ? Math.max((RW + 1.6) / (th * asp) + 2, 22) : 0; const ft = pod || race ? null : frame(MG[S.k].f === "c" ? "c" : "w"); if (ft) D = ft.D; const me = S.players.findIndex(p => p.id === myId), mine2 = me >= 0 && !(F.p[me][4] & 1) ? chars[me] : null, nr = ft && near && mine2 && S.phase === "play" ? 1 : 0, zm = nr && MG[S.k].f === "c" ? .2 : .36;
+  const race = !pod && MG[S.k].race, th = Math.tan(18 * Math.PI / 180), asp = cam.aspect; let D = pod ? Math.max(4.7 / (th * asp) + .5, 13) : race ? Math.max((RW + 1.6) / (th * asp) + 2, 22) : 0; const ft = pod || race ? null : frame(MG[S.k].f === "c" ? "c" : "w"); if (ft) D = ft.D; const me = S.players.findIndex(p => p.id === myId), mine2 = me >= 0 && !(F.p[me][4] & 1) ? chars[me] : null, nr = ft && near && mine2 && S.phase === "play" ? 1 : 0, zm = nr && MG[S.k].f === "c" ? .06 : .16;
   // الكاميرا القريبة تتبعك، وترجع بعيدة لما تطلع حتى تشوف الكل
-  camN += (nr - camN) * Math.min(1, dt * 2.6); if (ft) { camZm += (zm - camZm) * .1; D *= 1 - camZm * camN; if (MG[S.k].tug) camX = camY = 0; else if (mine2) { camX += (cl(mine2.x, -HX, HX) * .62 - camX) * Math.min(1, dt * 5); camY += (cl(mine2.z, -HZ, HZ) * (MG[S.k].f === "c" ? .55 : .74) + 1.2 - camY) * Math.min(1, dt * 5); } } else if (race) D *= near ? .84 : 1; const cX = ft ? camX * camN : 0, cZ = ft ? (camY - ft.z) * camN : 0; let z = 0; if (race) { const l = F.p.filter(p => !(p[4] & 3)).sort((a, b) => a[2] - b[2]); const t = me >= 0 && !(F.p[me][4] & 3) ? chars[me].z : l[0] ? l[0][2] : -MG_LEN(); z = Math.max(t, -MG_LEN()) - 3; } camZ += (z - camZ) * Math.min(1, dt * 5);
+  camN += (nr - camN) * Math.min(1, dt * 2.6); if (ft) { camZm += (zm - camZm) * .1; D *= 1 - camZm * camN; if (MG[S.k].tug) camX = camY = 0; else if (mine2) { camX += (cl(mine2.x, -HX, HX) * .62 - camX) * Math.min(1, dt * 5); camY += (cl(mine2.z, -HZ, HZ) * (MG[S.k].f === "c" ? .55 : .74) + 1.2 - camY) * Math.min(1, dt * 5); } } else if (race) D *= near ? 1 : 1.18; const cX = ft ? camX * camN : 0, cZ = ft ? (camY - ft.z) * camN : 0; let z = 0; if (race) { const l = F.p.filter(p => !(p[4] & 3)).sort((a, b) => a[2] - b[2]); const t = me >= 0 && !(F.p[me][4] & 3) ? chars[me].z : l[0] ? l[0][2] : -MG_LEN(); z = Math.max(t, -MG_LEN()) - 3; } camZ += (z - camZ) * Math.min(1, dt * 5);
   const tilt = race ? .74 : pod ? .2 : ft.t, port = asp < 1 ? 1 : 0; shake = Math.max(0, shake - dt); const sx = shake ? rnd(-shake, shake) * .5 : 0; cam.position.set(sx + cX, Math.sin(tilt) * D, camZ + cZ + Math.cos(tilt) * D + (ft ? ft.z : port * (pod ? 1.4 : 2))); cam.lookAt(sx + cX, pod ? .9 - port * 1.2 : 0, camZ + cZ + (ft ? ft.z : port * (pod ? 0 : 2)));
+  // إصبعك على يمين الشاشة يلف الكاميرا، و«كاميرا خلفك» تمشي وراك
+  const third = cmode === 2 && mine2 && !pod && !MG[S.k].tug && S.phase === "play"; yaw += (yawD - yaw) * Math.min(1, dt * 14);
+  if (third) {
+    const p = F.p[me], back = p[3] + Math.PI; if (chase.set || !chase.on) { if (!chase.on) { chase.x = mine2.x; chase.y = mine2.y; chase.z = mine2.z; } chase.set = 0; if (!chase.on || race) yaw = yawD = race ? 0 : Math.atan2(mine2.x, mine2.z); }
+    if (!look && now - lookAt > 1500 && mine2.v > .5) { let d = (back - yawD) % 6.2832; if (d > Math.PI) d -= 6.2832; if (d < -Math.PI) d += 6.2832; if (Math.abs(d) < 2.2) yawD += d * Math.min(1, dt * .7); }
+    const k = Math.min(1, dt * 9); chase.x += (mine2.x - chase.x) * k; chase.y += (Math.max(-1, mine2.y) * .5 - chase.y) * k; chase.z += (mine2.z - chase.z) * k; chase.on += (1 - chase.on) * Math.min(1, dt * 4); if (chase.on < .02) chase.on = .02;
+  } else chase.on = chase.on > .02 ? chase.on * (1 - Math.min(1, dt * 5)) : 0;
+  if (!pod && Math.abs(yaw) > .001 && !third) { const X = sx + cX, Z = camZ + cZ + (ft ? ft.z : port * 2), a = cam.position.x - X, b = cam.position.z - Z, c = Math.cos(yaw), q = Math.sin(yaw); cam.position.x = X + a * c + b * q; cam.position.z = Z - a * q + b * c; cam.lookAt(X, 0, Z); }
+  if (chase.on > 0 && !pod) { const q = IK.cq || (IK.cq = new T3.Quaternion()), p = IK.cp || (IK.cp = new T3.Vector3()), D2 = asp < 1 ? 27 : 19, k = chase.on * chase.on * (3 - 2 * chase.on); q.copy(cam.quaternion); p.copy(cam.position); cam.position.set(chase.x + Math.sin(yaw) * D2 * .88 + sx, chase.y + 1.4 + D2 * .47, chase.z + Math.cos(yaw) * D2 * .88); cam.lookAt(chase.x + sx, chase.y + (asp < 1 ? .4 : 1.4), chase.z); q.slerp(cam.quaternion, k); p.lerp(cam.position, k); cam.quaternion.copy(q); cam.position.copy(p); }
   if (shd) { const q = Math.round(camZ); sun.position.set(-7, 15, q + 6); sun.target.position.set(0, 0, q - (race ? 5 : 0)); }
   // لقطة افتتاحية: الكاميرا تنزل من السماء والمنظر إلى الساحة بدوران ناعم
   if (S.phase === "intro" && introAt) { const t = cl((now - introAt - 900) / 2900, 0, 1), k = t * t * (3 - 2 * t); if (t < 1) { const q = IK.cq || (IK.cq = new T3.Quaternion()), p = IK.cp || (IK.cp = new T3.Vector3()); q.copy(cam.quaternion); p.copy(cam.position); cam.position.set(race ? 0 : -6, race ? 6 : 5, race ? 17 : HZ + 7); cam.lookAt(0, race ? 5 : 4, -22); cam.quaternion.slerp(q, k); cam.position.lerp(p, k); } }
@@ -674,9 +743,9 @@ function loop(now) {
 const MG_LEN = () => MG[S.k].L || SLEN;
 let lock = null;
 function arena(on) { if ($("arena").hidden === !on) return; $("arena").hidden = !on; $("mute").hidden = on; document.body.style.overflow = on ? "hidden" : ""; if (on) { size(); lt = performance.now(); if (!raf) raf = requestAnimationFrame(loop); try { navigator.wakeLock.request("screen").then(l => lock = l).catch(() => {}); } catch (e) {} } else { if (raf) cancelAnimationFrame(raf); raf = 0; built = ""; if (lock) { lock.release().catch(() => {}); lock = null; } } }
-setInterval(() => { if (isHost && G.end && Date.now() >= G.end) { G.end = 0; if (G.phase === "intro") { acc = 0; phase("play"); } else if (G.phase === "res") round(); } }, 100);
+setInterval(() => { if (isHost && G.end && Date.now() >= G.end) { G.end = 0; if (G.phase === "intro") { acc = 0; P.forEach(p => { const q = players.find(q => q.id === p.id); if (!q || !q.on && !q.bot) { p.dead = true; p.at = 0; } }); phase("play"); } else if (G.phase === "res") round(); } }, 100);
 Kick.after = id => { const q = P.find(q => q.id === id); if (q) { if (MG[W.k]) out(q); } push(); Voice.sync(); };
-Exit.set(() => !!S && S.phase !== "end", () => solo ? "" : isHost ? "أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع" : "ستخرج من الغرفة، ويمكنك العودة بنفس الرابط");
+Exit.set(() => !!S && S.phase !== "end", () => solo ? "" : isHost ? "إذا خرجت، بيستلم الغرفة واحد من أصحابك وبيكمّلوا" : "ستخرج من الغرفة، ويمكنك العودة بنفس الرابط");
 home();
 // نجهّز الملفات بهدوء واللاعب يختار شخصيته، فتبدأ اللعبة أسرع
 if (FLAT) flatLoad(); else if (!(navigator.connection && navigator.connection.saveData)) setTimeout(() => { import("./party/three.js?v=17").catch(() => {}); HERO.slice(0, 8).forEach((_, i) => ["bin", "webp"].forEach(x => fetch(`party/c${i}.${x}?v=17`).catch(() => {}))); }, 500);
