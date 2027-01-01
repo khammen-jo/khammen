@@ -34,7 +34,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") addEventList
 const Kick = (() => {
   const bad = new Set(), devs = new Map(); let ask = "", dev = "";
   try { dev = localStorage.getItem("kh-dev"); if (!dev) localStorage.setItem("kh-dev", dev = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)); } catch (e) {}
-  const api = {dev, after: () => {},
+  const api = {dev, bad, after: () => {},
     btn: id => typeof isHost !== "undefined" && isHost && id !== myId && !(typeof pub !== "undefined" && pub) && players.some(p => p.id === id && p.on) ? `<button type="button" class="kick${ask === id ? " sure" : ""}" data-kick="${esc(id)}" aria-label="${ask === id ? "تأكيد الطرد" : "طرد"}">${ask === id ? "طرد؟" : "✕"}</button>` : "",
     refuse: (m, c) => { const id = String(m.id).slice(0, 30), d = String(m.dev || "").slice(0, 60); if (bad.has(id) || d && bad.has(d)) { c.send({kick: 1}); return true; } if (d) devs.set(id, d); return false; },
     got: m => {

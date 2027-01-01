@@ -18,7 +18,7 @@ function sync(m) { const t = now(), rtt = t - m.hb; if (!(rtt >= 0 && rtt < 5000
 // ====== الغرفة ======
 let rg = 0, heard = Date.now(), lostAt = 0, claiming = false, tries = 0, beatAt = Date.now(), joinG = 0, tryAt = 0; const roomId = g => GM.PRE + code + (g ? "-" + g : ""), saw = new Map();
 function host() {
-  msg("لحظة من فضلك..."); code = GM.code(); rg = 0; const p = peer = new Peer(GM.PRE + code); Voice.hook(p);
+  msg("لحظة من فضلك..."); code = window.HopCode && HopCode() || GM.code(); rg = 0; const p = peer = new Peer(GM.PRE + code); Voice.hook(p);
   p.on("open", () => { msg(""); if (isHost || p !== peer) return; isHost = true; G.phase = "lobby"; players = [mkP(myId, myName)]; push(); Voice.sync(); }); serve();
   p.on("error", e => { if (p !== peer || e.type === "peer-unavailable") return; if (e.type === "unavailable-id") { if (isHost) return rejoin(); p.destroy(); return host(); } msg("مشكلة في الاتصال: " + e.type); if (!isHost) V.querySelectorAll("button").forEach(b => { b.disabled = false; }); });
 }

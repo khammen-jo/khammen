@@ -269,7 +269,7 @@ function push() { const v = view(); conns.forEach((id, c) => { if (c.open) c.sen
 // ====== الغرفة ======
 function hostOn(p) { p.on("connection", c => { c.on("data", m => { if (p === peer) fromGuest(c, m); }); c.on("close", () => gone(c)); }); }
 function host() {
-  msg("لحظة من فضلك..."); const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; code = Array.from({length: 7}, () => one([...abc])).join("");
+  msg("لحظة من فضلك..."); const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; code = window.HopCode && HopCode() || Array.from({length: 7}, () => one([...abc])).join("");
   peer = new Peer(PRE + code); Voice.hook(peer);
   peer.on("open", () => { msg(""); if (isHost) return; isHost = true; players = [{id: myId, name: myName, on: true, star: 0, c: mine()}]; push(); Voice.sync(); });
   hostOn(peer);

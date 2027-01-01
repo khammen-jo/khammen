@@ -219,7 +219,7 @@ function soloEnd() {
 
 // ====== الغرفة ======
 function host() {
-  msg("لحظة من فضلك..."); const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; code = Array.from({length: 8}, () => one([...abc])).join("");
+  msg("لحظة من فضلك..."); const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; code = window.HopCode && HopCode() || Array.from({length: 8}, () => one([...abc])).join("");
   peer = new Peer(PRE + code); Voice.hook(peer);
   peer.on("open", () => { msg(""); if (isHost) return; isHost = true; players = [{id: myId, name: myName, on: true, c: 0}]; push(); Voice.sync(); });
   peer.on("connection", c => {

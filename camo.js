@@ -349,7 +349,7 @@ function clearFigs() { figs.forEach(f => f.free()); figs.clear(); spec = ""; spe
 
 // ====== الغرفة مع الأصحاب، والبحث عن لاعبين عشوائيين ======
 function host() {
-  msg("لحظة من فضلك..."); const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; code = Array.from({length: 9}, () => one([...abc])).join(""); peer = new Peer(PRE + code); Voice.hook(peer);
+  msg("لحظة من فضلك..."); const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; code = window.HopCode && HopCode() || Array.from({length: 9}, () => one([...abc])).join(""); peer = new Peer(PRE + code); Voice.hook(peer);
   peer.on("open", () => { msg(""); if (isHost) return; isHost = true; players = [{id: myId, name: myName, on: true, c: 0, pts: 0, add: 0}]; push(); Voice.sync(); }); serve();
   peer.on("error", e => { if (e.type === "unavailable-id" && !isHost) { peer.destroy(); return host(); } msg("مشكلة في الاتصال: " + e.type); if (!isHost) V.querySelectorAll("button").forEach(b => b.disabled = false); });
 }

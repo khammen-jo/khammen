@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="style.css?v=43">
 <link rel="stylesheet" href="classic.css?v=52">
 <script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script defer src="net.js?v=50"></script>
+<script defer src="net.js?v=54"></script>
 <style>
 .fst #ttl{display:none}.fst #app{padding-top:46px}#fq{padding:12px 14px}#fq .q{font-size:23px;margin:8px 0;min-height:33px}#fq .flag{line-height:1.1}
 #fh{min-height:24px;font-weight:700;color:#17706e}#fw{min-height:30px;font-weight:800;margin-top:6px}#ff{display:grid;grid-template-columns:1fr auto auto;gap:8px;grid-gap:8px;margin-top:6px}#ff input{margin:0;min-width:0}#ff button{margin:0 0 5px;width:auto;padding:0 18px}#ff #fg{padding:0 12px;background:#efe8d8;color:#17302f;--d:#cbbf9f;font-size:14px}
@@ -51,8 +51,8 @@
 <body>
 <div id="app"><h1 id="ttl">خمّن</h1><div id="view"></div><p id="msg" role="status"></p></div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="lang2.js?v=52"></script>
-<script src="ui.js?v=43"></script>
+<script src="lang2.js?v=54"></script>
+<script src="ui.js?v=54"></script>
 <script src="snd.js?v=37"></script>
 <script src="voice.js?v=51"></script>
 <script src="content.js?v=17"></script>
@@ -141,7 +141,7 @@ function home() {
 // ====== صاحب الغرفة ======
 function host() {
   msg("لحظة من فضلك..."); const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-  code = Array.from({length: 4}, () => one(abc)).join("");
+  code = window.HopCode && HopCode() || Array.from({length: 4}, () => one(abc)).join("");
   peer = new Peer(PRE + code); Voice.hook(peer);
   peer.on("open", () => { msg(""); if (isHost) return; isHost = true; players = [{id: myId, name: myName, score: 0, pts: 0, on: true}]; setInterval(tick, 300); push(); Voice.sync(); });
   peer.on("connection", accept);
@@ -644,5 +644,6 @@ Kick.after = id => { if (R && G.phase === "play" && (R.drawer === id || R.odd ==
 Exit.set(() => !!document.querySelector(".head") || S && S.phase !== "end" && !(solo && S.over), () => S && !solo && !pub ? isHost ? "أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع" : "ستخرج من الغرفة، ويمكنك العودة بنفس الرابط" : "");
 addEventListener("load", () => setTimeout(() => { const q = document.createElement("script"); q.src = "qrcode.js?v=8"; document.head.append(q); }, 1200));
 </script>
+<script src="hop.js?v=54"></script>
 </body>
 </html>

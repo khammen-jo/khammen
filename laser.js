@@ -123,7 +123,7 @@ function home() {
 // ====== الغرفة ======
 const who = id => players.find(p => p.id === id), fresh = (id, name) => ({id, name, on: true, pct: 0, hp: 100, k: 0, d: 0, inv: 0, dead: 0, hurt: 0, w: "b", sig: null, col: null});
 function host() {
-  msg("لحظة من فضلك..."); const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; code = Array.from({length: 6}, () => abc[Math.floor(Math.random() * abc.length)]).join("");
+  msg("لحظة من فضلك..."); const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; code = window.HopCode && HopCode() || Array.from({length: 6}, () => abc[Math.floor(Math.random() * abc.length)]).join("");
   peer = new Peer(PRE + code); Voice.hook(peer);
   peer.on("open", () => { msg(""); if (isHost) return; isHost = true; players = [fresh(myId, myName)]; players[0].pct = aiPct; setInterval(tick, 200); push(); Voice.sync(); });
   peer.on("connection", c => {

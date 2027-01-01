@@ -45,7 +45,7 @@ function push() { if (!isHost) return; const s = view(); conns.forEach((id, c) =
 // ====== الغرفة ======
 let rg = 0, heard = Date.now(), lostAt = 0, claiming = false, tries = 0, beatAt = Date.now(), joinG = 0, tryAt = 0; const roomId = g => PRE + code + (g ? "-" + g : ""), saw = new Map();
 function host() {
-  msg("لحظة من فضلك..."); code = "0" + Array.from({length: 5}, () => one([...ABC])).join(""); rg = 0; const p = peer = new Peer(PRE + code); Voice.hook(p);
+  msg("لحظة من فضلك..."); code = window.HopCode && HopCode() || "0" + Array.from({length: 5}, () => one([...ABC])).join(""); rg = 0; const p = peer = new Peer(PRE + code); Voice.hook(p);
   p.on("open", () => { msg(""); if (isHost || p !== peer) return; isHost = true; G.phase = "lobby"; players = [{id: myId, name: myName, on: true, tm: 0, q: myCue}]; push(); Voice.sync(); }); serve();
   p.on("error", e => { if (p !== peer || e.type === "peer-unavailable") return; if (e.type === "unavailable-id") { if (isHost) return rejoin(); p.destroy(); return host(); } msg("مشكلة في الاتصال: " + e.type); if (!isHost) V.querySelectorAll("button").forEach(b => { b.disabled = false; }); });
 }

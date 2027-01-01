@@ -69,7 +69,7 @@ function weak() { const e = $("net"); if (!e) return; const b = !isHost && playi
 
 // ====== الغرفة ======
 function host() {
-  msg("لحظة من فضلك..."); const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; code = Array.from({length: 10}, () => one([...abc])).join(""); peer = new Peer(PRE + code); Voice.hook(peer);
+  msg("لحظة من فضلك..."); const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; code = window.HopCode && HopCode() || Array.from({length: 10}, () => one([...abc])).join(""); peer = new Peer(PRE + code); Voice.hook(peer);
   peer.on("open", () => { msg(""); if (isHost) return; isHost = true; players = [{id: myId, name: myName, on: true, c: 0, l: look0(), wins: 0}]; push(); Voice.sync(); }); serve();
   peer.on("error", e => { if (e.type === "peer-unavailable") return; if (e.type === "unavailable-id" && isHost) return rejoin(); if (e.type === "unavailable-id" && !isHost) { peer.destroy(); return host(); } msg("مشكلة في الاتصال: " + e.type); if (!isHost) V.querySelectorAll("button").forEach(b => { b.disabled = false; }); });
 }
