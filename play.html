@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon/180.png">
 <meta name="apple-mobile-web-app-title" content="خمّن">
 <link rel="stylesheet" href="style.css?v=43">
-<link rel="stylesheet" href="classic.css?v=52">
+<link rel="stylesheet" href="classic.css?v=55">
 <script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script defer src="net.js?v=54"></script>
 <style>
@@ -56,7 +56,7 @@
 <script src="snd.js?v=37"></script>
 <script src="voice.js?v=51"></script>
 <script src="content.js?v=17"></script>
-<script src="games.js?v=52"></script>
+<script src="games.js?v=55"></script>
 <script src="data.js?v=17"></script>
 <script src="places.js?v=8"></script>
 <script src="quiz.js?v=18"></script>
@@ -64,10 +64,11 @@
 <script src="fastq.js?v=34"></script>
 <script src="bomb.js?v=52"></script>
 <script src="ten.js?v=49"></script>
-<script src="chain.js?v=52"></script>
+<script src="chain.js?v=55"></script>
 <script src="mafia.js?v=40"></script>
 <script src="cats.js?v=34"></script>
 <script src="classic.js?v=52"></script>
+<script src="letter.js?v=55"></script>
 <script>
 const $ = id => document.getElementById(id), V = $("view");
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -457,7 +458,7 @@ function fastView(s, me) {
   if (rev) { const f = s.players.filter(p => p.ms).sort((a, b) => a.ms - b.ms)[0]; $("ff").className = ""; if (isNew) $("g").value = ""; $("fw").innerHTML = `<div id="fa">${esc(C(r.w, r.kd))}${solo ? "" : `<small>${f ? `⚡ ${tr("الأسرع")}: ${esc(f.name)}، ${secs(f.ms)}` : tr("ما حدا عرفها 😅")}</small>`}</div>`; }
   if ($("list")) $("list").innerHTML = list(s);
 }
-setInterval(() => { const c = $("clock2"); if (c && S && ["fast", "cats", "bomb", "ten", "phone", "lie", "mafia", "ludo", "last", "code"].includes(S.game)) { const l = Math.max(0, Math.ceil((fastNx - Date.now()) / 1000)); c.textContent = l ? "▶ " + l : ""; if (S.phase === "ready" && l && l <= 3 && l !== c.l) { c.l = l; Snd.play("tick", l); } } }, 200);
+setInterval(() => { const c = $("clock2"); if (c && S && ["fast", "cats", "bomb", "ten", "phone", "lie", "mafia", "ludo", "last", "code", "letter"].includes(S.game)) { const l = Math.max(0, Math.ceil((fastNx - Date.now()) / 1000)); c.textContent = l ? "▶ " + l : ""; if (S.phase === "ready" && l && l <= 3 && l !== c.l) { c.l = l; Snd.play("tick", l); } } }, 200);
 const wait = t => `<p class="muted">${t}</p>`;
 function render(s) {
   S = s; endAt = Date.now() + s.left; const me = s.players.find(p => p.id === myId) || {}, g = GAMES[s.game], r = s.r, k = s.game;
@@ -644,6 +645,6 @@ Kick.after = id => { if (R && G.phase === "play" && (R.drawer === id || R.odd ==
 Exit.set(() => !!document.querySelector(".head") || S && S.phase !== "end" && !(solo && S.over), () => S && !solo && !pub ? isHost ? "أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع" : "ستخرج من الغرفة، ويمكنك العودة بنفس الرابط" : "");
 addEventListener("load", () => setTimeout(() => { const q = document.createElement("script"); q.src = "qrcode.js?v=8"; document.head.append(q); }, 1200));
 </script>
-<script src="hop.js?v=54"></script>
+<script src="hop.js?v=55"></script>
 </body>
 </html>
