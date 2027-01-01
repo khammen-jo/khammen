@@ -4,7 +4,7 @@ const Back = (() => {
   const KEY = "kh-last", LIFE = 108e5, page = location.pathname.split("/").pop() || "index.html", get = f => { try { return f(); } catch (e) { return undefined; } };
   const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return null; };
   const ss = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} return null; };
-  const PAGES = ["play", "price", "party", "camo", "hide", "laser", "brawl", "pool", "rail", "mb", "pr", "team", "cara"].map(p => p + ".html"), STAY = ["play.html", "price.html", "camo.html", "hide.html", "laser.html"];   // هذه غرفها تعيش عند صاحبها فقط
+  const PAGES = ["play", "price", "party", "camo", "hide", "laser", "brawl", "pool", "rail", "mb", "pr", "team", "cara", "race"].map(p => p + ".html"), STAY = ["play.html", "price.html", "camo.html", "hide.html", "laser.html"];   // هذه غرفها تعيش عند صاحبها فقط
   const ok = r => !!r && PAGES.includes(r.p) && /^[A-Z0-9]{4,10}$/.test(r.c) && typeof r.id === "string" && Date.now() - r.at < LIFE && Date.now() >= r.at - 6e4;
   const last = () => { const r = ls(KEY); return ok(r) ? r : null; }, L = (() => { const l = ls("kh-lang") || (navigator.language || "ar").slice(0, 2), i = ["ar", "en", "fr", "es", "tr"].indexOf(l); return i < 0 ? 1 : i; })();
   const W = {go: ["بنرجّعك للعبة...", "Taking you back to the game...", "On te ramène au jeu...", "Volviendo a la partida...", "Oyuna geri dönülüyor..."], ho: ["بنفتح غرفتك من جديد...", "Reopening your room...", "On rouvre ta salle...", "Reabriendo tu sala...", "Odan yeniden açılıyor..."], sl: ["نفس اسمك ونقاطك، ثواني بس", "Same name, same points", "Même nom, mêmes points", "Mismo nombre, mismos puntos", "Aynı isim, aynı puanlar"], x: ["إلغاء", "Cancel", "Annuler", "Cancelar", "Vazgeç"], no: ["الغرفة مش شغالة هلأ. جرّب «ادخل» بعد شوي", "The room isn't open right now. Try Join again soon", "La salle n'est pas ouverte. Réessaie bientôt", "La sala no está abierta. Intenta de nuevo pronto", "Oda şu an açık değil. Birazdan tekrar dene"], re: ["رجعت غرفتك! بنكمّل أول ما يرجعوا", "Your room is back! We continue when everyone returns", "Ta salle est de retour ! On reprend dès leur retour", "¡Tu sala volvió! Seguimos cuando regresen", "Odan geri geldi! Herkes dönünce devam"], rl: ["رجعت غرفتك! اكبس ابدأ لما يرجعوا", "Your room is back! Press start when they return", "Ta salle est de retour ! Lance quand ils reviennent", "¡Tu sala volvió! Empieza cuando regresen", "Odan geri geldi! Dönünce başlat"]}, w = k => W[k][L];
@@ -13,7 +13,7 @@ const Back = (() => {
   // ====== قبل اللعبة: هل هذا لاعب راجع؟ ======
   const tab = ss("kh-tab") || Math.random().toString(36).slice(2); ss("kh-tab", tab);
   let old = [], want = "", rec = last(); const hash = () => location.hash.slice(1).toUpperCase(), hop = get(() => JSON.parse(ss("kh-hop"))), re = get(() => JSON.parse(ss("kh-rehost"))); ss("kh-rehost", null);
-  const home = r => r.p + (r.p === "play.html" ? "?g=" + r.k : r.k === "surv" ? "?m=surv" : "");
+  const home = r => r.p + (r.p === "play.html" ? "?g=" + r.k : r.k === "surv" ? "?m=surv" : r.p === "race.html" ? "?g=" + r.k : "");
   if (hop && hop.p === page) old = (Array.isArray(hop.old) ? hop.old : []).map(i => String(i).split("-")[2]).filter(Boolean);
   else if (re && re.p === page && ok(re)) { rec = re; old = re.old || []; want = "host"; ss("id", re.id); }
   else if (rec && !ss("auto")) {
@@ -28,7 +28,7 @@ const Back = (() => {
   }
 
   // ====== أثناء اللعب: نتذكر الغرفة كل ثانية ======
-  const inRoom = () => get(() => S) && get(() => peer && !peer.destroyed) && !get(() => solo) && !get(() => pub) && /^[A-Z0-9]{4,10}$/.test(get(() => code) || ""), key = () => page === "play.html" ? get(() => gid || S.game) : page === "party.html" ? get(() => (isHost ? G.mode === "surv" : S.sv)) ? "surv" : "haysa" : page.replace(".html", "");
+  const inRoom = () => get(() => S) && get(() => peer && !peer.destroyed) && !get(() => solo) && !get(() => pub) && /^[A-Z0-9]{4,10}$/.test(get(() => code) || ""), key = () => page === "play.html" ? get(() => gid || S.game) : page === "party.html" ? get(() => (isHost ? G.mode === "surv" : S.sv)) ? "surv" : "haysa" : page === "race.html" ? get(() => G.mode) : page.replace(".html", "");
   function note(up) {
     if (!inRoom()) return; const k = key(), g = get(() => Hop.L.find(x => x[0] === k)) || [], h = get(() => isHost) === true, c = get(() => code);
     if (get(() => Hop.leaving)) return; ls(KEY, {p: page, k, c, g: get(() => S.g) || 0, id: get(() => myId), n: get(() => myName) || "", h, o: get(() => S.players.filter(p => p.on && !p.bot && p.id !== myId).length) || 0, i: g[3] || "🎮", t: g[6] ? g[6][L] || g[6][0] : "", old: [...new Set(old)].filter(x => x !== c).slice(-6), at: Date.now(), tab, up}); ss("kh-in", c);

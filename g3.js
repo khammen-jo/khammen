@@ -41,7 +41,7 @@ const G3 = (() => {
   }
   function size(w, h) { W = w; HH = h; if (!ren) return; ren.setPixelRatio(pr); ren.setSize(w, h, false); cam.aspect = w / h; cam.fov = w > h ? 50 : 64; cam.updateProjectionMatrix(); }
   let pv; const project = (x, y, z) => { pv = pv || new T.Vector3(); pv.set(x, y, z).project(cam); return [(pv.x + 1) / 2 * W, (1 - pv.y) / 2 * HH, pv.z < 1]; };
-  const A = {load, init, mat, basic, mesh, box, cyl, ball, group, geo, bake, bakeGeo, vmat, sky, fresh, hero, pose, puff, ring, rig, rgo: () => { rg.p = null; }, render, size, project, get Q() { return Q; }, get info() { return ren && ren.info.render; }, get mem() { return ren && ren.info.memory; }, drop: h => { sc.remove(h.g); h.g.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); h.ring.material.dispose(); }}; return A;
+  const A = {load, init, mat, basic, mesh, box, cyl, ball, group, geo, bake, bakeGeo, vmat, sky, fresh, hero, pose, puff, ring, rig, rgo: () => { rg.p = null; }, render, size, project, get ren() { return ren; }, get Q() { return Q; }, get info() { return ren && ren.info.render; }, get mem() { return ren && ren.info.memory; }, drop: h => { sc.remove(h.g); h.g.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); h.ring.material.dispose(); }}; return A;
 })();
 
 // ====== عصا وأزرار وكاميرا بالسحب ======

@@ -4,6 +4,9 @@ const Hop = (() => {
   // المفتاح، الصفحة، الإعداد، الرمز، أكثر عدد، أقل عدد، الأسماء (بدون ترجمة = للعربية فقط)
   const L = [
     ["haysa","party.html","","🎉",12,2,["هيصة","Haysa","Haysa","Haysa","Haysa"]],
+    ["lap","race.html","g=lap","🏎️",12,2,["حلبة السباق","Grand Circuit","Grand Circuit","Gran Circuito","Büyük Pist"]],
+    ["kart","race.html","g=kart","💥",12,2,["معركة السيارات","Car Battle","Bataille de voitures","Batalla de autos","Araba Savaşı"]],
+    ["high","race.html","g=high","🛣️",12,2,["الخط السريع","Highway Rush","Autoroute Folle","Autopista Veloz","Otoban Koşusu"]],
     ["mb","mb.html","","🏁",16,2,["مطبّات","Bump Run","Course folle","Carrera Loca","Engelli Koşu"]],
     ["pr","pr.html","","🪑",12,2,["تخفّى","Blend In","Fondu Décor","Camuflados","Kılık Değiştir"]],
     ["cara","cara.html","","🐫",10,2,["القافلة","Caravan Clash","La Caravane","La Caravana","Kervan Savaşı"]],
@@ -39,7 +42,7 @@ const Hop = (() => {
     ["hilo","play.html","g=hilo","⚖️",20,2,["أعلى ولا أقل؟","Higher or Lower?","Plus ou moins ?","¿Mayor o menor?","Yüksek mi Düşük mü?"]]
   ];
   const ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"), rnd = (a, n) => Array.from({length: n}, () => a[Math.floor(Math.random() * a.length)]).join("");
-  const P = {"play.html": [/^[A-Z2-9]{4}$/, () => rnd(ABC, 4), "khammen-g-"], "price.html": [/^[A-Z2-9]{5}$/, () => rnd(ABC, 5), "khammen-jo-"], "laser.html": [/^[A-Z2-9]{6}$/, () => rnd(ABC, 6), "khammen-l-"], "party.html": [/^[A-Z2-9]{7}$/, () => rnd(ABC, 7), "khammen-b-"], "hide.html": [/^[A-Z2-9]{8}$/, () => rnd(ABC, 8), "khammen-h-"], "camo.html": [/^[A-Z2-9]{9}$/, () => rnd(ABC, 9), "khammen-c-"], "brawl.html": [/^[A-Z2-9]{10}$/, () => rnd(ABC, 10), "khammen-z2-"], "pool.html": [/^0[A-Z2-9]{5}$/, () => "0" + rnd(ABC, 5), "khammen-p9-"], "rail.html": [/^1[A-Z2-9]{5}$/, () => "1" + rnd(ABC, 5), "khammen-r1-"], "mb.html": [/^L1[A-Z2-9]{4}$/, () => "L1" + rnd(ABC, 4), "khammen-m1-"], "pr.html": [/^L0[A-Z2-9]{4}$/, () => "L0" + rnd(ABC, 4), "khammen-q1-"], "team.html": [/^L[2-9][A-Z2-9]{4}$/, () => "L" + rnd("23456789", 1) + rnd(ABC, 4), "khammen-t1-"], "cara.html": [/^L[A-Z][A-Z2-9]{4}$/, () => "L" + rnd("ABCDEFGHJKMNPQRSTUVWXYZ", 1) + rnd(ABC, 4), "khammen-c1-"]};
+  const P = {"play.html": [/^[A-Z2-9]{4}$/, () => rnd(ABC, 4), "khammen-g-"], "price.html": [/^[A-Z2-9]{5}$/, () => rnd(ABC, 5), "khammen-jo-"], "laser.html": [/^[A-Z2-9]{6}$/, () => rnd(ABC, 6), "khammen-l-"], "party.html": [/^[A-Z2-9]{7}$/, () => rnd(ABC, 7), "khammen-b-"], "hide.html": [/^[A-Z2-9]{8}$/, () => rnd(ABC, 8), "khammen-h-"], "camo.html": [/^[A-Z2-9]{9}$/, () => rnd(ABC, 9), "khammen-c-"], "brawl.html": [/^[A-Z2-9]{10}$/, () => rnd(ABC, 10), "khammen-z2-"], "pool.html": [/^0[A-Z2-9]{5}$/, () => "0" + rnd(ABC, 5), "khammen-p9-"], "rail.html": [/^1[A-Z2-9]{5}$/, () => "1" + rnd(ABC, 5), "khammen-r1-"], "mb.html": [/^L1[A-Z2-9]{4}$/, () => "L1" + rnd(ABC, 4), "khammen-m1-"], "pr.html": [/^L0[A-Z2-9]{4}$/, () => "L0" + rnd(ABC, 4), "khammen-q1-"], "race.html": [/^11[A-Z2-9]{4}$/, () => "11" + rnd(ABC, 4), "khammen-k1-"], "team.html": [/^L[2-9][A-Z2-9]{4}$/, () => "L" + rnd("23456789", 1) + rnd(ABC, 4), "khammen-t1-"], "cara.html": [/^L[A-Z][A-Z2-9]{4}$/, () => "L" + rnd("ABCDEFGHJKMNPQRSTUVWXYZ", 1) + rnd(ABC, 4), "khammen-c1-"]};
   const page = location.pathname.split("/").pop() || "index.html", get = f => { try { return f(); } catch (e) { return undefined; } };
   let G0 = "ar"; try { G0 = JSON.parse(localStorage.getItem("kh-lang")) || (navigator.language || "ar").slice(0, 2); } catch (e) {} const li = Math.max(0, ["ar", "en", "fr", "es", "tr"].indexOf(G0)), lang = ["ar", "en", "fr", "es", "tr"].includes(G0) ? li : 1;
   const W = {btn: ["🎮 بدّل اللعبة، نفس الغرفة", "🎮 Change game, same room", "🎮 Changer de jeu, même salle", "🎮 Cambiar juego, misma sala", "🎮 Oyunu değiştir, aynı oda"], t: ["اختر أي لعبة", "Pick any game", "Choisis un jeu", "Elige un juego", "Bir oyun seç"], s: ["كل اللي بالغرفة بينتقلوا معك لحالهم", "Everyone in the room moves with you", "Toute la salle te suit", "Toda la sala va contigo", "Odadaki herkes seninle gelir"], x: ["إغلاق", "Close", "Fermer", "Cerrar", "Kapat"], go: ["ننتقل إلى", "Moving to", "On passe à", "Vamos a", "Geçiliyor:"], w: ["ننتظر صاحب الغرفة...", "Waiting for the host...", "On attend l'hôte...", "Esperando al anfitrión...", "Oda sahibi bekleniyor..."], f: ["ما قدرنا ننقلك لحالك. اكبس «ادخل»، أو اطلب الرابط من صاحب الغرفة", "Couldn't move you automatically. Tap Join, or ask the host for the link", "Transfert impossible. Touche Entrer ou demande le lien", "No pudimos moverte. Toca Entrar o pide el enlace", "Otomatik geçilemedi. Gir'e dokun ya da bağlantıyı iste"], m: ["لحد", "up to", "max", "máx.", "en çok"]}, w = k => W[k][lang];
@@ -56,6 +59,7 @@ const Hop = (() => {
   function to(k) {
     const g = L.find(g => g[0] === k), sh = $("hops"); if (!g || leaving || !host1()) return; if (sh) sh.remove();
     if (g[1] === "play.html" && page === "play.html") { const s = nowS(); if (s && s.phase === "end" && $("lob")) $("lob").click(); gid = k; push(); return; }   // نفس الصفحة: تبديل فوري
+    if (g[1] === "race.html" && page === "race.html") { const s = nowS(); G.mode = k; if (s && s.phase === "end" && $("lob")) $("lob").click(); else push(); return; }
     const me = peer.id, h = {p: g[1], c: P[g[1]][1](), k}; h.id = P[g[1]][2] + h.c; h.old = [...new Set([...old, me])]; if (h.old.length > 6) h.old.splice(1, h.old.length - 6);
     const bad = get(() => [...Kick.bad]) || []; conns.forEach((_, c) => { try { if (c.open) c.send({hop: h}); } catch (e) {} });
     ss("kh-hop", {...h, role: "h", name: get(() => myName) || "", mic: micOn(), n: count(), bad, at: Date.now()}); cover(k); free();
@@ -73,7 +77,7 @@ const Hop = (() => {
         q.on("connection", c => { c.on("data", m => { if (!m || m.t !== "join" && m.t !== "p" && m.t !== "ping") return; if (m.t === "join" && get(() => Kick.bad.has(String(m.id)) || m.dev && Kick.bad.has(String(m.dev)))) return c.send({kick: 1}); c.send({hop: here()}); setTimeout(() => c.close(), 2500); }); });
         q.on("disconnected", () => setTimeout(() => { if (!dead && !q.destroyed && q.disconnected) q.reconnect(); }, 1500)); q.on("error", e => { if (q === p && e.type === "unavailable-id" && !dead) { q.destroy(); if (++n < 12) setTimeout(open, 2500); } }); }; open(); });
   }
-  const here = () => ({p: page, c: get(() => code), id: peer.id, k: kNow(), old}), kNow = () => page === "play.html" ? get(() => gid) : page === "party.html" ? get(() => G.mode === "surv") ? "surv" : "haysa" : (L.find(g => g[1] === page) || [""])[0];
+  const here = () => ({p: page, c: get(() => code), id: peer.id, k: kNow(), old}), kNow = () => page === "play.html" ? get(() => gid) : page === "party.html" ? get(() => G.mode === "surv") ? "surv" : "haysa" : page === "race.html" ? get(() => G.mode) : (L.find(g => g[1] === page) || [""])[0];
 
   // ====== الوصول إلى اللعبة الجديدة ======
   function fill(nm) { const e = $("name"); if (e) e.value = nm || e.value || "؟"; }
