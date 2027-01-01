@@ -93,7 +93,7 @@ const Bomb = (() => {
   }
   // أفعال اللاعبين: جواب، اعتراض، تبديل فريق، نقل لاعب، توزيع عشوائي
   function act(id, t, v, r) {
-    const p = players.find(p => p.id === id); if (!p || !TG(gid)) return;
+    const p = players.find(p => p.id === id); if (!p || !TM(gid)) return;
     if (G.phase === "lobby") { if (t === "tm" && (v === 0 || v === 1)) p.tm = v; else if (id === myId && t === "mv") { const q = players.find(q => q.id === v); if (q) q.tm = 1 - q.tm; } else if (id === myId && t === "mix") mix(players.filter(q => q.on)).forEach((q, i) => { q.tm = i % 2; }); return push(); }
     if (gid === "ten") return Ten.act(id, t, v, r); if (G.phase !== "play" || r !== G.round) return;
     if (t === "a") {
@@ -149,4 +149,4 @@ const Bomb = (() => {
   return {send, roster, begin, act, tick, view, teams, screen, no, over, find, open, words};
 })();
 // ألعاب الفريقين
-const TG = k => k === "bomb" ? Bomb : k === "ten" ? Ten : null;
+const TG = k => k === "bomb" ? Bomb : k === "ten" ? Ten : null, TM = k => !!TG(k) || k === "code";

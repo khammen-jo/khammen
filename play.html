@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="icon/180.png">
 <meta name="apple-mobile-web-app-title" content="خمّن">
 <link rel="stylesheet" href="style.css?v=43">
+<link rel="stylesheet" href="classic.css?v=52">
 <script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script defer src="net.js?v=50"></script>
 <style>
@@ -50,22 +51,23 @@
 <body>
 <div id="app"><h1 id="ttl">خمّن</h1><div id="view"></div><p id="msg" role="status"></p></div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="lang2.js?v=48"></script>
+<script src="lang2.js?v=52"></script>
 <script src="ui.js?v=43"></script>
 <script src="snd.js?v=37"></script>
 <script src="voice.js?v=51"></script>
 <script src="content.js?v=17"></script>
-<script src="games.js?v=40"></script>
+<script src="games.js?v=52"></script>
 <script src="data.js?v=17"></script>
 <script src="places.js?v=8"></script>
 <script src="quiz.js?v=18"></script>
 <script src="lex.js?v=17"></script>
 <script src="fastq.js?v=34"></script>
-<script src="bomb.js?v=37"></script>
+<script src="bomb.js?v=52"></script>
 <script src="ten.js?v=49"></script>
-<script src="chain.js?v=49"></script>
+<script src="chain.js?v=52"></script>
 <script src="mafia.js?v=40"></script>
 <script src="cats.js?v=34"></script>
+<script src="classic.js?v=52"></script>
 <script>
 const $ = id => document.getElementById(id), V = $("view");
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -92,14 +94,14 @@ let strokes = [], lastKey = "", lastPh = "", lastT = 0, lastDone = 0;
 
 // ====== إعدادات الجولة: عدد الأسئلة والوقت، محفوظة لكل لعبة ======
 const NR = [3, 5, 8, 10, 15, 20, 30, 50], NS = [10, 15, 20, 30, 45, 60, 75, 90, 120, 180];
-const cfg = k => { const c = load("cfg-" + k) || {}, g = GAMES[k] || {}; return {r: NR.includes(c.r) ? c.r : g.rounds || 0, s: g.secs ? NS.includes(c.s) ? c.s : g.secs : 0}; };
+const cfg = k => { const c = load("cfg-" + k) || {}, g = GAMES[k] || {}; return {r: (g.nr || NR).includes(c.r) ? c.r : g.rounds || 0, s: g.secs ? NS.includes(c.s) ? c.s : g.secs : 0}; };
 function cfgUI(k, one) {
   if (GAMES[k].nocfg) return ""; const g = GAMES[k], c = cfg(k), opt = (l, v, u) => [...new Set([...l, v])].sort((a, b) => a - b).map(x => `<option value="${x}"${x === v ? " selected" : ""}>${x ? x + u : "تلقائي"}</option>`).join("");
-  const a = one && k === "hilo" || k === "mafia" ? "" : `<label>${["stop", "draw", "odd", "bomb", "ten"].includes(k) ? "عدد الجولات" : "عدد الأسئلة"}<select data-cf="r">${opt(k === "draw" || k === "cats" ? [0, ...NR] : NR, c.r, "")}</select></label>`, b = g.secs ? `<label>${k === "mafia" ? "وقت النقاش" : k === "bomb" ? "أطول فتيل" : k === "ten" ? "وقت الدور" : k === "stop" || k === "draw" ? "وقت الجولة" : "وقت السؤال"}<select data-cf="s">${opt(NS, c.s, " ث")}</select></label>` : "";
+  const a = one && k === "hilo" || k === "mafia" ? "" : `<label>${g.nl ? g.nl : ["stop", "draw", "odd", "bomb", "ten", "code"].includes(k) ? "عدد الجولات" : "عدد الأسئلة"}<select data-cf="r">${opt(g.nr || (k === "draw" || k === "cats" ? [0, ...NR] : NR), c.r, "")}</select></label>`, b = g.secs ? `<label>${g.sl ? g.sl : k === "mafia" ? "وقت النقاش" : k === "bomb" ? "أطول فتيل" : k === "ten" ? "وقت الدور" : k === "stop" || k === "draw" ? "وقت الجولة" : "وقت السؤال"}<select data-cf="s">${opt(NS, c.s, " ث")}</select></label>` : "";
   return `<div class="cfg">${a}${b}</div>`;
 }
 function cfgBind(k, f) { V.querySelectorAll("[data-cf]").forEach(x => x.onchange = () => { const c = load("cfg-" + k) || {}; c[x.dataset.cf] = +x.value; keep("cfg-" + k, c); if (f) f(); }); }
-const cfgTxt = c => c ? [c.r ? "الجولات: " + c.r : "", c.s ? (S && S.game === "mafia" ? "وقت النقاش: " : S && S.game === "bomb" ? "أطول فتيل: " : "الوقت: ") + c.s : ""].filter(Boolean).map(x => `<span>${x}</span>`).join(" ") : "";
+const cfgTxt = c => c ? [c.r ? (S && GAMES[S.game].nl ? GAMES[S.game].nl : "الجولات") + ": " + c.r : "", c.s ? (S && S.game === "mafia" ? "وقت النقاش: " : S && S.game === "bomb" ? "أطول فتيل: " : "الوقت: ") + c.s : ""].filter(Boolean).map(x => `<span>${x}</span>`).join(" ") : "";
 
 // ====== الصفحة الأولى لكل لعبة ======
 const how = g => `<ol class="how">${g.how.map(h => `<li>${h}</li>`).join("")}</ol>`;
@@ -121,7 +123,7 @@ function home() {
     if (g.solo) h += cfgUI(gid, true);
     if (g.solo) { const b = load("top-" + gid); h += `<button id="solo">العب وحدك</button>${b ? `<p class="muted center">أفضل نتيجة لك: ${b}</p>` : ""}`; }
     h += "</div>";
-    if (g.room) h += `<div class="card"><p class="sec">مع أصحابك</p><p class="muted center">كل واحد من هاتفه${g.min > 2 ? "، 3 لاعبين أو أكثر" : ""}</p>${nm}<button id="make"${g.solo ? ' class="alt"' : ""}>أنشئ غرفة</button></div>`;
+    if (g.room) h += `<div class="card"><p class="sec">مع أصحابك</p><p class="muted center">كل واحد من هاتفه${g.min > 2 ? `، ${g.min} لاعبين أو أكثر` : ""}</p>${nm}<button id="make"${g.solo ? ' class="alt"' : ""}>أنشئ غرفة</button></div>`;
   }
   V.innerHTML = h + back; if (g && !inv) cfgBind(gid); if (gid === "cats" && !inv) Cats.bind();
   const go = f => () => {
@@ -219,7 +221,7 @@ function fresh(k, list) { const x = pickNew(k, list, txt); R.id = k + ":" + txt(
 function letter() { const LETTERS = LN < 0 ? window.LETTERS_AR : [..."ABCDEFGHILMNOPRST"], u = seen.l = seen.l || new Set(); if (u.size >= LETTERS.length) u.clear(); let l; do l = one(LETTERS); while (u.has(l)); u.add(l); return l; }
 let waiting = false;
 function start() {
-  if (Bank.ready()) return begin(); if (waiting) return; waiting = true; msg("نجهّز أسئلة جديدة...");
+  if (Bank.ready() || GAMES[gid].fast) return begin(); if (waiting) return; waiting = true; msg("نجهّز أسئلة جديدة...");
   Promise.race([Bank.load(), new Promise(r => setTimeout(r, 6000))]).then(() => { waiting = false; if (isHost) { msg(""); begin(); } });
 }
 function begin() {
@@ -436,7 +438,7 @@ const crowd = s => { const n = s.players.filter(p => p.on).length; return n < 2 
 const secs = ms => (ms / 1000).toFixed(1) + " ث";
 // ====== أسرع واحد: خانة الكتابة تبقى نفسها بين الأسئلة حتى لا تُغلق لوحة المفاتيح ======
 let fastAt = 0, fastR = -1, fastNx = 0;
-function fastNo(j) { if (S && S.game === "lie") return Lie.no(); if (S && TG(S.game)) return Bomb.no(j); const f = $("ff"); if (!f || S.phase !== "play") return; f.className = ""; void f.offsetWidth; f.className = "bad"; $("fw").textContent = tr(j ? "قريب جداً! 🔥" : one(["لا 😅 جرّب مرة ثانية", "غلط، كمّل!", "مش هي!"])); buzz(35); $("g").select(); }
+function fastNo(j) { if (S && S.game === "lie") return Lie.no(); if (S && S.game === "code") return Code.no(j); if (S && TG(S.game)) return Bomb.no(j); const f = $("ff"); if (!f || S.phase !== "play") return; f.className = ""; void f.offsetWidth; f.className = "bad"; $("fw").textContent = tr(j ? "قريب جداً! 🔥" : one(["لا 😅 جرّب مرة ثانية", "غلط، كمّل!", "مش هي!"])); buzz(35); $("g").select(); }
 function fastView(s, me) {
   const r = s.r, rev = s.phase === "reveal", rdy = s.phase === "ready", play = s.phase === "play", ph = s.phase + s.round + "fast", isNew = ph !== lastPh;
   if (!$("fq")) {
@@ -455,14 +457,14 @@ function fastView(s, me) {
   if (rev) { const f = s.players.filter(p => p.ms).sort((a, b) => a.ms - b.ms)[0]; $("ff").className = ""; if (isNew) $("g").value = ""; $("fw").innerHTML = `<div id="fa">${esc(C(r.w, r.kd))}${solo ? "" : `<small>${f ? `⚡ ${tr("الأسرع")}: ${esc(f.name)}، ${secs(f.ms)}` : tr("ما حدا عرفها 😅")}</small>`}</div>`; }
   if ($("list")) $("list").innerHTML = list(s);
 }
-setInterval(() => { const c = $("clock2"); if (c && S && ["fast", "cats", "bomb", "ten", "phone", "lie", "mafia"].includes(S.game)) { const l = Math.max(0, Math.ceil((fastNx - Date.now()) / 1000)); c.textContent = l ? "▶ " + l : ""; if (S.phase === "ready" && l && l <= 3 && l !== c.l) { c.l = l; Snd.play("tick", l); } } }, 200);
+setInterval(() => { const c = $("clock2"); if (c && S && ["fast", "cats", "bomb", "ten", "phone", "lie", "mafia", "ludo", "last", "code"].includes(S.game)) { const l = Math.max(0, Math.ceil((fastNx - Date.now()) / 1000)); c.textContent = l ? "▶ " + l : ""; if (S.phase === "ready" && l && l <= 3 && l !== c.l) { c.l = l; Snd.play("tick", l); } } }, 200);
 const wait = t => `<p class="muted">${t}</p>`;
 function render(s) {
   S = s; endAt = Date.now() + s.left; const me = s.players.find(p => p.id === myId) || {}, g = GAMES[s.game], r = s.r, k = s.game;
   Snd.mood(s.phase === "play" && (s.timed || s.game === "bomb") ? "guess" : s.phase === "vote" ? "reveal" : s.phase === "play" ? "lobby" : s.phase, s.left / 1000 || 99);
   const dn = s.players.filter(p => p.done).length; if (dn > lastDone && (s.phase === "play" || s.phase === "vote")) Snd.play("guess", dn); lastDone = dn;
   if (r && r.id) Seen.add(r.id); if (k === "fast" && r && r.in) return fastView(s, me); if (TG(k) && r) return TG(k).screen(s); if (s.ch) return Mod.get(k).screen(s); document.body.classList.remove("fst", "tnb", "kb"); const ph = s.phase + s.round + k, key = ph + (me.done ? 1 : 0) + (r && r.in ? 1 : 0);
-  if (key === lastKey && $("list")) { $("list").innerHTML = list(s); if ($("cfv")) $("cfv").innerHTML = cfgTxt(s.cf); if (TG(k)) Bomb.teams(s); if ($("csv") && s.cs) $("csv").innerHTML = s.cs.map(c => Cats.card(c, 1, "div")).join(""); if ($("alone")) $("alone").textContent = crowd(s); if ($("feed")) $("feed").innerHTML = feed(r); if (k === "stop" && s.phase === "reveal") table(r); return; }
+  if (key === lastKey && $("list")) { $("list").innerHTML = list(s); if ($("cfv")) $("cfv").innerHTML = cfgTxt(s.cf); if (TM(k)) Bomb.teams(s); if ($("csv") && s.cs) $("csv").innerHTML = s.cs.map(c => Cats.card(c, 1, "div")).join(""); if ($("alone")) $("alone").textContent = crowd(s); if ($("feed")) $("feed").innerHTML = feed(r); if (k === "stop" && s.phase === "reveal") table(r); return; }
   const isNew = ph !== lastPh; if (isNew && lastPh) fx(s, me); if (isNew && s.phase === "play" && !isHost) strokes = [];
   lastPh = ph; lastKey = key; msg(""); title(k);
   const top = `<div class="top"><span>${solo && k === "hilo" ? "السلسلة: " + me.score : "جولة " + s.round + " من " + s.total}</span><span id="${s.phase === "play" && s.timed ? "clock" : "x"}"></span></div>`;
@@ -473,7 +475,7 @@ function render(s) {
   else if (s.phase === "end") {
     const w = s.players.slice().sort((a, b) => b.score - a.score)[0];
     h = solo || alone ? `<div class="big-ic">${g.i}</div><p class="muted">نتيجتك</p><div class="price">${me.score} ${PT(k)}</div>${s.best ? `<p class="dbl">${s.best}</p>` : ""}` : `<div class="big-ic">🏆</div><h2>${w.score > 0 ? (k === "who" ? "نجم السهرة" : "الفائز") + ": " + esc(s.pub ? Dict.nick(w.name) : w.name) : "لا أحد ربح هذه المرة 😅"}</h2>`;
-    if (TG(k)) h = Bomb.over(s).h; if (k === "mafia") h = Mafia.over(s); h += solo ? "" : Night.html(s);
+    if (TM(k)) h = Bomb.over(s).h; if (k === "mafia") h = Mafia.over(s); if (s.res) h = Mod.get(k).over(s); h += solo ? "" : Night.html(s);
     h += s.pub ? wait("لعبة جديدة بعد لحظات...") : (isHost ? `<button id="go">العب مرة ثانية</button>` : wait("صاحب الغرفة يستطيع بدء لعبة جديدة")) + (isHost && !solo ? `<button id="lob" class="alt">لعبة ثانية بنفس الغرفة</button>` : ""); h += `<button id="shr" class="alt">أخبر أصحابك</button><button id="out" class="alt">كل الألعاب</button>`;
   }
   else if (!r.in) h = top + `<p class="q">دخلت في منتصف الجولة</p>` + wait("ستلعب من الجولة القادمة");
@@ -520,14 +522,14 @@ function fx(s, me) {
     if (["rather", "who"].includes(s.game)) return Snd.play("claps", 0, 14);
     if (me.pts > 0) Snd.play(me.pts >= 90 ? "zaghrouta" : "claps", 0, 16); else Snd.play("lose");
   }
-  if (s.phase === "end") { const m = Math.max(...s.players.map(p => p.score)); if (s.game === "mafia" ? Mafia.won(s) : TG(s.game) ? Bomb.over(s).me : solo ? s.best || me.score > 0 : me.score === m) { Snd.play("champion"); confetti(); } else Snd.play("reveal"); }
+  if (s.phase === "end") { const m = Math.max(...s.players.map(p => p.score)); if (s.game === "mafia" ? Mafia.won(s) : TM(s.game) ? Bomb.over(s).me : solo && s.res ? me.score === m : solo ? s.best || me.score > 0 : me.score === m) { Snd.play("champion"); confetti(); } else Snd.play("reveal"); }
 }
 const link = () => location.origin + location.pathname + "#" + code;
 function lobby(s) {
   const g = GAMES[s.game];
   return `<p>كود الغرفة</p><div class="code">${esc(code)}</div><button id="share">أرسل الرابط عبر واتساب</button><button id="more" class="alt">تطبيقات أخرى أو نسخ الرابط</button><button id="qrb" class="alt">اعرض الباركود</button><div id="qr" hidden></div>` +
     (isHost ? `<label style="display:block;margin-top:14px;font-weight:700">اللعبة<select id="gs">${Object.entries(GAMES).filter(([, x]) => x.room && (LN < 0 || !x.ar)).map(([k, x]) => `<option value="${k}"${k === s.game ? " selected" : ""}>${x.i} ${x.n}</option>`).join("")}</select></label>` + cfgUI(s.game) : `<p class="sec" style="margin-top:14px">${g.i} ${g.n}</p><p class="muted" id="cfv">${cfgTxt(s.cf)}</p>`) + how(g) +
-    (TG(s.game) ? `<p class="sec" style="margin-top:14px">اختار فريقك</p><div id="tms"></div>` : "") + (s.game === "cats" ? isHost ? Cats.picker(s.cs || Cats.saved()) : `<div class="cts" id="csv">${(s.cs || []).map(c => Cats.card(c, 1, "div")).join("")}</div>` : "") + (isHost ? `<button id="go">ابدأ اللعب</button>${wait("أبقِ صفحتك مفتوحة طوال اللعبة، لأن الغرفة تعمل من هاتفك")}` : wait("ننتظر صاحب الغرفة ليبدأ"));
+    (TM(s.game) ? `<p class="sec" style="margin-top:14px">اختار فريقك</p><div id="tms"></div>` : "") + (s.game === "cats" ? isHost ? Cats.picker(s.cs || Cats.saved()) : `<div class="cts" id="csv">${(s.cs || []).map(c => Cats.card(c, 1, "div")).join("")}</div>` : "") + (isHost ? `<button id="go">ابدأ اللعب</button>${wait("أبقِ صفحتك مفتوحة طوال اللعبة، لأن الغرفة تعمل من هاتفك")}` : wait("ننتظر صاحب الغرفة ليبدأ"));
 }
 async function tell(text, url) {
   try { if (navigator.share) return await navigator.share({text: tr(text), url}); await navigator.clipboard.writeText(tr(text) + "\n" + url); msg("تم النسخ، الصقه في أي تطبيق"); } catch (e) { if (e.name !== "AbortError") msg(url); }
@@ -542,7 +544,7 @@ function bind(s) {
   on("share", () => window.open("https://wa.me/?text=" + encodeURIComponent(tr(`تعال العب معنا «${GAMES[S.game].n}»! الكود ${code}`) + "\n" + link()), "_blank"));
   on("more", () => tell(`تعال العب معنا «${GAMES[S.game].n}»! الكود ${code}`, link()));
   on("qrb", () => { const b = $("qr"); if (!b.innerHTML && window.qrcode) { const q = qrcode(0, "M"); q.addData(link()); q.make(); b.innerHTML = q.createSvgTag({cellSize: 6, margin: 0, scalable: true}); } b.hidden = !b.hidden; $("qrb").textContent = b.hidden ? "اعرض الباركود" : "أخفِ الباركود"; });
-  if (s.phase === "lobby" && TG(s.game)) Bomb.teams(s); if ($("gs")) $("gs").onchange = () => { gid = $("gs").value; push(); };
+  if (s.phase === "lobby" && TM(s.game)) Bomb.teams(s); if ($("gs")) $("gs").onchange = () => { gid = $("gs").value; push(); };
   if (s.phase === "lobby" && isHost) cfgBind(s.game, push);
   V.querySelectorAll("[data-o]").forEach(b => b.onclick = () => send("a", +b.dataset.o));
   V.querySelectorAll("[data-w]").forEach(b => b.onclick = () => send("a", b.dataset.w));

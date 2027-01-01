@@ -57,7 +57,7 @@ const Mod = (() => {
   const clock = s => { fastNx = Date.now() + (s.nx || 0); };
   const ppl = s => solo ? "" : `<div class="card" id="list">${s.players.slice().sort((a, b) => b.score - a.score).map(p => `<div class="row"><b>${esc(p.name)}${Voice.has(p.id) ? " 🎙️" : ""}${Kick.btn(p.id)}</b><span>${!p.on ? "غادر" : s.wt ? s.wt.includes(p.id) ? "✓" : "..." : p.score}</span></div>`).join("")}</div>`;
   const shell = (s, k, h) => { V.innerHTML = `<div class="card center md">${h}</div>${ppl(s)}<p class="links"><a href="./">خروج</a></p>`; title(k); msg(""); document.body.classList.remove("fst", "tnb", "kb"); };
-  return {send, clock, ppl, shell, get: k => k === "bomb" ? Bomb : k === "ten" ? Ten : k === "phone" ? Phone : k === "lie" ? Lie : k === "mafia" ? Mafia : null};
+  return {send, clock, ppl, shell, get: k => k === "bomb" ? Bomb : k === "ten" ? Ten : k === "phone" ? Phone : k === "lie" ? Lie : k === "mafia" ? Mafia : k === "ludo" ? Ludo : k === "last" ? Last : k === "code" ? Code : null};
 })();
 // رسم خطوط محفوظة على لوحة
 const INK2 = ["#17302f", "#e4572e", "#f2b705", "#2b9348", "#1f6fd1", "#7a4fc4", "#8a5a34", "#ff8fb8"];
@@ -160,6 +160,6 @@ const Rx = (() => {
 })();
 // ====== نجوم السهرة: تتجمع مع كل لعبة في نفس الغرفة ======
 const Night = (() => {
-  const m = new Map(); function add() { if (solo || pub || G.nt || G.phase !== "end") return; G.nt = 1; const give = (id, n) => m.set(id, (m.get(id) || 0) + n); if (TG(gid) && G.sc) { const [a, b] = G.sc; if (a !== b) players.forEach(p => { if (p.on && p.tm === (a > b ? 0 : 1)) give(p.id, 2); }); return; } const v = [...new Set(players.filter(p => p.score > 0).map(p => p.score))].sort((a, b) => b - a).slice(0, 3); players.forEach(p => { const i = v.indexOf(p.score); if (i >= 0) give(p.id, 3 - i); }); }
+  const m = new Map(); function add() { if (solo || pub || G.nt || G.phase !== "end") return; G.nt = 1; const give = (id, n) => m.set(id, (m.get(id) || 0) + n); if (TM(gid) && G.sc) { const [a, b] = G.sc; if (a !== b) players.forEach(p => { if (p.on && p.tm === (a > b ? 0 : 1)) give(p.id, 2); }); return; } const v = [...new Set(players.filter(p => p.score > 0).map(p => p.score))].sort((a, b) => b - a).slice(0, 3); players.forEach(p => { const i = v.indexOf(p.score); if (i >= 0) give(p.id, 3 - i); }); }
   return {add, of: id => m.get(id) || 0, html: s => { const l = s.players.filter(p => p.nt).sort((a, b) => b.nt - a.nt).slice(0, 5); return l.length ? `<div class="ngt"><b>⭐ نجوم السهرة</b>${l.map((p, i) => `<span>${["🥇", "🥈", "🥉"][i] || ""} ${esc(p.name)} <em>${p.nt}</em></span>`).join("")}</div>` : ""; }};
 })();
