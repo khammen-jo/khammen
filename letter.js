@@ -43,7 +43,7 @@ const Letter = (() => {
 
   // ====== الشاشة: لوحة الكتابة تبقى مفتوحة، فلا نعيد رسم خانة الكتابة أبداً ======
   let evs = 0, ers = 0, pl0 = "", cn0 = -1, told = -1, ask0 = ""; const hue = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return ["#1c6fb8", "#a8432a", "#6a45b8", "#1c7f4b", "#b0336e", "#8a5a00", "#0f7a7a", "#5b4a8a"][h % 8]; };
-  const L2 = a => a.map(c => c === "ه" ? "هـ" : c).join(" / "), fit = () => { const e = $("lcx"); if (!e) return; const h = window.visualViewport ? visualViewport.height : innerHeight; e.style.height = Math.max(92, Math.min(380, h - 372)) + "px"; e.scrollTop = e.scrollHeight; if (document.activeElement === $("lw1")) scrollTo(0, 0); };
+  const L2 = a => a.map(c => c === "ه" ? "هـ" : c).join(" / "), fit = () => { const e = document.getElementById("lcx"); if (!e) return; const h = window.visualViewport ? visualViewport.height : innerHeight; e.style.height = Math.max(92, Math.min(380, h - 372)) + "px"; e.scrollTop = e.scrollHeight; if (document.activeElement === $("lw1")) scrollTo(0, 0); };
   if (window.visualViewport) visualViewport.addEventListener("resize", () => fit()); addEventListener("resize", () => fit());
   function screen(s) {
     const c = s.ch, me = c.who === myId && s.phase === "turn", mine = c.pl.find(p => p.id === myId), live = mine && mine.l > 0; lastKey = ""; lastPh = s.phase + s.round + "letter"; Mod.clock(s);

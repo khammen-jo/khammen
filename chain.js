@@ -57,7 +57,7 @@ const Mod = (() => {
   const clock = s => { fastNx = Date.now() + (s.nx || 0); };
   const ppl = s => solo ? "" : `<div class="card" id="list">${s.players.slice().sort((a, b) => b.score - a.score).map(p => `<div class="row"><b>${esc(p.name)}${Voice.has(p.id) ? " 🎙️" : ""}${Kick.btn(p.id)}</b><span>${!p.on ? "غادر" : s.wt ? s.wt.includes(p.id) ? "✓" : "..." : p.score}</span></div>`).join("")}</div>`;
   const shell = (s, k, h) => { V.innerHTML = `<div class="card center md">${h}</div>${ppl(s)}<p class="links"><a href="./">خروج</a></p>`; title(k); msg(""); document.body.classList.remove("fst", "tnb", "kb"); };
-  return {send, clock, ppl, shell, get: k => k === "bomb" ? Bomb : k === "ten" ? Ten : k === "phone" ? Phone : k === "lie" ? Lie : k === "mafia" ? Mafia : k === "ludo" ? Ludo : k === "last" ? Last : k === "code" ? Code : k === "letter" ? Letter : null};
+  return {send, clock, ppl, shell, get: k => k === "bomb" ? Bomb : k === "ten" ? Ten : k === "phone" ? Phone : k === "lie" ? Lie : k === "mafia" ? Mafia : k === "ludo" ? Ludo : k === "last" ? Last : k === "code" ? Code : k === "letter" ? Letter : k === "mind" ? Mind : null};
 })();
 // رسم خطوط محفوظة على لوحة
 const INK2 = ["#17302f", "#e4572e", "#f2b705", "#2b9348", "#1f6fd1", "#7a4fc4", "#8a5a34", "#ff8fb8"];

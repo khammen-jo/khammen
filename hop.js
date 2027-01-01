@@ -13,6 +13,7 @@ const Hop = (() => {
     ["camo","camo.html","","🎨",12,2,["Hide & Paint 3D","Hide & Paint 3D","Hide & Paint 3D","Hide & Paint 3D","Hide & Paint 3D"]],
     ["price","price.html","","🏷️",20,2,["خمّن السعر","Guess the Price","Devine le prix","Adivina el precio","Fiyatı Tahmin Et"]],
     ["laser","laser.html","","🔫",12,2,["طاخ طيخ","Laser Tag","Laser Tag","Laser Tag","Laser Tag"]],
+    ["mind","play.html","g=mind","🧩",10,2,["حرب العقول"]],
     ["letter","play.html","g=letter","🔠",20,2,["آخر حرف"]],
     ["ludo","play.html","g=ludo","🎲",20,2,["لودو","Ludo","Ludo","Ludo","Ludo"]],
     ["last","play.html","g=last","🃏",20,2,["آخر ورقة","Last Card","Dernière carte","Última carta","Son Kart"]],

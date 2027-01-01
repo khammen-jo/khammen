@@ -149,4 +149,4 @@ const Bomb = (() => {
   return {send, roster, begin, act, tick, view, teams, screen, no, over, find, open, words};
 })();
 // ألعاب الفريقين
-const TG = k => k === "bomb" ? Bomb : k === "ten" ? Ten : null, TM = k => !!TG(k) || k === "code";
+const TG = k => k === "bomb" ? Bomb : k === "ten" ? Ten : null, TM = k => !!TG(k) || k === "code" || k === "mind";
