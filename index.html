@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="compat.js?v=21"></script>
+<script src="back.js?v=59"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمّن | ألعاب مع أصحابك</title>
 <meta name="description" content="13 لعبة عربية مجانية تلعبها وحدك أو مع أصحابك، بدون تحميل أو تسجيل.">
@@ -24,12 +25,13 @@
 .hub .gt{font-size:17px;margin:22px 2px 10px}.sm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;grid-gap:14px 8px}.sm a{text-align:center;color:#fff;text-decoration:none}.sm i{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 5px;border-radius:17px;font:normal 30px/1 system-ui;background:linear-gradient(160deg,rgba(255,255,255,.3),transparent 60%),var(--k);box-shadow:0 3px 0 rgba(0,0,0,.4)}.sm b{display:block;font-size:12.5px;line-height:1.3;font-weight:700}
 @media(max-width:359px){[dir=ltr] .hd .logo{font-size:25px}[dir=ltr] .hd select{max-width:86px}[dir=ltr] .hd{column-gap:5px}}
 .ng .hm a,.ng .sm a{margin:4px}
+#bk{display:grid;grid-template-columns:1fr 48px;grid-gap:8px;gap:8px;margin-bottom:14px}#bk[hidden]{display:none}#bk button{margin:0;min-height:54px;padding:8px;font-size:18px;background:#ffd166;color:#17302f;--d:#c9973a}#bk #bkx{background:rgba(255,255,255,.12);color:#fff;--d:rgba(0,0,0,.3)}
 </style>
 </head>
 <body>
 <div id="app" class="hub"><h1 hidden>خمّن</h1><div id="view"></div><p id="msg"></p></div>
 <script src="lang2.js?v=54"></script>
-<script src="ui.js?v=54"></script>
+<script src="ui.js?v=59"></script>
 <script src="games.js?v=56"></script>
 <script>
 // اللعبة الأولى تعمل بخمس لغات، والباقي بالعربية
@@ -58,11 +60,12 @@ const LU = {ar: ["لودو", "ارمِ وارجعهم للبداية"], en: ["Lu
 const MB = {ar: ["مطبّات", "سباق عقبات 3D لحد 16 لاعب"], en: ["Bump Run", "3D obstacle race for 16"], fr: ["Course folle", "Course d'obstacles 3D à 16"], es: ["Carrera Loca", "Carrera de obstáculos 3D"], tr: ["Engelli Koşu", "16 kişilik 3D engel yarışı"]}[G], PH = {ar: ["تخفّى", "صير كرسي أو بطيخة واختبئ"], en: ["Blend In", "Become a chair and hide"], fr: ["Fondu Décor", "Deviens une chaise, cache-toi"], es: ["Camuflados", "Conviértete en silla y escóndete"], tr: ["Kılık Değiştir", "Sandalyeye dönüş ve saklan"]}[G];
 const CC = {ar: ["القافلة", "فريق ضد فريق، أبطال وقدرات"], en: ["Caravan Clash", "Team battle, heroes and skills"], fr: ["La Caravane", "Bataille d'équipes, héros et pouvoirs"], es: ["La Caravana", "Equipos, héroes y poderes"], tr: ["Kervan Savaşı", "Takım savaşı, kahramanlar"]}[G], TG = {ar: ["إيد وحدة", "ألغاز ما بتنحل إلا سوا"], en: ["All Together", "Puzzles only a team can solve"], fr: ["Tous ensemble", "Des énigmes à résoudre en équipe"], es: ["Todos juntos", "Retos que solo un equipo resuelve"], tr: ["Hep Birlikte", "Ancak takımla çözülen bulmacalar"]}[G];
 const MAIN = [["pr.html", "#17706e", "🪑", PH[0], PH[1], 1], ["mb.html", "#2f6fd6", "🏁", MB[0], MB[1], 1], ...(G === "ar" ? [["play.html?g=mind", "#5a35b0", "🧩", "حرب العقول", "فريقين وألغاز، مين أسرع؟", 1], ["play.html?g=letter", "#c7372f", "🔠", "آخر حرف", "كلمتك بآخر حرف من كلمته", 1]] : []), ["cara.html", "#b8701a", "🐫", CC[0], CC[1]], ["team.html", "#a8482a", "☕", TG[0], TG[1]], ["play.html?g=ludo", "#1c7f4b", "🎲", LU[0], LU[1]], ["play.html?g=last", "#6a45b8", "🃏", LC[0], LC[1]], ...(G === "ar" ? [["play.html?g=code", "#1f62b8", "🎩", "كلمة السر", "فريقين، وتلميح بكلمة وحدة"]] : []), ["rail.html", "#3b2a9a", "🚂", RL[0], RL[1]], ["pool.html", "#0c6a5c", "🎱", PL[0], PL[1]], ["brawl.html", "#d9482b", "👊", BW[0], BW[1]], ["party.html?m=surv", "#b3203f", "👑", SV[0], SV[1]], ...(G === "ar" ? [["play.html?g=bomb", "#33404a", "💣", "قنبلة الفريقين", "جاوبوا وارموها قبل ما تنفجر"], ["play.html?g=ten", "#6a3fb0", "🔟", "العشرة", "فريقين يكشفوا أشهر 10 أجوبة"], ["play.html?g=mafia", "#2a2140", "😈", "المافيا", "ليل، شكوك، وتصويت"], ["play.html?g=phone", "#c2418f", "☎️", "تلفون الرسم", "اكتب، ارسم، واضحكوا"]] : [["play.html?g=fast", "#d95a1e", "⚡", FA[0], FA[1]]]), ["camo.html", "#17706e", "🎨", CM[0], CS], ["price.html", "#8a5a00", "🏷️", t[0], PS], ["laser.html", "#3b2a78", "🔫", t[11], LS], ["play.html?pub=1", "#1583a8", "🌐", t[9], t[10]]];
-const VER = 58, U = {ar: ["تحديث", "في نسخة جديدة، اكبس للتحديث", "جارٍ التحديث...", "تم التحديث ✓", "لا يوجد إنترنت، جرّب بعد قليل"], en: ["Update", "New version ready. Tap to update", "Updating...", "Updated ✓", "No internet, try again soon"], fr: ["Mettre à jour", "Nouvelle version. Touche pour mettre à jour", "Mise à jour...", "À jour ✓", "Pas d'internet, réessaie bientôt"], es: ["Actualizar", "Hay una versión nueva. Toca para actualizar", "Actualizando...", "Actualizado ✓", "Sin internet, inténtalo pronto"], tr: ["Güncelle", "Yeni sürüm var. Güncellemek için dokun", "Güncelleniyor...", "Güncellendi ✓", "İnternet yok, birazdan dene"]}[G];
+const VER = 59, U = {ar: ["تحديث", "في نسخة جديدة، اكبس للتحديث", "جارٍ التحديث...", "تم التحديث ✓", "لا يوجد إنترنت، جرّب بعد قليل"], en: ["Update", "New version ready. Tap to update", "Updating...", "Updated ✓", "No internet, try again soon"], fr: ["Mettre à jour", "Nouvelle version. Touche pour mettre à jour", "Mise à jour...", "À jour ✓", "Pas d'internet, réessaie bientôt"], es: ["Actualizar", "Hay una versión nueva. Toca para actualizar", "Actualizando...", "Actualizado ✓", "Sin internet, inténtalo pronto"], tr: ["Güncelle", "Yeni sürüm var. Güncellemek için dokun", "Güncelleniyor...", "Güncellendi ✓", "İnternet yok, birazdan dene"]}[G];
 const tag = g => g.page ? "هاتف واحد" : g.solo ? "وحدك أو أصحابك" : "مع أصحابك";
 $("view").innerHTML = `<header class="hd"><div class="logo">${t[6]}</div><button id="cube" type="button" aria-label="${t[7]}" title="${t[7]}"><span class="cb">${["🏷️", "🕵️", "🎨", "🌍", "🧠", "✍️"].map(x => `<i>${x}</i>`).join("")}</span></button><select id="lang" aria-label="Language">${Object.entries({ar: "العربية", en: "English", fr: "Français", es: "Español", tr: "Türkçe"}).map(([k, n]) => `<option value="${k}"${k === G ? " selected" : ""}>${n}</option>`).join("")}</select><button id="upd" type="button" aria-label="${U[0]}" title="${U[0]}">🔄</button></header>
 <button id="new" type="button" hidden>✨ ${U[1]}</button>
 <div id="ins" hidden><button id="insb" type="button">📲 ${I[0]}</button><button id="insx" type="button" aria-label="${I[1]}">✕</button></div>
+<div id="bk" hidden><button id="bkb" type="button"></button><button id="bkx" type="button" aria-label="${I[1]}">✕</button></div>
 <form id="jf"><input id="code" maxlength="10" autocomplete="off" aria-label="${t[2]}" placeholder="${t[2]}"><button>${t[4]}</button></form>
 <a class="big1" href="party.html"><img src="party/team.webp?v=16" alt=""><span><b>${N[0]}</b><small>${N[1]}</small></span></a>
 <div class="hm">${MAIN.map(m => `<a href="${m[0]}" style="--k:${m[1]}">${m[5] ? `<em>${t[13]}</em>` : ""}<i>${m[2]}</i><b>${m[3]}</b><small>${m[4]}</small></a>`).join("")}</div>
@@ -106,6 +109,11 @@ try { if (sessionStorage.getItem("kh-up")) { sessionStorage.removeItem("kh-up");
     const d = document.createElement("div"); d.className = "ask"; d.innerHTML = `<div class="card center" role="dialog" aria-modal="true"><img src="icon/192.png" alt="" width="84" height="84" style="border-radius:20px"><h2>${s[0]}</h2>${inapp ? `<p>${s[3]}</p>` : `<ol class="how">${s[2].map(x => `<li>${x}</li>`).join("")}</ol>`}<button type="button">${s[1]}</button></div>`;
     document.body.append(d); d.onclick = e => { if (e.target === d || e.target.tagName === "BUTTON") d.remove(); };
   };
+})();
+// طلع من لعبة شغالة؟ كبسة وحدة بترجعه
+(() => {
+  const r = Back.last(); if (!r || Date.now() - r.at > 54e5) return; const B = {ar: "ارجع للعبة", en: "Back to your game", fr: "Reviens à ta partie", es: "Vuelve a tu partida", tr: "Oyununa dön"}[G];
+  $("bkb").textContent = `↩️ ${B}${r.t ? ": " + r.t : ""} (${r.c})`; $("bk").hidden = false; $("bkb").onclick = () => { location.href = r.p + "#" + r.c; }; $("bkx").onclick = () => { Back.drop(); $("bk").hidden = true; };
 })();
 $("jf").onsubmit = e => {
   e.preventDefault(); const c = $("code").value.trim().toUpperCase();

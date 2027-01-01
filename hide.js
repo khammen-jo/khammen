@@ -174,7 +174,7 @@ function push() { const v = view(); conns.forEach((id, c) => { if (c.open) c.sen
 function all(m) { conns.forEach((id, c) => { if (c.open) c.send(m); }); }
 function phase(f, sec) { G.phase = f; G.end = sec ? Date.now() + sec * 1000 : 0; push(); }
 let sc = []; function newScene() { if (!sc.length) { sc = Scenes.KEYS.slice(); for (let i = sc.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sc[i], sc[j]] = [sc[j], sc[i]]; } if (sc[sc.length - 1] === G.sc) sc.reverse(); } G.sc = sc.pop(); G.seed = Math.floor(Math.random() * 1e9); }
-function begin() { players = players.filter(p => p.on); if (players.length < 2) return msg("تحتاج إلى لاعبَين على الأقل"); players.forEach(p => { p.pts = 0; p.add = 0; }); order = players.map(p => p.id); G.r = 0; round(); }
+function begin() { Back.fresh(); players = players.filter(p => p.on); if (players.length < 2) return msg("تحتاج إلى لاعبَين على الأقل"); players.forEach(p => { p.pts = 0; p.add = 0; }); order = players.map(p => p.id); G.r = 0; round(); }
 function round() {
   if (on().length < 2 || G.r >= G.n) { players.sort((a, b) => (b.pts || 0) - (a.pts || 0)); return phase("end"); }
   G.r++; players.forEach(p => { p.add = 0; }); HB = []; got.clear(); rdy.clear(); last.clear(); newScene(); G.seek = null; if (G.role === "one") { on().forEach(p => { if (!order.includes(p.id)) order.push(p.id); }); const l = order.filter(id => players.some(p => p.id === id && p.on)); G.seek = l[(G.r - 1) % l.length]; } phase("hide", G.sec);
@@ -238,7 +238,7 @@ function fromGuest(c, m) {
   if (!m || typeof m !== "object") return;
   if (m.t === "join") {
     if (Kick.refuse(m, c)) return; const id = String(m.id).slice(0, 30), p = players.find(p => p.id === id);
-    if (p) p.on = true; else { if (on().length >= MAX) return c.send({full: 1}); players = players.filter(p => p.on || G.phase !== "lobby"); const used = new Set(players.map(p => p.c)); let k = 0; while (k < 12 && used.has(k)) k++; players.push({id, name: String(m.name).slice(0, 15), on: true, c: k % 12, pts: 0, add: 0}); }
+    if (p) p.on = true; else { if (on().length >= MAX) return c.send({full: 1}); players = players.filter(p => p.on || G.phase !== "lobby"); const used = new Set(players.map(p => p.c)); let k = 0; while (k < 12 && used.has(k)) k++; players.push({id, name: String(m.name).slice(0, 15), on: true, c: k % 12, add: 0, pts: 0, ...Back.had(id, "pts")}); }
     conns.set(c, id); if (G.phase === "hunt" || G.phase === "res") c.send({b: HB.map(b => ({id: b.id, x: b.x, y: b.y, r: b.r, p: b.p, t: b.t, by: b.by}))}); push(); return Voice.sync();
   }
   const id = conns.get(c); if (!id) return; if (m.t === "vo") return Voice.set(id, m.on === true);

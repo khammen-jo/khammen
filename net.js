@@ -120,7 +120,7 @@
       const f = events({peer: to, close() { if (over) return; over = true; clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); const was = !!live; if (!was && Date.now() - born > 3500) slowNet = true; if (rtc) rtc.close(); if (pipe) pipe.close(); live = null; if (was) f.fire("close"); }, send(m) { if (live) live.send(m); }});
       Object.defineProperties(f, {open: {get: () => !!(live && live.open)}, relay: {get: () => !!live && live === pipe}, dataChannel: {get: () => rtc && live === rtc ? rtc.dataChannel : null}, peerConnection: {get: () => rtc ? rtc.peerConnection : null}});
       const win = c => { if (over || live) return; live = c; clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); if (c === pipe) { slowNet = true; if (rtc) rtc.close(); } else if (pipe) pipe.close(); f.fire("open"); };
-      const tie = c => { c.on("open", () => win(c)); c.on("data", m => { if (live !== c) return; if (m && m.hop) { if (typeof Hop !== "undefined") Hop.go(m.hop); return; } f.fire("data", m); }); c.on("close", () => { if (live === c) f.close(); }); };
+      const tie = c => { c.on("open", () => win(c)); c.on("data", m => { if (live !== c) return; if (m && m.hop) { if (typeof Hop !== "undefined") Hop.go(m.hop); return; } if (m && m.as) { if (typeof Back !== "undefined") Back.as(m.as); return; } f.fire("data", m); }); c.on("close", () => { if (live === c) f.close(); }); };
       if (!ONLY) { rtc = watch(direct(to, o)); if (rtc) { tie(rtc); rtc.on("error", () => {}); } }
       t0 = setTimeout(start, 900);
       t1 = setTimeout(async () => {

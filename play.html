@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="compat.js?v=21"></script>
+<script src="back.js?v=59"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمّن | ألعاب مع أصحابك</title>
 <link rel="preload" href="lalezar-ar.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,7 +15,7 @@
 <link rel="stylesheet" href="style.css?v=43">
 <link rel="stylesheet" href="classic.css?v=56">
 <script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script defer src="net.js?v=54"></script>
+<script defer src="net.js?v=59"></script>
 <style>
 .fst #ttl{display:none}.fst #app{padding-top:46px}#fq{padding:12px 14px}#fq .q{font-size:23px;margin:8px 0;min-height:33px}#fq .flag{line-height:1.1}
 #fh{min-height:24px;font-weight:700;color:#17706e}#fw{min-height:30px;font-weight:800;margin-top:6px}#ff{display:grid;grid-template-columns:1fr auto auto;gap:8px;grid-gap:8px;margin-top:6px}#ff input{margin:0;min-width:0}#ff button{margin:0 0 5px;width:auto;padding:0 18px}#ff #fg{padding:0 12px;background:#efe8d8;color:#17302f;--d:#cbbf9f;font-size:14px}
@@ -52,7 +53,7 @@
 <div id="app"><h1 id="ttl">خمّن</h1><div id="view"></div><p id="msg" role="status"></p></div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
 <script src="lang2.js?v=54"></script>
-<script src="ui.js?v=54"></script>
+<script src="ui.js?v=59"></script>
 <script src="snd.js?v=58"></script>
 <script src="voice.js?v=51"></script>
 <script src="content.js?v=17"></script>
@@ -316,7 +317,7 @@ function view(id) {
     players: players.filter(p => !p.kicked).map(p => ({id: p.id, name: p.name, score: p.score, on: p.on, done: p.a != null, pts: show ? p.pts : 0, a: show ? p.a : null, ms: k === "fast" ? p.ms : undefined, last: k === "fast" && show && !p.a ? p.last : undefined})), a: p.a};
   if (TG(gid)) Bomb.view(s); else if (Mod.get(gid)) Mod.get(gid).view(s, id); s.players.forEach(p => { p.nt = Night.of(p.id); }); if (k === "cats" && G.cats && G.phase !== "lobby") s.bd = {c: G.cats, u: G.used}; if (gid === "cats" && G.phase === "lobby") s.cs = Cats.saved();
   if (R && G.phase !== "end" && G.phase !== "lobby") {
-    const r = s.r = {id: ["draw", "odd"].includes(k) && !show ? "" : R.id, e: R.e, q: R.q, o: R.o, img: R.img, l: R.l, drawer: R.drawer, in: R.ids.includes(id), ids: R.ids};
+    const r = s.r = {id: ["draw", "odd"].includes(k) && !show ? "" : R.id, e: R.e, q: R.q, o: R.o, img: R.img, l: Array.isArray(R.l) ? R.l : undefined, drawer: R.drawer, in: R.ids.includes(id), ids: R.ids};
     if (k === "cats") { r.tg = R.tg; r.v = R.v; r.tn = R.tn; r.pk = R.pk; }
     if (k === "fast") { r.h = R.h; if (show) { r.w = R.w; r.kd = R.kd; } }
     if (k === "word") { r.w = R.w; } if (k === "stop") r.fi = R.fi;
