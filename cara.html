@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script src="compat.js?v=53"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>القافلة | خمّن</title>
+<meta name="description" content="معركة فريق ضد فريق: اجمعوا التمر وحمّلوه على الجمل قبلهم. 6 أبطال بقدرات، من لاعب لـ10.">
+<link rel="preload" href="lalezar-ar.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#0b2f30">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon/192.png">
+<link rel="apple-touch-icon" href="icon/180.png">
+<meta name="apple-mobile-web-app-title" content="خمّن">
+<link rel="stylesheet" href="style.css?v=43">
+<link rel="stylesheet" href="kit.css?v=53">
+<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script defer src="net.js?v=50"></script>
+<style>
+.hot{background:linear-gradient(180deg,#e9a02c,#c26a12);--d:#7a3f08}
+.hero{height:124px;border-radius:14px;margin-bottom:12px;background:radial-gradient(60% 90% at 50% 100%,#ffe3a3,transparent),linear-gradient(100deg,#245ea8 48%,#b53a2b 52%);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-around;font-size:38px;direction:ltr}.hero b{font-size:66px;font-weight:400}.hero i{font-style:normal}
+#top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2;display:flex;align-items:stretch;border-radius:13px;overflow:hidden;font:400 23px/1 Lalezar,system-ui;pointer-events:none;box-shadow:0 3px 10px rgba(40,15,0,.4)}#top b{font-weight:400;min-width:48px;padding:10px 7px 7px;text-align:center;background:#2f8df0}#top b:last-child{background:#ef5b3a}#top span{background:#17202e;padding:10px 9px 7px;min-width:58px;text-align:center}#top.x2 span{background:#ffd166;color:#4a1f00}#top b.me{box-shadow:inset 0 -4px 0 #ffe45c}
+#feed{position:absolute;top:calc(58px + env(safe-area-inset-top));right:8px;z-index:2;pointer-events:none;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:flex-end;gap:3px}#feed span{background:rgba(20,16,30,.6);border-radius:9px;padding:3px 8px;max-width:46vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.act{border-radius:50%!important;border:3px solid rgba(255,255,255,.55);opacity:.94}#arena #bA{right:calc(16px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:92px;height:92px;font-size:42px;background:#d9482b}#arena #b1{right:calc(112px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:72px;height:72px;font-size:31px;background:#6a45b8}#arena #b2{right:calc(24px + env(safe-area-inset-right));bottom:calc(122px + env(safe-area-inset-bottom));width:72px;height:72px;font-size:31px;background:#17806e}.act em{position:absolute;top:0;left:0;right:0;bottom:0;border-radius:50%;background:rgba(10,10,25,.66);display:flex;align-items:center;justify-content:center;font:400 27px/1 Lalezar,system-ui;color:#fff}.act em:empty{display:none}#arena.dead .act{opacity:.25}
+#stk{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;background:rgba(60,28,8,.28);border:3px solid rgba(255,255,255,.5);pointer-events:none;z-index:2}#stk i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(255,255,255,.88)}#stk.idle{left:calc(94px + env(safe-area-inset-left))!important;top:auto!important;bottom:calc(44px + env(safe-area-inset-bottom));opacity:.62}
+#ld{position:absolute;top:0;right:0;bottom:0;left:0;z-index:7;background:linear-gradient(#f3cf97,#dfa35e);display:flex;align-items:center;justify-content:center;font-size:70px}#ld[hidden]{display:none}#ld b{animation:ch .5s infinite alternate}@keyframes ch{to{transform:translateY(-9px)}}
+#hx{min-height:40px;text-align:center;font-weight:700;font-size:14.5px;line-height:1.45;margin-top:4px}.tms{display:grid;grid-template-columns:1fr 1fr;gap:8px;direction:ltr}.tms>div{border:3px solid var(--t);border-radius:14px;padding:6px 7px;min-width:0}.tms p{display:flex;align-items:center;gap:4px;font-weight:700;font-size:14.5px;padding:5px 0;border-bottom:1px solid #e5dfd0;margin:0;white-space:nowrap}.tms p span{overflow:hidden;text-overflow:ellipsis;flex:1}.tms p:last-child{border:0}.tms .kick{flex:none}.tb{width:100%;border-collapse:collapse;font-size:14px;direction:ltr}.tb td,.tb th{padding:5px 3px;border-bottom:1px solid #e9dfc8;text-align:center}.tb td:first-child{text-align:left;font-weight:700;max-width:132px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-left:5px solid var(--t);padding-left:6px}.tb tr.me{background:#fff0c0}.fs{font:400 46px/1 Lalezar,system-ui;direction:ltr;margin:4px}
+@media(orientation:landscape) and (max-height:520px){#toast{top:18%}}
+</style>
+</head>
+<body>
+<div id="app"><h1 id="ttl">القافلة</h1><div id="view"></div><p id="msg" role="status"></p></div>
+<div id="arena" data-touch hidden>
+  <canvas id="cv3"></canvas><canvas id="cv2" hidden></canvas><canvas id="hud"></canvas><div id="top"><b id="s0">0</b><span id="tm">0:00</span><b id="s1">0</b></div><div id="feed"></div>
+  <div id="stk" class="idle"><i></i></div><button id="bA" class="act" type="button" aria-label="اضرب">⚔️</button><button id="b1" class="act" type="button" aria-label="القدرة الأولى"><span></span><em></em></button><button id="b2" class="act" type="button" aria-label="القدرة الثانية"><span></span><em></em></button><div id="ld"><b>🐫</b></div>
+  <div id="toast" role="status"></div><button id="em" type="button" aria-label="تعابير">😀</button><div id="emw" hidden></div><div id="ovl" hidden></div><button id="qt" type="button" aria-label="خروج">✕</button>
+</div>
+<button id="mute" type="button"></button><canvas id="fx"></canvas>
+<script src="lang2.js?v=52"></script>
+<script src="lang3.js?v=53"></script>
+<script src="ui.js?v=43"></script>
+<script src="snd.js?v=37"></script>
+<script src="voice.js?v=51"></script>
+<script src="qrcode.js?v=8"></script>
+<script src="brawl-net.js?v=42"></script>
+<script src="dev.js?v=47"></script>
+<script src="brawl-ani.js?v=41"></script>
+<script src="cara-sim.js?v=53"></script>
+<script src="cara-view.js?v=53"></script>
+<script src="kit.js?v=53"></script>
+<script src="cara.js?v=53"></script>
+</body>
+</html>
