@@ -4,11 +4,11 @@ const Exit = (() => {
   const T = t => typeof tr === "function" ? tr(t) : t;
   function ask(go) {
     if (box) return; box = document.createElement("div"); box.className = "ask";
-    box.innerHTML = `<div class="card center" role="dialog" aria-modal="true" aria-labelledby="askt"><p class="big-ic">🚪</p><h2 id="askt">${T("هل تريد الخروج من اللعبة؟")}</h2><p class="muted">${T(note() || "ستخسر تقدمك في هذه اللعبة")}</p><button id="stay">${T("لا، أكمل اللعب")}</button><button id="leave" class="alt">${T("نعم، اخرج")}</button></div>`;
+    box.innerHTML = `<div class="card center" role="dialog" aria-modal="true" aria-labelledby="askt"><p class="big-ic">🚪</p><h2 id="askt">${T("هل تريد الخروج من اللعبة؟")}</h2><p class="muted">${T(note() || "ستخسر تقدمك في هذه اللعبة")}</p><button id="stay">${T("لا، أكمل اللعب")}</button>${typeof Hop !== "undefined" && Hop.can && Hop.can() ? `<button id="swapg" style="background:#ffd166;color:#17302f;--d:#c9973a">${Hop.word()}</button>` : ""}<button id="leave" class="alt">🏠 ${T("نعم، اخرج")}</button></div>`;
     document.body.append(box);
     const close = () => { box.remove(); box = null; };
     document.getElementById("stay").onclick = close; document.getElementById("leave").onclick = () => { active = () => false; close(); go(); };
-    box.onclick = e => { if (e.target === box) close(); }; document.getElementById("stay").focus();
+    const sw = document.getElementById("swapg"); if (sw) sw.onclick = () => { close(); Hop.sheet(); }; box.onclick = e => { if (e.target === box) close(); }; document.getElementById("stay").focus();
   }
   // زر الرجوع في الهاتف: نضع خطوة وهمية حتى يعود إلينا أولاً
   setInterval(() => { if (!armed && !box && active()) { history.pushState({k: 1}, ""); armed = true; } }, 400);

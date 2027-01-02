@@ -824,6 +824,7 @@ const X2 = {
 "Odaya giriliyor..."
 ],
 "صاحب الغرفة مش متصل هلأ، بننتظره...": ["The host is offline right now, waiting...", "L'hôte est hors ligne, on l'attend...", "El anfitrión no está conectado, esperando...", "Oda sahibi şu an bağlı değil, bekleniyor..."],
+"📶 النت ضعيف: شغّلنا وضع التوفير حتى يبقى الصوت واضح": ["📶 Weak internet: saver mode keeps voices clear", "📶 Réseau faible : mode éco pour un son clair", "📶 Internet débil: modo ahorro para que se oiga claro", "📶 Zayıf internet: ses net kalsın diye tasarruf modu"],
 "لم نجد الغرفة، تأكد أن صاحبها ما زال فاتحاً الصفحة": [
 "Room not found. Make sure the host still has the page open",
 "Salle introuvable. L'hôte doit garder la page ouverte",
