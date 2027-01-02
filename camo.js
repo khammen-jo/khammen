@@ -282,12 +282,13 @@ function caught(b, by) { b.by = by; b.bad = false; b.glow(0); b.see(b !== me || 
 
 // ====== حكم اللعبة، عند صاحب الغرفة ======
 const MODE = {classic: {n: "كلاسيك"}, infect: {n: "عدوى", join: 1}}, SECS = [45, 60, 90, 120, 180], FILL = [0, 4, 6, 8, 10];
-const G = {phase: "lobby", r: 0, n: 4, sec: 90, fill: 4, mode: "infect", map: "home", end: 0, seeks: []}; { const g = load("camo2"); if (g) { if ([2, 3, 4, 6, 8].includes(g.n)) G.n = g.n; if (SECS.includes(g.sec)) G.sec = g.sec; if (FILL.includes(g.fill)) G.fill = g.fill; if (MODE[g.mode]) G.mode = g.mode; if (House.MAPS[g.map]) G.map = g.map; } }
+const G = {phase: "lobby", r: 0, n: 4, sec: 90, fill: 0, mode: "infect", map: "home", end: 0, seeks: []}; { const g = load("camo2"); if (g) { if ([2, 3, 4, 6, 8].includes(g.n)) G.n = g.n; if (SECS.includes(g.sec)) G.sec = g.sec; if (FILL.includes(g.fill)) G.fill = g.fill; if (MODE[g.mode]) G.mode = g.mode; if (House.MAPS[g.map]) G.map = g.map; } }
 const saveSet = () => { if (!pub) keep("camo2", {n: G.n, sec: G.sec, fill: G.fill, mode: G.mode, map: G.map}); };
 let HB = [], got = new Set(), rdy = new Set(), order = [], pos = new Map(), wantRole = ""; const last = new Map(), wh = new Map(), ai = new Map();
 const on = () => players.filter(p => p.on), real = () => players.filter(p => p.on && !p.bot), isSeek = id => G.seeks.includes(id), hiders = () => on().filter(p => !isSeek(p.id) && !p.late);
 const NAMES = "الأسد النمر الصقر الجمل الحصان الفهد الدب الثعلب البطريق الأرنب القط الذئب النسر الدلفين الغزال الكنغر".split(" "), nick = id => { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return NAMES[h % 16] + " " + (h >> 5) % 90; };
-function view() { return {phase: G.phase, r: G.r, n: G.n, sec: G.sec, fill: G.fill, mode: G.mode, map: G.map, mk: G.mk, seed: G.seed, seeks: G.seeks, ht: G.ht, pub, left: G.end ? Math.max(0, G.end - Date.now()) : 0, found: HB.filter(b => b.by).map(b => [b.id, b.by]), players: players.filter(p => !p.kicked).map(p => ({id: p.id, name: p.name, on: p.on, bot: p.bot, c: p.c, late: p.late, pts: p.pts || 0, add: p.add || 0}))}; }
+Heir.take = s => { Object.assign(G, {n: s.n, sec: s.sec, fill: s.fill, mode: s.mode, map: s.map, mk: s.mk, seed: s.seed, seeks: []}); order = []; }; Heir.go = () => gfx().then(ok => { if (ok && G.phase === "lobby") { fill(); round(); } });
+function view() { return {phase: G.phase, h: myId, g: Heir.g, r: G.r, n: G.n, sec: G.sec, fill: G.fill, mode: G.mode, map: G.map, mk: G.mk, seed: G.seed, seeks: G.seeks, ht: G.ht, pub, left: G.end ? Math.max(0, G.end - Date.now()) : 0, found: HB.filter(b => b.by).map(b => [b.id, b.by]), players: players.filter(p => !p.kicked).map(p => ({id: p.id, name: p.name, on: p.on, bot: p.bot, c: p.c, late: p.late, pts: p.pts || 0, add: p.add || 0}))}; }
 function push() { const v = view(); conns.forEach((id, c) => { if (c.open) c.send({s: v}); }); render(v); }
 const all = m => conns.forEach((id, c) => { if (c.open) c.send(m); });
 function phase(f, sec) { G.phase = f; G.end = sec ? Date.now() + sec * 1000 : 0; push(); }
@@ -351,12 +352,12 @@ function clearFigs() { figs.forEach(f => f.free()); figs.clear(); spec = ""; spe
 function host() {
   msg("لحظة من فضلك..."); const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; code = window.HopCode && HopCode() || Array.from({length: 9}, () => one([...abc])).join(""); peer = new Peer(PRE + code); Voice.hook(peer);
   peer.on("open", () => { msg(""); if (isHost) return; isHost = true; players = [{id: myId, name: myName, on: true, c: 0, pts: 0, add: 0}]; push(); Voice.sync(); }); serve();
-  peer.on("error", e => { if (e.type === "unavailable-id" && !isHost) { peer.destroy(); return host(); } msg("مشكلة في الاتصال: " + e.type); if (!isHost) V.querySelectorAll("button").forEach(b => b.disabled = false); });
+  peer.on("error", e => { if (e.type === "unavailable-id" && !isHost) { peer.destroy(); return host(); } if (e.type === "peer-unavailable") return; msg("مشكلة في الاتصال: " + e.type); if (!isHost) V.querySelectorAll("button").forEach(b => b.disabled = false); });
 }
-function serve() { const me0 = peer; peer.on("connection", c => { c.on("data", m => fromGuest(c, m)); c.on("close", () => { const id = conns.get(c); conns.delete(c); if (!id || [...conns.values()].includes(id)) return; gone(id); }); }); peer.on("disconnected", () => setTimeout(() => { if (peer === me0 && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000)); }
-function gone(id) {
-  const p = players.find(p => p.id === id); if (p) p.on = false; rdy.delete(id); pos.delete(id); const f = figs.get(id); if (f) { f.free(); figs.delete(id); } push(); Voice.sync(); if (G.phase === "lobby" || G.phase === "end") return; if (on().length < 2) { G.r = G.n; G.phase = "res"; return round(); }
-  if (isSeek(id) && G.phase !== "res" && !on().some(p => isSeek(p.id))) { G.r--; return round(); } if (G.phase === "col" && hiders().every(p => got.has(p.id))) hunt();
+function serve() { const me0 = peer; Heir.up(); peer.on("connection", c => { c.on("data", m => fromGuest(c, m)); c.on("close", () => { const id = conns.get(c); conns.delete(c); if (!id || [...conns.values()].includes(id)) return; gone(id); }); }); peer.on("disconnected", () => setTimeout(() => { if (peer === me0 && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000)); }
+let aloneT = 0; function gone(id) {
+  const p = players.find(p => p.id === id); if (p) p.on = false; rdy.delete(id); pos.delete(id); const f = figs.get(id); if (f) { f.free(); figs.delete(id); } push(); Voice.sync(); if (G.phase === "lobby" || G.phase === "end") return; if (on().length < 2) { clearTimeout(aloneT); aloneT = setTimeout(() => { if (isHost && on().length < 2 && !["lobby", "end"].includes(G.phase)) { G.r = G.n; G.phase = "res"; round(); } }, 12000); return; }
+  if (isSeek(id) && G.phase !== "res" && !on().some(p => isSeek(p.id))) { const r0 = G.r + "|" + G.seed; setTimeout(() => { if (isHost && r0 === G.r + "|" + G.seed && ["hide", "col", "hunt"].includes(G.phase) && on().length > 1 && !on().some(p => isSeek(p.id))) { G.r--; round(); } }, 7000); } if (G.phase === "col" && hiders().every(p => got.has(p.id))) hunt();
 }
 Kick.after = id => { conns.forEach((i, c) => { if (i === id) conns.delete(c); }); gone(id); };
 function fromGuest(c, m) {
@@ -368,13 +369,13 @@ function fromGuest(c, m) {
 function guest() {
   msg("جارٍ دخول الغرفة..."); peer = new Peer(); Voice.hook(peer); peer.on("open", connect); peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
   peer.on("error", e => { if (e.type === "peer-unavailable" && !S && Date.now() - peer.born < 20000) { setTimeout(connect, 300); return msg("صاحب الغرفة مش متصل هلأ، بننتظره..."); }
-    if (e.type === "peer-unavailable" && !S) { peer.destroy(); clearInterval(retry); home(); return msg("لم نجد الغرفة، تأكد أن صاحبها ما زال فاتحاً الصفحة"); } msg("مشكلة في الاتصال، نحاول مرة أخرى..."); }); retry = setInterval(() => { if ((!conn || !conn.open) && !peer.disconnected && !peer.destroyed) connect(); }, 6000);
+    if (e.type === "peer-unavailable" && !S) { peer.destroy(); clearInterval(retry); home(); return msg("لم نجد الغرفة، تأكد أن صاحبها ما زال فاتحاً الصفحة"); } if (e.type !== "peer-unavailable") msg("مشكلة في الاتصال، نحاول مرة أخرى..."); }); retry = setInterval(() => { if ((!conn || !conn.open) && !peer.disconnected && !peer.destroyed) connect(); }, 6000);
 }
-function wire(c, to) { c.on("data", m => { if (c !== conn || !m) return; if (!pub && Kick.got(m)) { arena(false); return; } if (m.full) return to.full(); if (m.vo) return Voice.got(m.vo); if (m.s) return render(m.s); if (m.b) { if (S && house) { setBodies(m.b); S.found.forEach(([i, by]) => { const b = statues.find(b => b.id === i); if (b) caught(b, by); }); } else late = m.b; return; } if (m.p) return feed(new Map(m.p)); if (m.e) return S && shown(m.e); }); }
+function wire(c, to) { c.on("data", m => { if (c !== conn || !m) return; if (m.bye) { if (pub) return; conn = null; c.close(); Heir.lose(true); if (!$("arena").hidden) toast("انقطع الاتصال، نحاول العودة...", "bad", 9000); return; } if (!pub && Kick.got(m)) { arena(false); return; } if (m.full) return to.full(); if (m.vo) return Voice.got(m.vo); if (m.s) { Heir.ok(); return render(m.s); } if (m.b) { if (S && house) { setBodies(m.b); S.found.forEach(([i, by]) => { const b = statues.find(b => b.id === i); if (b) caught(b, by); }); } else late = m.b; return; } if (m.p) return feed(new Map(m.p)); if (m.e) return S && shown(m.e); }); }
 let late = null;
 function connect() {
-  if (conn && conn.open) return; if (conn) conn.close(); const c = conn = peer.connect(PRE + code, {reliable: true}); c.on("open", () => { msg(""); c.send({t: "join", id: myId, name: myName, dev: Kick.dev}); Voice.tell(); if (mode === "wait") { if (S && S.phase === "col") sendBody(); else c.send({t: "rdy", on: true}); } });
-  wire(c, {full: () => { clearInterval(retry); peer.destroy(); home(); msg("الغرفة ممتلئة، الحد 12 لاعباً"); }}); c.on("close", () => { if (c === conn) { msg("انقطع الاتصال، نحاول العودة..."); if (!$("arena").hidden) toast("انقطع الاتصال، نحاول العودة...", "bad", 5000); } });
+  if (conn && conn.open || isHost || Heir.busy || !peer || peer.destroyed) return; if (conn) { const o = conn; conn = null; o.close(); } const c = conn = peer.connect(Heir.next(), {reliable: true}); if (!c) return; c.on("open", () => { msg(""); c.send({t: "join", id: myId, name: myName, dev: Kick.dev}); Voice.tell(); if (mode === "wait") { if (S && S.phase === "col") sendBody(); else c.send({t: "rdy", on: true}); } });
+  wire(c, {full: () => { clearInterval(retry); peer.destroy(); home(); msg("الغرفة ممتلئة، الحد 12 لاعباً"); }}); c.on("close", () => { if (c === conn) { conn = null; Heir.lose(); msg("انقطع الاتصال، نحاول العودة..."); if (!$("arena").hidden) toast("انقطع الاتصال، نحاول العودة...", "bad", 9000); } });
 }
 // عشوائي: ندخل أول غرفة عامة مفتوحة، وإن لم نجد نفتح واحدة ونبدأ فوراً مع الكمبيوتر حتى يصل الناس
 let slot = 0, gen = 0; function match(i) {
@@ -443,5 +444,5 @@ function tour(l, i, r) { if (!S || S.phase !== "res" || S.r !== r || !l.length) 
 let hk = ""; function hud() { if (!S || $("arena").hidden) return; const t = Math.max(0, Math.ceil((endAt - Date.now()) / 1000)), T = S.phase === "hide" || S.phase === "hunt", n = statues.filter(b => !b.by).length, k = S.phase + t + n + S.r; if (k === hk) return; hk = k; $("tm").textContent = T ? t : S.phase === "res" || S.phase === "end" ? S.r + " / " + S.n : ""; $("tm").classList.toggle("hot", T && t <= 10); if (T && t <= 5 && t > 0) Snd.play("tick", t); if (S.phase === "hunt") { Snd.left(t); if (peek && !peekB()) { peek = null; if (mode === "watch") follow(""); } const f = specF(), k2 = peekB(); $("inf").textContent = tr("باقي مختبئين: " + n) + (f ? " · 👁️ " + f.name : k2 ? " · 👥 " + k2.name : ""); } }
 setInterval(hud, 200);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) need = true; });
-Exit.set(() => !!S && S.phase !== "end", () => solo || pub ? "" : isHost ? "أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع" : "ستخرج من الغرفة، ويمكنك العودة بنفس الرابط");
+Exit.set(() => !!S && S.phase !== "end", () => solo || pub ? "" : isHost ? "إذا خرجت، بيستلم الغرفة واحد من أصحابك وبيكمّلوا" : "ستخرج من الغرفة، ويمكنك العودة بنفس الرابط");
 home(); requestAnimationFrame(frame);
