@@ -5,7 +5,7 @@ const CP = [["^ما عاصمة (.+)؟$","c",["What is the capital of $1?","Quell
 const NK = [["Lion","Tiger","Falcon","Camel","Horse","Cheetah","Bear","Fox","Penguin","Rabbit","Cat","Wolf","Eagle","Dolphin","Gazelle","Kangaroo"],["Fast","Smart","Laughing","Calm","Active","Brave","Flying","Hungry","Sleepy","Lucky","Blue","Golden","Curious","Mysterious","Kind","Amazing"]];
 const Dict = (() => {
   let d = null, p = null; const cap = s => s && s[0].toLocaleUpperCase(LANG2) + s.slice(1);
-  const load = () => LN < 0 ? Promise.resolve() : p || (p = fetch("dict/" + LANG2 + ".json?v=11").then(r => r.json()).then(x => { d = x; }).catch(() => { p = null; }));
+  const load = () => LN < 0 ? Promise.resolve() : p || (p = fetch("dict/" + LANG2 + ".json?v=12").then(r => r.json()).then(x => { d = x; }).catch(() => { p = null; }));
   function get(t, k) {
     const h = H4[t] ? H4[t][LN] : HE[t] && (k === "who" ? HE[t] : cap(HE[t])); if (!k) return h || d && cap(d[t]);
     if (d) for (const x of [k === "club" ? "نادي " + t : k === "volcano" ? "بركان " + t : "", t]) { const v = x && (d[k + ">" + x] || d[x]); if (v) return cap(v); }

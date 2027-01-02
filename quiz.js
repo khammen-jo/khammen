@@ -21,7 +21,7 @@ const NOFLAG = /Android 4\./.test(navigator.userAgent);
 // ====== بنك المعلومات: من ويكي بيانات (CC0) ======
 const Bank = (() => {
   let d = null, w = null, p = null; const r = n => Math.floor(Math.random() * n), sh = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = r(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const load = () => p || (p = Promise.all([fetch("bank.json?v=9").then(x => x.json()), fetch("world.json?v=8").then(x => x.json()).catch(() => null)]).then(async ([b, wl]) => { await Dict.load(); d = b; w = wl; d.cn = {}; d.c.forEach(c => { d.cn[c[0]] = c; }); }).catch(() => { p = null; }));
+  const load = () => p || (p = Promise.all([fetch("bank.json?v=10").then(x => x.json()), fetch("world.json?v=8").then(x => x.json()).catch(() => null)]).then(async ([b, wl]) => { await Dict.load(); d = b; w = wl; d.cn = {}; d.c.forEach(c => { d.cn[c[0]] = c; }); }).catch(() => { p = null; }));
   const flag = i => String.fromCodePoint(...[...i].map(c => 127397 + c.charCodeAt(0))), cn = i => d.cn[i] ? d.cn[i][1] : "";
   // المشهور أكثر من النادر
   const at = l => { const t = Math.random(), n = l.length; return r(Math.max(1, Math.min(n, Math.ceil(n * (t < .5 ? .18 : t < .85 ? .5 : 1))))); };
