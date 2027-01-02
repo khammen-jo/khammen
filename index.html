@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="compat.js?v=65"></script>
-<script src="back.js?v=65"></script>
+<script src="back.js?v=67"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمّن | ألعاب مع أصحابك</title>
 <meta name="description" content="أكثر من 40 لعبة عربية مجانية تلعبها وحدك أو مع أصحابك، بدون تحميل أو تسجيل.">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon/180.png">
 <meta name="apple-mobile-web-app-title" content="خمّن">
 <link rel="prefetch" href="play.html">
-<link rel="stylesheet" href="style.css?v=43">
+<link rel="stylesheet" href="style.css?v=67">
 <style>
 .hub #jf{display:grid;grid-template-columns:1fr auto;gap:8px;grid-gap:8px;margin:0 0 14px;padding:0}#jf input{margin:0;min-width:0;min-height:46px;padding:9px;font-size:16px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:none}#jf input::placeholder{color:#cfe3de}#jf button{margin:0;width:auto;padding:0 22px;background:#ffd166;color:#17302f;--d:#c9973a}
 .hub .gt{display:flex;align-items:center;gap:10px;font:700 15px/1.2 system-ui;color:#cfe3de;margin:22px 2px 11px}.gt::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.14)}.sm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px;grid-gap:14px 10px}.sm a{position:relative;text-align:center;color:#fff;text-decoration:none;min-width:0;transition:transform .09s}.sm i{display:grid;place-items:center;position:relative;width:100%;padding-bottom:100%;height:0;border-radius:20px;font-style:normal;background:linear-gradient(155deg,rgba(255,255,255,.2),transparent 62%),var(--k);box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 5px 12px rgba(0,0,0,.28)}.sm i span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:clamp(28px,9.4vw,40px);line-height:1}.sm b{display:block;font:700 12.5px/1.25 system-ui;margin-top:6px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.sm a:active{transform:scale(.95)}.sm a:focus-visible{outline:3px solid #ffd166;outline-offset:3px;border-radius:20px}
@@ -29,8 +29,8 @@
 </head>
 <body>
 <div id="app" class="hub"><h1 hidden>خمّن</h1><div id="view"></div><p id="msg"></p></div>
-<script src="lang2.js?v=65"></script>
-<script src="ui.js?v=65"></script>
+<script src="lang2.js?v=67"></script>
+<script src="ui.js?v=67"></script>
 <script>try { const l = JSON.parse(localStorage.getItem("kh-lang")) || (navigator.language || "ar").slice(0, 2); if (l !== "ar") document.documentElement.dir = "ltr"; } catch (e) {}</script>
 <script src="games.js?v=56"></script>
 <script src="icons.js?v=67"></script>
@@ -62,7 +62,7 @@ const LU = {ar: ["لودو", "ارمِ وارجعهم للبداية"], en: ["Lu
 const MB = {ar: ["مطبّات", "سباق عقبات 3D لحد 16 لاعب"], en: ["Bump Run", "3D obstacle race for 16"], fr: ["Course folle", "Course d'obstacles 3D à 16"], es: ["Carrera Loca", "Carrera de obstáculos 3D"], tr: ["Engelli Koşu", "16 kişilik 3D engel yarışı"]}[G], PH = {ar: ["تخفّى", "صير كرسي أو بطيخة واختبئ"], en: ["Blend In", "Become a chair and hide"], fr: ["Fondu Décor", "Deviens une chaise, cache-toi"], es: ["Camuflados", "Conviértete en silla y escóndete"], tr: ["Kılık Değiştir", "Sandalyeye dönüş ve saklan"]}[G];
 const CC = {ar: ["القافلة", "فريق ضد فريق، أبطال وقدرات"], en: ["Caravan Clash", "Team battle, heroes and skills"], fr: ["La Caravane", "Bataille d'équipes, héros et pouvoirs"], es: ["La Caravana", "Equipos, héroes y poderes"], tr: ["Kervan Savaşı", "Takım savaşı, kahramanlar"]}[G], TG = {ar: ["إيد وحدة", "6 فصول، ما بتنحل إلا سوا"], en: ["All Together", "Puzzles only a team can solve"], fr: ["Tous ensemble", "Des énigmes à résoudre en équipe"], es: ["Todos juntos", "Retos que solo un equipo resuelve"], tr: ["Hep Birlikte", "Ancak takımla çözülen bulmacalar"]}[G];
 const RC = {ar: ["سباق المجانين", "عربيات مضحكة، صواريخ وموز ومقالب", "كورة السيارات", "فريقين وكورة عملاقة ونيترو", "الخط السريع", "اهرب من الشرطة عكس السير"], en: ["Crazy Race", "Silly karts, rockets and bananas", "Car Football", "Two teams, a giant ball and nitro", "Highway Rush", "Outrun the police in traffic"], fr: ["Course de fous", "Bolides rigolos, roquettes et bananes", "Foot en voiture", "Deux équipes, un ballon géant", "Autoroute Folle", "Échappe à la police"], es: ["Carrera Loquísima", "Autos locos, cohetes y plátanos", "Fútbol de autos", "Dos equipos y un balón gigante", "Autopista Veloz", "Escapa de la policía"], tr: ["Çılgın Yarış", "Komik arabalar, roketler, muzlar", "Araba Futbolu", "İki takım, dev bir top", "Otoban Koşusu", "Trafikte polisten kaç"]}[G];
-const VER = 66, U = {ar: ["تحديث", "في نسخة جديدة، اكبس للتحديث", "جارٍ التحديث...", "تم التحديث ✓", "لا يوجد إنترنت، جرّب بعد قليل"], en: ["Update", "New version ready. Tap to update", "Updating...", "Updated ✓", "No internet, try again soon"], fr: ["Mettre à jour", "Nouvelle version. Touche pour mettre à jour", "Mise à jour...", "À jour ✓", "Pas d'internet, réessaie bientôt"], es: ["Actualizar", "Hay una versión nueva. Toca para actualizar", "Actualizando...", "Actualizado ✓", "Sin internet, inténtalo pronto"], tr: ["Güncelle", "Yeni sürüm var. Güncellemek için dokun", "Güncelleniyor...", "Güncellendi ✓", "İnternet yok, birazdan dene"]}[G];
+const VER = 67, U = {ar: ["تحديث", "في نسخة جديدة، اكبس للتحديث", "جارٍ التحديث...", "تم التحديث ✓", "لا يوجد إنترنت، جرّب بعد قليل"], en: ["Update", "New version ready. Tap to update", "Updating...", "Updated ✓", "No internet, try again soon"], fr: ["Mettre à jour", "Nouvelle version. Touche pour mettre à jour", "Mise à jour...", "À jour ✓", "Pas d'internet, réessaie bientôt"], es: ["Actualizar", "Hay una versión nueva. Toca para actualizar", "Actualizando...", "Actualizado ✓", "Sin internet, inténtalo pronto"], tr: ["Güncelle", "Yeni sürüm var. Güncellemek için dokun", "Güncelleniyor...", "Güncellendi ✓", "İnternet yok, birazdan dene"]}[G];
 const NG = {ar: ["نطنط", "حمام السطح", "الحرامي بالزحمة", "تسلّقها"], en: ["Flip Hop", "Rooftop Pigeons", "Thief in the Crowd", "Climb It"], fr: ["Saute-Bouteille", "Pigeons du toit", "Voleur dans la foule", "Grimpe !"], es: ["Salta Botella", "Palomas del tejado", "Ladrón en la multitud", "¡Escálalo!"], tr: ["Şişe Zıpla", "Çatı Güvercinleri", "Kalabalıktaki Hırsız", "Tırman"]}[G];
 const H = {ar: ["جديد", "حركة وأكشن", "سيارات ورياضة", "أسئلة وكلمات", "قعدة وأصحاب"], en: ["New", "Action", "Cars & sports", "Quiz & words", "Party & board"], fr: ["Nouveau", "Action", "Voitures et sport", "Quiz et mots", "Entre amis"], es: ["Nuevo", "Acción", "Autos y deporte", "Preguntas y palabras", "Con amigos"], tr: ["Yeni", "Aksiyon", "Araba ve spor", "Bilgi ve kelime", "Arkadaşlarla"]}[G];
 // كل لعبة مربع: [الرابط، اللون، الأيقونة، الاسم]
