@@ -82,15 +82,17 @@ const RS = (() => {
   // I: {s لف، b بريك/درفت، n نيترو، g بنزين}. يرجع الأحداث
   function drive(W, p, I, o = {}) {
     const E = [], A = W.arena, VM = (A ? 23 : 33) * (o.k || 1) * (1 + .1 * (p.slip || 0)); let sf = sin(p.a), cf = cos(p.a), vf = p.vx * sf + p.vz * cf, vr = -p.vx * cf + p.vz * sf; if (p.inv > 0) p.inv -= DT; if (p.bo > 0) p.bo -= DT; if (p.cr > 0) p.cr -= DT; if (p.cbt > 0 && (p.cbt -= DT) <= 0) p.cb = 0; const on = p.on, out = !A && abs(p.d) > W.W, free = p.cr <= 0, zn = !A && W.zk && on && inZ(W, p.i) ? W.zk : null, GR = o.g || 25; if (p.gl > 0) p.gl -= DT;
-    let s = free ? cl(I.s, -1, 1) : 0; p.st += (s - p.st) * min(1, DT * 11);
+    let s = free ? cl(I.s, -1, 1) : 0; p.st += (s - p.st) * min(1, DT * (o.as ? 9 : 11)); const as = o.as && !A && free;
     if (!p.dr && I.b && abs(s) > .3 && vf > (A ? 11 : 14) && on && free) { p.dr = sign(s); p.dc = 0; E.push(["drift"]); }
     if (p.dr) { p.dc += DT * (.6 + abs(p.st) * .6); if (!I.b || vf < 7 || !free) { if (free && p.dc > .55) { p.bo = max(p.bo, min(1.3, p.dc * .6)); p.ni = min(1, p.ni + min(.3, p.dc * .14)); E.push(["turbo"]); } p.dr = 0; } }
     const nit = p.no = I.n && !A && p.ni > 0 && free && vf > 3 ? 1 : 0; if (nit) p.ni = max(0, p.ni - DT * .36);
     const gas = I.g === undefined ? 1 : I.g, top = (p.bo > 0 ? VM * 1.36 : nit ? VM * 1.33 : VM) * (out ? .55 : 1) * (p.gl > 0 ? .45 : 1) * (zn ? zn[2] : 1);
     if (on) { if (!free) vf -= vf * DT * 1.1; else if (I.b && !p.dr) vf = vf > 0 ? max(0, vf - 36 * DT) : max(-9, vf - 15 * DT); else if (gas) { const ac = (vf < 0 ? 34 : 19) * (p.bo > 0 || nit ? 2.1 : 1); vf = vf > top ? vf + (top - vf) * DT * (out ? 2.6 : 1.3) : min(top, vf + ac * (1 - max(0, vf) / top * .82) * DT); } else vf -= vf * DT * .9; }
     const q = min(1, abs(vf) / 8) * sign(vf || 1), rt = p.dr ? p.dr * 1.12 + p.st * (A ? 1.25 : .95) : p.st * (A ? 2.5 : 1.72 - .32 * min(1, abs(vf) / 40)); let da = -rt * q * (on ? 1 : .35) * DT;
-    if (!A && on && free && abs(s) < .12 && !p.dr && vf > 5) { const e = wrap(atan2(W.TX[p.i], W.TZ[p.i]) - p.a); if (abs(e) < .6) da += e * DT * 1.7; }   // مساعدة خفيفة: يعتدل مع الطريق
-    p.a += da; const g = on ? zn ? zn[1] : p.dr ? 2.5 : 8 : .4, v0 = vr; vr *= Math.exp(-g * DT); if (on) { vf += sign(vf) * abs(v0 - vr) * .5; if (!p.dr) vf -= vf * abs(p.st) * DT * .1; } p.vx = sf * vf - cf * vr; p.vz = cf * vf + sf * vr;
+    // قيادة مساعدة: السيارة بتتبع الطريق لحالها، واللاعب بيزيحها يمين وشمال. عند الطرف بتمشي معه بدل ما تخبط
+    if (as) { const f = (p.s0 + 3 + abs(vf) * .1) / W.ds, k0 = W.id(floor(f) % (W.loop ? W.N : 1e9)), ta = atan2(W.TX[k0], W.TZ[k0]), v = min(1, abs(vf) / 42); let u = p.st * (p.dr ? 1.3 : 1) + (p.dr ? p.dr * .12 : 0); const ed = (W.W - .6 - p.d * sign(u || 1)) / 2.8; if (ed < 1) u *= max(-.1, ed); const ou = abs(p.d) - W.W + 1; if (ou > 0) u = -sign(p.d) * min(.75, .18 + ou * .3); const e = wrap(ta - u * (.66 - .3 * v) - p.a), m = p.dr ? 3.4 : 2.9; da = cl(e * 8.5 - W.K[k0] * vf * .92, -m, m) * (on ? 1 : .6) * min(1, .25 + abs(vf) / 9) * DT; }
+    if (!as && !A && on && free && abs(s) < .12 && !p.dr && vf > 5) { const e = wrap(atan2(W.TX[p.i], W.TZ[p.i]) - p.a); if (abs(e) < .6) da += e * DT * 1.7; }   // مساعدة خفيفة: يعتدل مع الطريق
+    p.a += da; const g = on ? zn ? zn[1] : p.dr ? (as ? 4 : 2.5) : as ? 11 : 8 : .4, v0 = vr; vr *= Math.exp(-g * DT); if (on) { vf += sign(vf) * abs(v0 - vr) * .5; if (!p.dr && !as) vf -= vf * abs(p.st) * DT * .1; } p.vx = sf * vf - cf * vr; p.vz = cf * vf + sf * vr;
     if (on) { const c = cos(da), n = sin(da), k = zn ? .3 : p.dr ? .55 : .8, X = p.vx * c + p.vz * n, Z = p.vz * c - p.vx * n; p.vx += (X - p.vx) * k; p.vz += (Z - p.vz) * k; }
     p.x += p.vx * DT; p.z += p.vz * DT; p.sp = vf;
     if (A) { p.y = 0; wallA(W, p, E); } else {

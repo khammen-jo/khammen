@@ -1,5 +1,13 @@
 // ترجمة ألعاب السيارات: العربي هو المفتاح، والقيم en, fr, es, tr
 Object.assign(X2, {
+"العربية بتمشي مع الطريق لحالها، وإنت بتزيحها يمين وشمال بـ ◀ ▶.":["Your kart follows the road. Move it left and right with ◀ ▶.", "Le kart suit la route. Déplace-le avec ◀ ▶.", "El kart sigue la pista. Muévelo con ◀ ▶.", "Araban yolu takip eder. ◀ ▶ ile sağa sola kaydır."],
+"السيارة بتمشي مع الطريق لحالها، وإنت بتزيحها يمين وشمال بـ ◀ ▶.":["Your car follows the road. Move it left and right with ◀ ▶.", "La voiture suit la route. Déplace-la avec ◀ ▶.", "El auto sigue la ruta. Muévelo con ◀ ▶.", "Araba yolu takip eder. ◀ ▶ ile sağa sola kaydır."],
+"ألعاب سيارات: سباق المجانين، وهروب من الشرطة.":["Car games: Crazy Race and a police chase.", "Jeux : Course de fous et fuite de la police.", "Juegos: Carrera Loquísima y huida de la policía.", "Oyunlar: Çılgın Yarış ve polisten kaçış."],
+"التحكم":["Controls", "Commandes", "Controles", "Kontroller"],
+"أزرار":["Buttons", "Boutons", "Botones", "Düğmeler"],
+"عصا":["Stick", "Stick", "Palanca", "Çubuk"],
+"يمين":["Right", "Droite", "Derecha", "Sağ"],
+"يسار":["Left", "Gauche", "Izquierda", "Sol"],
 "سباق السيارات":["Car Racing","Course de voitures","Carreras de autos","Araba Yarışı"],
 "حلبة السباق":["Grand Circuit","Grand Circuit","Gran Circuito","Büyük Pist"],
 "معركة السيارات":["Car Battle","Bataille de voitures","Batalla de autos","Araba Savaşı"],
