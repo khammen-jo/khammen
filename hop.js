@@ -73,7 +73,7 @@ const Hop = (() => {
   const F = [];
   function forward(list) {
     list.filter(id => id !== peer.id).forEach((id, i, a) => { let p = null, n = 0, dead = false; const f = {id, end() { dead = true; if (p) try { p.destroy(); } catch (e) {} }}; F.push(f);
-      const open = () => { if (dead) return; const K = (i === 0 || i === a.length - 1) ? window.Peer : window.RealPeer || window.Peer, q = p = new K(id);   // الأول والأخير بالطريقين، والباقي مباشر فقط
+      const open = () => { if (dead) return; const K = (i === 0 || i === a.length - 1) ? window.Peer : window.RealPeer || window.Peer, q = p = new K(id); if (K !== window.Peer && window.KhHub) KhHub.keep(q);   // الأول والأخير بالطريقين، والباقي مباشر فقط
         q.on("connection", c => { c.on("data", m => { if (!m || m.t !== "join" && m.t !== "p" && m.t !== "ping") return; if (m.t === "join" && get(() => Kick.bad.has(String(m.id)) || m.dev && Kick.bad.has(String(m.dev)))) return c.send({kick: 1}); c.send({hop: here()}); setTimeout(() => c.close(), 2500); }); });
         q.on("disconnected", () => setTimeout(() => { if (!dead && !q.destroyed && q.disconnected) q.reconnect(); }, 1500)); q.on("error", e => { if (q === p && e.type === "unavailable-id" && !dead) { q.destroy(); if (++n < 12) setTimeout(open, 2500); } }); }; open(); });
   }

@@ -8,10 +8,18 @@ const Back = (() => {
   const ok = r => !!r && PAGES.includes(r.p) && /^[A-Z0-9]{4,10}$/.test(r.c) && typeof r.id === "string" && Date.now() - r.at < LIFE && Date.now() >= r.at - 6e4;
   const last = () => { const r = ls(KEY); return ok(r) ? r : null; }, L = (() => { const l = ls("kh-lang") || (navigator.language || "ar").slice(0, 2), i = ["ar", "en", "fr", "es", "tr"].indexOf(l); return i < 0 ? 1 : i; })();
   const W = {go: ["بنرجّعك للعبة...", "Taking you back to the game...", "On te ramène au jeu...", "Volviendo a la partida...", "Oyuna geri dönülüyor..."], ho: ["بنفتح غرفتك من جديد...", "Reopening your room...", "On rouvre ta salle...", "Reabriendo tu sala...", "Odan yeniden açılıyor..."], sl: ["نفس اسمك ونقاطك، ثواني بس", "Same name, same points", "Même nom, mêmes points", "Mismo nombre, mismos puntos", "Aynı isim, aynı puanlar"], x: ["إلغاء", "Cancel", "Annuler", "Cancelar", "Vazgeç"], no: ["الغرفة مش شغالة هلأ. جرّب «ادخل» بعد شوي", "The room isn't open right now. Try Join again soon", "La salle n'est pas ouverte. Réessaie bientôt", "La sala no está abierta. Intenta de nuevo pronto", "Oda şu an açık değil. Birazdan tekrar dene"], re: ["رجعت غرفتك! بنكمّل أول ما يرجعوا", "Your room is back! We continue when everyone returns", "Ta salle est de retour ! On reprend dès leur retour", "¡Tu sala volvió! Seguimos cuando regresen", "Odan geri geldi! Herkes dönünce devam"], rl: ["رجعت غرفتك! اكبس ابدأ لما يرجعوا", "Your room is back! Press start when they return", "Ta salle est de retour ! Lance quand ils reviennent", "¡Tu sala volvió! Empieza cuando regresen", "Odan geri geldi! Dönünce başlat"]}, w = k => W[k][L];
-  const api = {last, drop: () => { ls(KEY, null); ls("kh-snap", null); ss("kh-in", null); }, as() {}, claim: () => false, save() {}, had: () => ({}), fresh() {}}; if (!PAGES.includes(page)) { ss("kh-in", null); return api; }
+  // الكود كما يكتبه الناس: مسافات، أرقام عربية، حرف O بدل الصفر، أو الرابط كله
+  const clean = s => { s = String(s || ""); if (s.includes("#")) s = s.split("#").pop(); return s.replace(/[٠-٩۰-۹]/g, d => d.charCodeAt(0) & 15).toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/O/g, "0").replace(/I/g, "1"); };
+  const where = c => { const n = c.length; if (n === 6) return (/^10/.test(c) ? "ball" : /^11/.test(c) ? "race" : c[0] === "1" ? "rail" : c[0] === "0" ? "pool" : /^L1/.test(c) ? "mb" : /^L0/.test(c) ? "pr" : /^L[2-9]/.test(c) ? "team" : c[0] === "L" ? "cara" : "laser") + ".html"; return ({4: "play", 5: "price", 7: "party", 8: "hide", 9: "camo", 10: "brawl"}[n] || "") && {4: "play", 5: "price", 7: "party", 8: "hide", 9: "camo", 10: "brawl"}[n] + ".html"; };
+  const api = {clean, where, last, drop: () => { ls(KEY, null); ls("kh-snap", null); ss("kh-in", null); }, as() {}, claim: () => false, save() {}, had: () => ({}), fresh() {}}; if (!PAGES.includes(page)) { ss("kh-in", null); return api; }
 
   // ====== قبل اللعبة: هل هذا لاعب راجع؟ ======
   const tab = ss("kh-tab") || Math.random().toString(36).slice(2); ss("kh-tab", tab);
+  const typed = clean(location.hash), auto0 = !!ss("auto"), hop0 = !!ss("kh-hop");
+  if (typed && !auto0 && !hop0 && where(typed) && where(typed) !== page) { location.replace(where(typed) + "#" + typed); return api; }
+  if (typed && where(typed) && typed !== location.hash.slice(1)) history.replaceState(null, "", location.pathname + location.search + "#" + typed);
+  // مسح باركود غرفة ثانية والصفحة مفتوحة: المتصفح يغيّر آخر الرابط فقط، فندخلها نحن
+  addEventListener("hashchange", () => { const c = clean(location.hash); if (where(c) && c !== get(() => code)) { get(() => Exit.set(() => false)); location.reload(); } });
   let old = [], want = "", rec = last(); const hash = () => location.hash.slice(1).toUpperCase(), hop = get(() => JSON.parse(ss("kh-hop"))), re = get(() => JSON.parse(ss("kh-rehost"))); ss("kh-rehost", null);
   const home = r => r.p + (r.p === "play.html" ? "?g=" + r.k : r.k === "surv" ? "?m=surv" : r.p === "race.html" ? "?g=" + r.k : "");
   if (hop && hop.p === page) old = (Array.isArray(hop.old) ? hop.old : []).map(i => String(i).split("-")[2]).filter(Boolean);
@@ -89,6 +97,8 @@ const Back = (() => {
   addEventListener("DOMContentLoaded", () => {
     const K = get(() => Kick); if (K) { const g0 = K.got; K.got = m => { const r = g0(m); if (r) api.drop(); return r; }; }
     if (want) setTimeout(want === "host" ? open : join, 60);
+    // فتح الباركود واسمه محفوظ عندنا: يدخل الغرفة مباشرة بدون أي ضغطة. الليزر يحتاج ضغطة للكاميرا
+    else if (typed && where(typed) === page && !auto0 && !hop0 && page !== "laser.html" && !(rec && rec.c === typed) && ls("kh-name")) { const t0 = Date.now(), t = setInterval(() => { if (Date.now() - t0 > 12000 || get(() => S) || get(() => peer)) return clearInterval(t); const b = btn("join"), e = document.getElementById("name"); if (!b || !e || !window.Peer) return; clearInterval(t); if (!e.value) e.value = ls("kh-name"); b.click(); }, 60); }
   });
   return api;
 })();

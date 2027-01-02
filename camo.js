@@ -367,7 +367,8 @@ function fromGuest(c, m) {
 }
 function guest() {
   msg("جارٍ دخول الغرفة..."); peer = new Peer(); Voice.hook(peer); peer.on("open", connect); peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
-  peer.on("error", e => { if (e.type === "peer-unavailable" && !S) { peer.destroy(); clearInterval(retry); home(); return msg("لم نجد الغرفة، تأكد أن صاحبها ما زال فاتحاً الصفحة"); } msg("مشكلة في الاتصال، نحاول مرة أخرى..."); }); retry = setInterval(() => { if ((!conn || !conn.open) && !peer.disconnected && !peer.destroyed) connect(); }, 6000);
+  peer.on("error", e => { if (e.type === "peer-unavailable" && !S && Date.now() - peer.born < 20000) { setTimeout(connect, 300); return msg("صاحب الغرفة مش متصل هلأ، بننتظره..."); }
+    if (e.type === "peer-unavailable" && !S) { peer.destroy(); clearInterval(retry); home(); return msg("لم نجد الغرفة، تأكد أن صاحبها ما زال فاتحاً الصفحة"); } msg("مشكلة في الاتصال، نحاول مرة أخرى..."); }); retry = setInterval(() => { if ((!conn || !conn.open) && !peer.disconnected && !peer.destroyed) connect(); }, 6000);
 }
 function wire(c, to) { c.on("data", m => { if (c !== conn || !m) return; if (!pub && Kick.got(m)) { arena(false); return; } if (m.full) return to.full(); if (m.vo) return Voice.got(m.vo); if (m.s) return render(m.s); if (m.b) { if (S && house) { setBodies(m.b); S.found.forEach(([i, by]) => { const b = statues.find(b => b.id === i); if (b) caught(b, by); }); } else late = m.b; return; } if (m.p) return feed(new Map(m.p)); if (m.e) return S && shown(m.e); }); }
 let late = null;

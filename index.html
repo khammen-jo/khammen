@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <script src="compat.js?v=63"></script>
-<script src="back.js?v=63"></script>
+<script src="back.js?v=64"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمّن | ألعاب مع أصحابك</title>
 <meta name="description" content="13 لعبة عربية مجانية تلعبها وحدك أو مع أصحابك، بدون تحميل أو تسجيل.">
-<script>if (/^#10\w{4}$/.test(location.hash)) location.replace("ball.html" + location.hash); else if (/^#11\w{4}$/.test(location.hash)) location.replace("race.html" + location.hash); else if (/^#L[01]\w{4}$/i.test(location.hash)) location.replace((location.hash[2] === "1" ? "mb" : "pr") + ".html" + location.hash); else if (/^#L[2-9]\w{4}$/i.test(location.hash)) location.replace("team.html" + location.hash); else if (/^#L[A-Z]\w{4}$/i.test(location.hash)) location.replace("cara.html" + location.hash); else if (/^#1\w{5}$/.test(location.hash)) location.replace("rail.html" + location.hash); else if (/^#0\w{5}$/.test(location.hash)) location.replace("pool.html" + location.hash); else if (/^#\w{5}$/.test(location.hash)) location.replace("price.html" + location.hash); else if (/^#\w{6}$/.test(location.hash)) location.replace("laser.html" + location.hash); else if (/^#\w{7}$/.test(location.hash)) location.replace("party.html" + location.hash); else if (/^#\w{8}$/.test(location.hash)) location.replace("hide.html" + location.hash); else if (/^#\w{9}$/.test(location.hash)) location.replace("camo.html" + location.hash); else if (/^#\w{10}$/.test(location.hash)) location.replace("brawl.html" + location.hash); else if (/^#\w{4}$/.test(location.hash)) location.replace("play.html" + location.hash);</script>
+<script>(c => { if (Back.where(c)) location.replace(Back.where(c) + "#" + c); })(Back.clean(location.hash));</script>
 <link rel="preload" href="lalezar-ar.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#0b2f30">
 <link rel="manifest" href="manifest.webmanifest">
@@ -30,7 +30,7 @@
 </head>
 <body>
 <div id="app" class="hub"><h1 hidden>خمّن</h1><div id="view"></div><p id="msg"></p></div>
-<script src="lang2.js?v=54"></script>
+<script src="lang2.js?v=64"></script>
 <script src="ui.js?v=59"></script>
 <script src="games.js?v=56"></script>
 <script>
@@ -61,13 +61,13 @@ const MB = {ar: ["مطبّات", "سباق عقبات 3D لحد 16 لاعب"], e
 const CC = {ar: ["القافلة", "فريق ضد فريق، أبطال وقدرات"], en: ["Caravan Clash", "Team battle, heroes and skills"], fr: ["La Caravane", "Bataille d'équipes, héros et pouvoirs"], es: ["La Caravana", "Equipos, héroes y poderes"], tr: ["Kervan Savaşı", "Takım savaşı, kahramanlar"]}[G], TG = {ar: ["إيد وحدة", "6 فصول، ما بتنحل إلا سوا"], en: ["All Together", "Puzzles only a team can solve"], fr: ["Tous ensemble", "Des énigmes à résoudre en équipe"], es: ["Todos juntos", "Retos que solo un equipo resuelve"], tr: ["Hep Birlikte", "Ancak takımla çözülen bulmacalar"]}[G];
 const RC = {ar: ["سباق المجانين", "عربيات مضحكة، صواريخ وموز ومقالب", "كورة السيارات", "فريقين وكورة عملاقة ونيترو", "الخط السريع", "اهرب من الشرطة عكس السير"], en: ["Crazy Race", "Silly karts, rockets and bananas", "Car Football", "Two teams, a giant ball and nitro", "Highway Rush", "Outrun the police in traffic"], fr: ["Course de fous", "Bolides rigolos, roquettes et bananes", "Foot en voiture", "Deux équipes, un ballon géant", "Autoroute Folle", "Échappe à la police"], es: ["Carrera Loquísima", "Autos locos, cohetes y plátanos", "Fútbol de autos", "Dos equipos y un balón gigante", "Autopista Veloz", "Escapa de la policía"], tr: ["Çılgın Yarış", "Komik arabalar, roketler, muzlar", "Araba Futbolu", "İki takım, dev bir top", "Otoban Koşusu", "Trafikte polisten kaç"]}[G];
 const MAIN = [["race.html?g=lap", "#d8337f", "🤪", RC[0], RC[1], 1], ["ball.html", "#1a8a45", "⚽", RC[2], RC[3], 1], ["race.html?g=high", "#1b46b8", "🚓", RC[4], RC[5], 1], ["pr.html", "#17706e", "🪑", PH[0], PH[1], 1], ["mb.html", "#2f6fd6", "🏁", MB[0], MB[1], 1], ...(G === "ar" ? [["play.html?g=mind", "#5a35b0", "🧩", "حرب العقول", "فريقين وألغاز، مين أسرع؟", 1], ["play.html?g=letter", "#c7372f", "🔠", "آخر حرف", "كلمتك بآخر حرف من كلمته", 1]] : []), ["cara.html", "#b8701a", "🐫", CC[0], CC[1]], ["team.html", "#a8482a", "☕", TG[0], TG[1]], ["play.html?g=ludo", "#1c7f4b", "🎲", LU[0], LU[1]], ["play.html?g=last", "#6a45b8", "🃏", LC[0], LC[1]], ...(G === "ar" ? [["play.html?g=code", "#1f62b8", "🎩", "كلمة السر", "فريقين، وتلميح بكلمة وحدة"]] : []), ["rail.html", "#3b2a9a", "🚂", RL[0], RL[1]], ["pool.html", "#0c6a5c", "🎱", PL[0], PL[1]], ["brawl.html", "#d9482b", "👊", BW[0], BW[1]], ["party.html?m=surv", "#b3203f", "👑", SV[0], SV[1]], ...(G === "ar" ? [["play.html?g=bomb", "#33404a", "💣", "قنبلة الفريقين", "جاوبوا وارموها قبل ما تنفجر"], ["play.html?g=ten", "#6a3fb0", "🔟", "العشرة", "فريقين يكشفوا أشهر 10 أجوبة"], ["play.html?g=mafia", "#2a2140", "😈", "المافيا", "ليل، شكوك، وتصويت"], ["play.html?g=phone", "#c2418f", "☎️", "تلفون الرسم", "اكتب، ارسم، واضحكوا"]] : [["play.html?g=fast", "#d95a1e", "⚡", FA[0], FA[1]]]), ["camo.html", "#17706e", "🎨", CM[0], CS], ["price.html", "#8a5a00", "🏷️", t[0], PS], ["laser.html", "#3b2a78", "🔫", t[11], LS], ["play.html?pub=1", "#1583a8", "🌐", t[9], t[10]]];
-const VER = 63, U = {ar: ["تحديث", "في نسخة جديدة، اكبس للتحديث", "جارٍ التحديث...", "تم التحديث ✓", "لا يوجد إنترنت، جرّب بعد قليل"], en: ["Update", "New version ready. Tap to update", "Updating...", "Updated ✓", "No internet, try again soon"], fr: ["Mettre à jour", "Nouvelle version. Touche pour mettre à jour", "Mise à jour...", "À jour ✓", "Pas d'internet, réessaie bientôt"], es: ["Actualizar", "Hay una versión nueva. Toca para actualizar", "Actualizando...", "Actualizado ✓", "Sin internet, inténtalo pronto"], tr: ["Güncelle", "Yeni sürüm var. Güncellemek için dokun", "Güncelleniyor...", "Güncellendi ✓", "İnternet yok, birazdan dene"]}[G];
+const VER = 64, U = {ar: ["تحديث", "في نسخة جديدة، اكبس للتحديث", "جارٍ التحديث...", "تم التحديث ✓", "لا يوجد إنترنت، جرّب بعد قليل"], en: ["Update", "New version ready. Tap to update", "Updating...", "Updated ✓", "No internet, try again soon"], fr: ["Mettre à jour", "Nouvelle version. Touche pour mettre à jour", "Mise à jour...", "À jour ✓", "Pas d'internet, réessaie bientôt"], es: ["Actualizar", "Hay una versión nueva. Toca para actualizar", "Actualizando...", "Actualizado ✓", "Sin internet, inténtalo pronto"], tr: ["Güncelle", "Yeni sürüm var. Güncellemek için dokun", "Güncelleniyor...", "Güncellendi ✓", "İnternet yok, birazdan dene"]}[G];
 const tag = g => g.page ? "هاتف واحد" : g.solo ? "وحدك أو أصحابك" : "مع أصحابك";
 $("view").innerHTML = `<header class="hd"><div class="logo">${t[6]}</div><button id="cube" type="button" aria-label="${t[7]}" title="${t[7]}"><span class="cb">${["🏷️", "🕵️", "🎨", "🌍", "🧠", "✍️"].map(x => `<i>${x}</i>`).join("")}</span></button><select id="lang" aria-label="Language">${Object.entries({ar: "العربية", en: "English", fr: "Français", es: "Español", tr: "Türkçe"}).map(([k, n]) => `<option value="${k}"${k === G ? " selected" : ""}>${n}</option>`).join("")}</select><button id="upd" type="button" aria-label="${U[0]}" title="${U[0]}">🔄</button></header>
 <button id="new" type="button" hidden>✨ ${U[1]}</button>
 <div id="ins" hidden><button id="insb" type="button">📲 ${I[0]}</button><button id="insx" type="button" aria-label="${I[1]}">✕</button></div>
 <div id="bk" hidden><button id="bkb" type="button"></button><button id="bkx" type="button" aria-label="${I[1]}">✕</button></div>
-<form id="jf"><input id="code" maxlength="10" autocomplete="off" aria-label="${t[2]}" placeholder="${t[2]}"><button>${t[4]}</button></form>
+<form id="jf"><input id="code" maxlength="90" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" aria-label="${t[2]}" placeholder="${t[2]}"><button>${t[4]}</button></form>
 <a class="big1" href="party.html"><img src="party/team.webp?v=16" alt=""><span><b>${N[0]}</b><small>${N[1]}</small></span></a>
 <div class="hm">${MAIN.map(m => `<a href="${m[0]}" style="--k:${m[1]}">${m[5] ? `<em>${t[13]}</em>` : ""}<i>${m[2]}</i><b>${m[3]}</b><small>${m[4]}</small></a>`).join("")}</div>
 <p class="gt">${t[5]}</p>
@@ -117,8 +117,8 @@ try { if (sessionStorage.getItem("kh-up")) { sessionStorage.removeItem("kh-up");
   $("bkb").textContent = `↩️ ${B}${r.t ? ": " + r.t : ""} (${r.c})`; $("bk").hidden = false; $("bkb").onclick = () => { location.href = r.p + "#" + r.c; }; $("bkx").onclick = () => { Back.drop(); $("bk").hidden = true; };
 })();
 $("jf").onsubmit = e => {
-  e.preventDefault(); const c = $("code").value.trim().toUpperCase();
-  if (/^10\w{4}$/.test(c)) location.href = "ball.html#" + c; else if (/^11\w{4}$/.test(c)) location.href = "race.html#" + c; else if (/^L[01]\w{4}$/.test(c)) location.href = (c[1] === "1" ? "mb" : "pr") + ".html#" + c; else if (/^L[2-9]\w{4}$/.test(c)) location.href = "team.html#" + c; else if (/^L[A-Z]\w{4}$/.test(c)) location.href = "cara.html#" + c; else if (/^1\w{5}$/.test(c)) location.href = "rail.html#" + c; else if (/^0\w{5}$/.test(c)) location.href = "pool.html#" + c; else if (c.length === 5) location.href = "price.html#" + c; else if (c.length === 6) location.href = "laser.html#" + c; else if (c.length === 7) location.href = "party.html#" + c; else if (c.length === 8) location.href = "hide.html#" + c; else if (c.length === 9) location.href = "camo.html#" + c; else if (c.length === 10) location.href = "brawl.html#" + c; else if (c.length === 4) location.href = "play.html#" + c; else $("code").focus();
+  e.preventDefault(); const c = Back.clean($("code").value), p = Back.where(c); if (p) location.href = p + "#" + c;
+  else say({ar: "الكود مش كامل، اكتبه مثل ما هو عند صاحبك", en: "That code looks incomplete, check it again", fr: "Code incomplet, vérifie-le", es: "Código incompleto, revísalo", tr: "Kod eksik, tekrar kontrol et"}[G]);
 };
 </script>
 </body>

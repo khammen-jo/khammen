@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="compat.js?v=63"></script>
-<script src="back.js?v=63"></script>
+<script src="back.js?v=64"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمّن | ألعاب مع أصحابك</title>
 <link rel="preload" href="lalezar-ar.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-title" content="خمّن">
 <link rel="stylesheet" href="style.css?v=43">
 <link rel="stylesheet" href="classic.css?v=56">
-<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script defer src="net.js?v=59"></script>
+<script defer src="peer.js?v=64"></script>
+<script defer src="net.js?v=64"></script>
 <style>
 .fst #ttl{display:none}.fst #app{padding-top:46px}#fq{padding:12px 14px}#fq .q{font-size:23px;margin:8px 0;min-height:33px}#fq .flag{line-height:1.1}
 #fh{min-height:24px;font-weight:700;color:#17706e}#fw{min-height:30px;font-weight:800;margin-top:6px}#ff{display:grid;grid-template-columns:1fr auto auto;gap:8px;grid-gap:8px;margin-top:6px}#ff input{margin:0;min-width:0}#ff button{margin:0 0 5px;width:auto;padding:0 18px}#ff #fg{padding:0 12px;background:#efe8d8;color:#17302f;--d:#cbbf9f;font-size:14px}
@@ -52,7 +52,7 @@
 <body>
 <div id="app"><h1 id="ttl">خمّن</h1><div id="view"></div><p id="msg" role="status"></p></div>
 <button id="mute" type="button"></button><canvas id="fx"></canvas>
-<script src="lang2.js?v=54"></script>
+<script src="lang2.js?v=64"></script>
 <script src="ui.js?v=59"></script>
 <script src="snd.js?v=61"></script>
 <script src="voice.js?v=51"></script>
@@ -399,6 +399,7 @@ function guest() {
   peer.on("open", connect);
   peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
   peer.on("error", e => {
+    if (e.type === "peer-unavailable" && !S && Date.now() - peer.born < 20000) { setTimeout(connect, 300); return msg("صاحب الغرفة مش متصل هلأ، بننتظره..."); }
     if (e.type === "peer-unavailable" && !S) { peer.destroy(); clearInterval(retry); home(); return msg("لم نجد الغرفة، تأكد أن صاحبها ما زال فاتحاً الصفحة"); }
     msg("مشكلة في الاتصال، نحاول مرة أخرى...");
   });
@@ -647,6 +648,6 @@ Kick.after = id => { if (R && G.phase === "play" && (R.drawer === id || R.odd ==
 Exit.set(() => !!document.querySelector(".head") || S && S.phase !== "end" && !(solo && S.over), () => S && !solo && !pub ? isHost ? "أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع" : "ستخرج من الغرفة، ويمكنك العودة بنفس الرابط" : "");
 addEventListener("load", () => setTimeout(() => { const q = document.createElement("script"); q.src = "qrcode.js?v=8"; document.head.append(q); }, 1200));
 </script>
-<script src="hop.js?v=63"></script>
+<script src="hop.js?v=64"></script>
 </body>
 </html>

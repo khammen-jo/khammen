@@ -325,7 +325,7 @@ function input(id, v) { const p = P.find(p => p.id === id); if (!p || p.bot) ret
 function guest() {
   msg("جارٍ دخول الغرفة..."); peer = new Peer(); Voice.hook(peer); peer.on("open", connect);
   peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
-  peer.on("error", e => { if (e.type === "peer-unavailable" && S) return; if (e.type === "peer-unavailable" && tries < 10) { setTimeout(connect, tries > 3 ? 350 : 0); return; } if (e.type === "peer-unavailable") { peer.destroy(); clearInterval(retry); home(); return msg("لم نجد الغرفة، تأكد أن صاحبها ما زال فاتحاً الصفحة"); } msg("مشكلة في الاتصال، نحاول مرة أخرى..."); });
+  peer.on("error", e => { if (e.type === "peer-unavailable" && S) return; if (e.type === "peer-unavailable" && (peer.born ? Date.now() - peer.born < 20000 : tries < 10)) { msg("صاحب الغرفة مش متصل هلأ، بننتظره..."); setTimeout(connect, tries > 3 ? 350 : 0); return; } if (e.type === "peer-unavailable") { peer.destroy(); clearInterval(retry); home(); return msg("لم نجد الغرفة، تأكد أن صاحبها ما زال فاتحاً الصفحة"); } msg("مشكلة في الاتصال، نحاول مرة أخرى..."); });
   retry = setInterval(() => { if ((!conn || !conn.open) && !peer.disconnected && !peer.destroyed) connect(); }, 8000);
 }
 function connect() {

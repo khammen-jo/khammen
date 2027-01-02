@@ -44,12 +44,19 @@
       sub(t) { if (subs.has(t)) return; subs.add(t); if (up) sub(t); },
       unsub(t) { if (subs.delete(t) && up) pkt(0xA2, new Uint8Array([0, 2]), str(t)); },
       pub(t, d) { if (up) pkt(0x30, str(t), d); },
+      kick() { if (dead) return; const w = ws; ws = null; up = false; tries = 0; try { if (w) w.close(); } catch (e) {} open(); },
       stop() { dead = true; clearInterval(beat); clearTimeout(timer); if (ws) setTimeout(() => { try { ws.close(); } catch (e) {} }, 300); }
     };
     open(); return self;
   }
 
-  window.KhHub = {Hub, HUBS};   // تستعملها «هوشة» لتوزيع اللاعبين العشوائيين
+  // الهاتف يقطع الوصلات بصمت حين نطلع لواتساب أو الصور أو تُقفل الشاشة، فتبقى الغرفة مفتوحة عند صاحبها ولا يجدها أحد. عند الرجوع نجدّد وصلة كل غرفة فوراً
+  const homes = new Set(); let hidAt = 0, woke = 0, pulse = Date.now();
+  const wake = () => { const n = Date.now(); if (n - woke < 1500) return; woke = n; homes.forEach(h => { if (h.p.destroyed) return homes.delete(h); try { if (!h.p.disconnected && h.p.open) h.p.disconnect(); if (h.p.disconnected) h.p.reconnect(); } catch (e) {} (h.hubs() || []).forEach(x => x.kick()); }); };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) hidAt = Date.now(); else { if (hidAt && Date.now() - hidAt > 1500) wake(); hidAt = 0; } });
+  addEventListener("online", wake); addEventListener("pageshow", e => { if (e.persisted) wake(); }); setInterval(() => { const n = Date.now(); if (n - pulse > 8000 && !document.hidden) wake(); pulse = n; }, 1000);
+
+  window.KhHub = {Hub, HUBS, keep: p => homes.add({p, hubs: () => null})};   // تستعملها «هوشة» لتوزيع اللاعبين العشوائيين
 
   // --- التشفير: المفتاح واسم القناة من رمز الغرفة ---
   const rooms = new Map();
@@ -88,7 +95,7 @@
 
   function wrap(id, opts) {
     const p = new Real(id, Object.assign({config: ICE}, opts)), direct = p.connect.bind(p), destroy = p.destroy.bind(p), pipes = new Map();
-    let hubs = null, stopped = false; const heard = new Map(), chain = new Map();
+    p.born = Date.now(); let hubs = null, stopped = false; if (id) homes.add({p, hubs: () => hubs}); const heard = new Map(), chain = new Map();
     // هاتف انقطع نته لا يُغلق اتصاله وحده، فتبقى اللعبة تنتظره. نراقبه، وبعد 9 ثوانٍ نعتبره خرج، وهو يعود وحده حين يرجع نته
     const links = new Map(), watch = c => { if (c && c.peerConnection !== undefined) links.set(c, 0); return c; };
     const guard = setInterval(() => links.forEach((t, c) => { const k = c.peerConnection, st = k && k.iceConnectionState; if (!k || st === "closed") { if (!c.open && (t = t || Date.now()) && Date.now() - t > 30000) links.delete(c); else if (!c.open) links.set(c, t); return; } if (st !== "disconnected" && st !== "failed") { if (t) links.set(c, 0); return; } if (!t) links.set(c, Date.now()); else if (Date.now() - t > 9000) { links.delete(c); try { c.close(); } catch (e) {} } }), 1500);
