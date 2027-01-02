@@ -2,7 +2,7 @@
 // الهواتف تتصل ببعضها مباشرة. إن منعت الشبكة ذلك (شبكات كثيرة للهاتف والبيوت تمنعه) تمر رسائل الغرفة مشفّرة عبر وسيط على الإنترنت.
 // بقية الملفات لا تعرف الفرق: نغلّف Peer فقط.
 (() => {
-  const Real = window.Peer, cs = window.crypto && crypto.subtle;
+  window.KhNet = 1; const Real = window.Peer, cs = window.crypto && crypto.subtle;
   if (!Real || !cs || !window.WebSocket || !window.TextEncoder) return;
   const HUBS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://mqtt.eclipseprojects.io:443/mqtt"];
   const ONLY = /[?&]relay=1/.test(location.search);   // للفحص: الطريق الاحتياطي وحده
