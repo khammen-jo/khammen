@@ -154,3 +154,27 @@ const Scenes = (() => {
   function grain() { const N = noise(), v = document.createElement("canvas"); v.width = v.height = 256; const x = v.getContext("2d"), d = x.createImageData(256, 256); for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) { const a = j * 2 * 512 + i * 2, k = (j * 2 + 2 & 511) * 512 + (i * 2 + 2 & 511), c = 128 + (N[k] - N[a]) * 190 + N[a] * 70, o = (j * 256 + i) * 4; d.data[o] = d.data[o + 1] = d.data[o + 2] = c; d.data[o + 3] = 255; } x.putImageData(d, 0, 0); return v; }
   return {build, tex, grain, KEYS, NAME, seedR};
 })();
+
+// ====== طلع صاحب الغرفة؟ لاعب من الباقين بيستلمها وبتكمل اللعبة بنفس النقاط. مشترك بين «Hide & Paint 3D» و«تمويه» ======
+// الصفحة تعطي: serve() لاستقبال الضيوف، وHeir.take(s) لنسخ إعداداتها، وround() لتكمل
+const Heir = (() => {
+  let g = 0, lost = 0, busy = false, n0 = 0, up = Date.now(), pr = 0, beat = Date.now(); const id = k => PRE + code + (k ? "-" + k : ""), open = () => conn && conn.open, off = () => solo || typeof pub !== "undefined" && pub;
+  function claim(k) {
+    busy = true; const p = new Peer(id(k)); let done = false; const stop = () => { if (done) return; done = true; clearTimeout(t); p.destroy(); busy = false; lost = Date.now(); connect(); }, t = setTimeout(stop, 9000); p.on("error", stop);
+    p.on("open", () => {
+      if (done) return; if (open()) return stop(); done = true; clearTimeout(t); clearInterval(retry); const old = peer, c = conn, s = S, mid = s.phase !== "lobby" && s.phase !== "end"; conn = null; if (c) c.close(); peer = p; try { old.destroy(); } catch (e) {}
+      isHost = true; g = k; lost = 0; busy = false; up = Date.now(); conns.clear(); serve(); Voice.hook(p); G.r = s.phase === "res" ? s.r : Math.max(0, s.r - 1); HB = []; const want = s.players.filter(q => q.on && !q.bot && q.id !== s.h); players = s.players.filter(q => !q.bot && q.id !== s.h).map(q => ({id: q.id, name: q.name, c: q.c, pts: q.pts, add: 0, late: 0, on: q.id === myId})); H.take(s); phase("lobby"); Voice.tell(); Voice.sync(); msg(mid ? "طلع صاحب الغرفة، وصرت إنت صاحبها. بنكمّل هلأ..." : "طلع صاحب الغرفة، وصرت إنت صاحبها");
+      if (mid) { const t0 = Date.now(), w = setInterval(() => { if (G.phase !== "lobby") return clearInterval(w); const n = players.filter(q => q.on).length, dt = Date.now() - t0; if (n < want.length && dt < 15000 || dt < 1500) return; clearInterval(w); if (n < 2) return msg("استنّى حدا يرجع، أو ابعت الكود لأصحابك"); msg(""); H.go(); }, 500); }
+    });
+  }
+  // رجع صاحب الغرفة القديم بعد ما استلمها غيره: يدخل عندهم لاعباً
+  function probe() { const c = peer.connect(id(g + 1), {reliable: true}); if (!c) return; const t = setTimeout(() => c.close(), 4000); c.on("open", () => { clearTimeout(t); c.close(); try { sessionStorage.setItem("auto", code); } catch (e) {} location.hash = code; location.reload(); }); }
+  setInterval(() => {
+    const n = Date.now(), slept = n - beat > 4000; beat = n; if (off() || !peer || !code) return;
+    if (isHost) { if (!conns.size && peer.open && (G.phase !== "lobby" || n - up < 30000) && n - pr > 5000) { pr = n; probe(); } return; }
+    if (!S || !lost || busy || open()) return; if (slept) { lost = n; return; } const k = S.players.filter(p => p.on && !p.bot && p.id !== S.h).findIndex(p => p.id === myId); if (k >= 0 && n - lost > 5000 + k * 8000 && navigator.onLine !== false) return claim((S.g || 0) + 1); if ((n - lost) / 1000 % 3 < 1) connect();
+  }, 1000);
+  addEventListener("pagehide", () => { if (isHost && !off()) conns.forEach((_, c) => { try { if (c.open) c.send({bye: 1}); } catch (e) {} }); });
+  addEventListener("DOMContentLoaded", () => { try { if (sessionStorage.getItem("auto") !== code0()) return; sessionStorage.removeItem("auto"); setTimeout(() => { const b = document.getElementById("join"); if (window.Peer && b && !S) b.click(); }, 600); } catch (e) {} }); const code0 = () => location.hash.slice(1).toUpperCase() || "-";
+  const H = {take() {}, go: () => round(), get g() { return g; }, get busy() { return busy; }, next: () => id(S ? (S.g || 0) + (lost ? n0++ % 2 : 0) : [0, 1, 0, 2][n0++ % 4]), up() { up = Date.now(); }, ok() { if (lost) { lost = 0; msg(""); const t = document.getElementById("tst"); if (t) t.hidden = true; } }, lose(f) { if (S && !isHost && !off() && !lost) lost = Date.now() - (f ? 3500 : 0); }}; return H;
+})();
