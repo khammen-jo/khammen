@@ -233,9 +233,9 @@ function serve() {
   peer.on("disconnected", () => setTimeout(() => { if (peer === me0 && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
 }
 function hostErr(e) { if (e.type === "unavailable-id" && !isHost) { peer.destroy(); return host(); } if (e.type === "peer-unavailable") return; msg("مشكلة في الاتصال: " + e.type); if (!isHost) V.querySelectorAll("button").forEach(b => b.disabled = false); }
-function gone(id) {   // خرج لاعب: لا نترك الباقين ينتظرونه
-  const p = players.find(p => p.id === id); if (p) p.on = false; rdy.delete(id); push(); Voice.sync(); if (G.phase === "lobby" || G.phase === "end") return; if (on().length < 2) { G.r = G.n; return round(); }
-  if (G.seek === id && G.phase !== "res") { G.r--; G.n = Math.max(G.n, G.r + 1); return round(); } if (G.phase === "hide" && hiders().every(p => rdy.has(p.id))) collect(); if (G.phase === "col" && hiders().every(p => got.has(p.id))) hunt();
+let aloneT = 0; function gone(id) {   // خرج لاعب: لا نترك الباقين ينتظرونه
+  const p = players.find(p => p.id === id); if (p) p.on = false; rdy.delete(id); push(); Voice.sync(); if (G.phase === "lobby" || G.phase === "end") return; if (on().length < 2) { clearTimeout(aloneT); aloneT = setTimeout(() => { if (isHost && on().length < 2 && !["lobby", "end"].includes(G.phase)) { G.r = G.n; round(); } }, 12000); return; }   // النت فصل لحظة؟ نستنّاهم قبل ما ننهي
+  if (G.seek === id && G.phase !== "res") { const r0 = G.r + "|" + G.seed; setTimeout(() => { if (isHost && r0 === G.r + "|" + G.seed && ["hide", "col", "hunt"].includes(G.phase) && on().length > 1 && !on().some(p => p.id === id)) { G.r--; G.n = Math.max(G.n, G.r + 1); round(); } }, 7000); } if (G.phase === "hide" && hiders().every(p => rdy.has(p.id))) collect(); if (G.phase === "col" && hiders().every(p => got.has(p.id))) hunt();
 }
 Kick.after = id => { conns.forEach((i, c) => { if (i === id) conns.delete(c); }); gone(id); };
 function fromGuest(c, m) {

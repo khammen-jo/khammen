@@ -355,9 +355,9 @@ function host() {
   peer.on("error", e => { if (e.type === "unavailable-id" && !isHost) { peer.destroy(); return host(); } if (e.type === "peer-unavailable") return; msg("مشكلة في الاتصال: " + e.type); if (!isHost) V.querySelectorAll("button").forEach(b => b.disabled = false); });
 }
 function serve() { const me0 = peer; Heir.up(); peer.on("connection", c => { c.on("data", m => fromGuest(c, m)); c.on("close", () => { const id = conns.get(c); conns.delete(c); if (!id || [...conns.values()].includes(id)) return; gone(id); }); }); peer.on("disconnected", () => setTimeout(() => { if (peer === me0 && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000)); }
-function gone(id) {
-  const p = players.find(p => p.id === id); if (p) p.on = false; rdy.delete(id); pos.delete(id); const f = figs.get(id); if (f) { f.free(); figs.delete(id); } push(); Voice.sync(); if (G.phase === "lobby" || G.phase === "end") return; if (on().length < 2) { G.r = G.n; G.phase = "res"; return round(); }
-  if (isSeek(id) && G.phase !== "res" && !on().some(p => isSeek(p.id))) { G.r--; return round(); } if (G.phase === "col" && hiders().every(p => got.has(p.id))) hunt();
+let aloneT = 0; function gone(id) {
+  const p = players.find(p => p.id === id); if (p) p.on = false; rdy.delete(id); pos.delete(id); const f = figs.get(id); if (f) { f.free(); figs.delete(id); } push(); Voice.sync(); if (G.phase === "lobby" || G.phase === "end") return; if (on().length < 2) { clearTimeout(aloneT); aloneT = setTimeout(() => { if (isHost && on().length < 2 && !["lobby", "end"].includes(G.phase)) { G.r = G.n; G.phase = "res"; round(); } }, 12000); return; }
+  if (isSeek(id) && G.phase !== "res" && !on().some(p => isSeek(p.id))) { const r0 = G.r + "|" + G.seed; setTimeout(() => { if (isHost && r0 === G.r + "|" + G.seed && ["hide", "col", "hunt"].includes(G.phase) && on().length > 1 && !on().some(p => isSeek(p.id))) { G.r--; round(); } }, 7000); } if (G.phase === "col" && hiders().every(p => got.has(p.id))) hunt();
 }
 Kick.after = id => { conns.forEach((i, c) => { if (i === id) conns.delete(c); }); gone(id); };
 function fromGuest(c, m) {
