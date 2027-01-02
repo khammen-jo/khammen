@@ -4,9 +4,9 @@ const Hop = (() => {
   // المفتاح، الصفحة، الإعداد، الرمز، أكثر عدد، أقل عدد، الأسماء (بدون ترجمة = للعربية فقط)
   const L = [
     ["haysa","party.html","","🎉",12,2,["هيصة","Haysa","Haysa","Haysa","Haysa"]],
-    ["lap","race.html","g=lap","🏎️",12,2,["حلبة السباق","Grand Circuit","Grand Circuit","Gran Circuito","Büyük Pist"]],
+    ["lap","race.html","g=lap","🤪",12,2,["سباق المجانين","Crazy Race","Course de fous","Carrera Loquísima","Çılgın Yarış"]],
     ["kart","race.html","g=kart","💥",12,2,["معركة السيارات","Car Battle","Bataille de voitures","Batalla de autos","Araba Savaşı"]],
-    ["high","race.html","g=high","🛣️",12,2,["الخط السريع","Highway Rush","Autoroute Folle","Autopista Veloz","Otoban Koşusu"]],
+    ["high","race.html","g=high","🚓",12,2,["الخط السريع","Highway Rush","Autoroute Folle","Autopista Veloz","Otoban Koşusu"]],
     ["mb","mb.html","","🏁",16,2,["مطبّات","Bump Run","Course folle","Carrera Loca","Engelli Koşu"]],
     ["pr","pr.html","","🪑",12,2,["تخفّى","Blend In","Fondu Décor","Camuflados","Kılık Değiştir"]],
     ["cara","cara.html","","🐫",10,2,["القافلة","Caravan Clash","La Caravane","La Caravana","Kervan Savaşı"]],
