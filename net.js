@@ -2,7 +2,7 @@
 // الهواتف تتصل ببعضها مباشرة. إن منعت الشبكة ذلك (شبكات كثيرة للهاتف والبيوت تمنعه) تمر رسائل الغرفة مشفّرة عبر وسيط على الإنترنت.
 // بقية الملفات لا تعرف الفرق: نغلّف Peer فقط.
 (() => {
-  const Real = window.Peer, cs = window.crypto && crypto.subtle;
+  window.KhNet = 1; const Real = window.Peer, cs = window.crypto && crypto.subtle;
   if (!Real || !cs || !window.WebSocket || !window.TextEncoder) return;
   const HUBS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://mqtt.eclipseprojects.io:443/mqtt"];
   const ONLY = /[?&]relay=1/.test(location.search);   // للفحص: الطريق الاحتياطي وحده
@@ -99,7 +99,9 @@
     // هاتف انقطع نته لا يُغلق اتصاله وحده، فتبقى اللعبة تنتظره. نراقبه، وبعد 9 ثوانٍ نعتبره خرج، وهو يعود وحده حين يرجع نته
     const links = new Map(), watch = c => { if (c && c.peerConnection !== undefined) links.set(c, 0); return c; };
     const guard = setInterval(() => links.forEach((t, c) => { const k = c.peerConnection, st = k && k.iceConnectionState; if (!k || st === "closed") { if (!c.open && (t = t || Date.now()) && Date.now() - t > 30000) links.delete(c); else if (!c.open) links.set(c, t); return; } if (st !== "disconnected" && st !== "failed") { if (t) links.set(c, 0); return; } if (!t) links.set(c, Date.now()); else if (Date.now() - t > 9000) { links.delete(c); try { c.close(); } catch (e) {} } }), 1500);
-    p.on("connection", c => { if (!c.relay) watch(c); });
+    // لاعب يغرق الغرفة بالرسائل لا يوقف هاتف صاحبها: لكل اتصال رصيد واسع يتجدد، ومن يتجاوزه طويلاً يخرج
+    const meter = c => { let left = 2400, at = Date.now(), lost = 0; const k = c.relay ? "fire" : "emit", f = c[k]; c[k] = function (e, m) { if (e === "data") { if (!m || typeof m !== "object") return false; const n = Date.now(); left = Math.min(2400, left + (n - at) * .24); at = n; if (left < 1) { if (++lost === 4000) setTimeout(() => c.close(), 0); return false; } left--; } return f.apply(this, arguments); }; };
+    p.on("connection", c => { if (!c.relay) watch(c); meter(c); });
     if (!id) addEventListener("pagehide", () => links.forEach((t, c) => { try { c.close(); } catch (e) {} }));   // من يغلق الصفحة يخرج فوراً
     // رجع من واتساب أو من قفل الشاشة بعد غياب: نعيد الاتصال فوراً بدل انتظار أن يكتشف الهاتف أنه انقطع
     let away = 0; if (!id) document.addEventListener("visibilitychange", () => { if (document.hidden) { away = Date.now(); return; } const t = away; away = 0; if (!t || stopped || Date.now() - t < 9000 || typeof pub !== "undefined" && pub) return; links.forEach((t, c) => { if (c.open) { links.delete(c); try { c.close(); } catch (e) {} } }); const again = n => { if (stopped) return; try { if (typeof conn !== "undefined" && conn && conn.open) return; if (!p.disconnected && typeof connect === "function") return connect(); } catch (e) {} if (n) setTimeout(again, 700, n - 1); }; setTimeout(again, 400, 6); });
@@ -137,7 +139,7 @@
         listen(r.t + "/" + key, async (h, d) => { const m = await unlock(r.k, d); if (m.c !== key) return; if (m.k === "x") return pipe.hub() && pipe.hub() !== h ? 0 : pipe.end(); if (m.k === "ok") return pipe.start(h); if (pipe.hub() === h) pipe.data(m); });
         const again = setInterval(() => { if (over || pipe.open || stopped) return clearInterval(again); pipe.dial(); }, 1500);
       }, ONLY || slowNet ? 0 : WAIT);
-      t2 = setTimeout(() => { if (!over && !live && !stopped && typeof msg === "function" && !(typeof pub !== "undefined" && pub)) msg("الاتصال بطيء، نحاول مرة أخرى..."); }, 5500);
+      t2 = setTimeout(() => { if (!over && !live && !stopped && typeof msg === "function" && !(typeof isHost !== "undefined" && isHost) && !(typeof pub !== "undefined" && pub)) msg("الاتصال بطيء، نحاول مرة أخرى..."); }, 5500);
       return f;
     };
     p.destroy = () => { if (!stopped) { stopped = true; clearInterval(tick); clearInterval(guard); [...pipes.values()].forEach(c => c.close()); const h = hubs; if (h) setTimeout(() => h.forEach(x => x.stop()), 200); } destroy(); };

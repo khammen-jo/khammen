@@ -29,11 +29,11 @@ Kick.after = id => { conns.forEach((i, c) => { if (i === id) conns.delete(c); })
 function fromGuest(c, m) {
   if (!m || typeof m !== "object") return; saw.set(c, Date.now());
   if (m.t === "join") {
-    if (!pub && Kick.refuse(m, c)) return; const id = String(m.id).slice(0, 30); let p = players.find(p => p.id === id); if (p && p.kicked) return; conns.forEach((i, o) => { if (i === id && o !== c) { conns.delete(o); try { o.send({dup: 1}); } catch (e) {} setTimeout(() => o.close(), 400); } });
+    if (!pub && Kick.refuse(m, c)) return; const id = String(m.id).slice(0, 30); let p = players.find(p => p.id === id); if (p && p.kicked) return; if (pub && id === myId) return c.send({full: 1}); conns.forEach((i, o) => { if (i === id && o !== c) { conns.delete(o); try { o.send({dup: 1}); } catch (e) {} setTimeout(() => o.close(), 400); } });
     const nm = pub ? nick(id) : String(m.name || "؟").slice(0, 15); if (p) p.on = true; else { if (!BUSY()) players = players.filter(p => p.on); if (players.length >= GM.MAX) { const k = players.findIndex(p => !p.on); if (k < 0) return c.send({full: 1}); players.splice(k, 1); } p = mkP(id, nm); players.push(p); } if (GM.joined) GM.joined(p);
     conns.set(c, id); push(); return Voice.sync();
   }
-  const id = conns.get(c); if (!id) return; if (m.t === "p") return c.send({hb: m.c, h: now()}); if (m.t === "vo") return Voice.set(id, m.on === true); if (m.t === "e" && EMO[m.k]) return react(id, m.k | 0); GM.fromGuest(id, m, c);
+  const id = conns.get(c); if (!id) return; if (m.t === "p") return c.send({hb: m.c, h: now()}); if (m.t === "vo") return Voice.set(id, m.on === true); if (m.t === "e" && EMO[m.k]) { if (Date.now() - (c.emo || 0) < 500) return; c.emo = Date.now(); return react(id, m.k | 0); } GM.fromGuest(id, m, c);
 }
 function react(id, k) { conns.forEach((_, c) => { if (c.open) c.send({e: [id, k]}); }); fly(id, k); }
 function guest() {
@@ -43,9 +43,9 @@ function guest() {
 const hello = c => { msg(""); heard = Date.now(); c.send({t: "join", id: myId, name: pub ? "" : myName, dev: Kick.dev}); };
 function connect() {
   if (conn && conn.open || claiming || isHost || !peer || peer.destroyed) return; if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} return; } if (conn) { const o = conn; conn = null; o.close(); } tryAt = Date.now(); const c = conn = peer.connect(roomId(S ? (S.g || 0) + tries++ % 2 : joinG), {reliable: true}); if (!c) return; c.on("open", () => { if (c !== conn) return c.close(); hello(c); if (!pub) Voice.tell(); });
-  wire(c, () => { clearInterval(retry); peer.destroy(); S = null; leave(); home(); msg("الغرفة مكتملة"); }); c.on("close", () => { if (c === conn) { conn = null; S ? lose() : setTimeout(connect, 600); } });
+  wire(c, () => { clearInterval(retry); Voice.quit(); peer.destroy(); S = null; leave(); home(); msg("الغرفة مكتملة"); }); c.on("close", () => { if (c === conn) { conn = null; S ? lose() : setTimeout(connect, 600); } });
 }
-function wire(c, isFull) { best = 1e9; c.on("data", m => { if (c !== conn || !m) return; heard = Date.now(); if (m.e) return fly(m.e[0], m.e[1]); if (m.hb) return sync(m); if (m.bye) { conn = null; c.close(); return lose(true); } if (m.dup) { clearInterval(retry); conn = null; S = null; leave(); peer.destroy(); home(); return msg("فتحت نفس اللعبة بصفحة ثانية، فكمّلنا هناك"); } if (!pub && Kick.got(m)) return leave(); if (m.full) return isFull(); if (m.vo) return Voice.got(m.vo); if (m.s) { if (lostAt) { lostAt = 0; msg(""); $("toast").className = ""; } return render(m.s); } GM.got(m); }); }
+function wire(c, isFull) { best = 1e9; c.on("data", m => { if (c !== conn || !m) return; heard = Date.now(); if (m.e) return fly(m.e[0], m.e[1]); if (m.hb) return sync(m); if (m.bye) { conn = null; c.close(); return lose(true); } if (m.dup) { clearInterval(retry); conn = null; Voice.quit(); S = null; leave(); peer.destroy(); home(); return msg("فتحت نفس اللعبة بصفحة ثانية، فكمّلنا هناك"); } if (!pub && Kick.got(m)) return leave(); if (m.full) return isFull(); if (m.vo) return Voice.got(m.vo); if (m.s) { if (lostAt) { lostAt = 0; msg(""); $("toast").className = ""; } return render(m.s); } GM.got(m); }); }
 function lose(fast) { if (!S || isHost) return; if (!lostAt) { lostAt = Date.now() - (fast ? 3300 : 0); tries = fast ? 1 : 0; } msg("انقطع الاتصال، نحاول العودة..."); toast("انقطع الاتصال، نحاول العودة...", "", 9000); if (!fast) connect(); }
 setInterval(() => {
   const n = Date.now(), slept = n - beatAt > 4000; beatAt = n; if (!S) return;

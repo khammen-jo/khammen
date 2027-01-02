@@ -38,12 +38,12 @@ const Sfx = (() => {
     ouch() { nz(0, .2, 260, 1.4); tone(0, .28, 210, 55, "sawtooth", .5); }, kill() { [523, 659, 784, 1047].forEach((f, i) => tone(i * .08, .26, f, f, "square", .14)); }, dead() { tone(0, .9, 420, 48, "sawtooth", .4); nz(0, .6, 320, .8); },
     beep() { tone(0, .12, 660, 660, "square", .16); }, go() { tone(0, .45, 990, 990, "square", .2); }, up() { tone(0, .3, 300, 1200, "triangle", .3); }, boom() { nz(0, .55, 380, 1.6); tone(0, .4, 170, 34, "sine", 1); }, warn() { tone(0, .1, 880, 440, "square", .1); }
   };
-  return {on, play: k => { try { if (c && !quiet()) P[k](); } catch (e) {} }};
+  return {on, play: k => { try { if (c && !quiet()) { out.gain.value = Snd.cur().s; P[k](); } } catch (e) {} }};
 })();
 
 // ====== الكاميرا والتعرف على الأشخاص ======
 const cam = $("cam"), eye = document.createElement("canvas"); eye.width = eye.height = 320; const ex = eye.getContext("2d", {willReadFrequently: true});
-let stream = null, ai = null, aiPct = 0, aiErr = "", aiLoading = null, last = {t: 0, box: null, all: []}, cost = 60, gyro = null;
+let stream = null, ai = null, aiPct = 0, aiErr = "", aiTry = 0, aiLoading = null, last = {t: 0, box: null, all: []}, cost = 60, gyro = null;
 async function camera() {
   if (stream && stream.active) return true;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg("المتصفح لا يسمح بالكاميرا. افتح الرابط من كروم أو سفاري"); return false; }
@@ -59,7 +59,7 @@ function motion() {   // يُطلب من ضغطة زر مباشرة، كما ي�
 function brain() {
   if (aiLoading) return aiLoading; aiErr = "";
   return aiLoading = (async () => {
-    const mod = import(CDN + "/vision_bundle.mjs"), res = await fetch("laser/person.tflite"); if (!res.ok) throw Error("model");
+    const mod = import(CDN + "/vision_bundle.mjs" + (aiTry ? "?t=" + aiTry : "")); mod.catch(() => {}); const res = await fetch("laser/person.tflite"); if (!res.ok) throw Error("model");
     const total = 4602795, rd = res.body.getReader(), parts = []; let got = 0;
     for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; aiPct = Math.min(70, Math.round(70 * got / total)); progress(); }
     const buf = new Uint8Array(got); let o = 0; parts.forEach(p => { buf.set(p, o); o += p.length; });
@@ -68,7 +68,7 @@ function brain() {
     const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     for (const d of ios ? ["CPU"] : ["GPU", "CPU"]) { try { const m = await make(d); m.detect(eye); const t = performance.now(); m.detect(eye); cost = performance.now() - t; if (d === "GPU" && cost > 250) { m.close(); continue; } ai = m; break; } catch (e) {} }
     if (!ai) throw Error("ai"); aiPct = 100; progress();
-  })().catch(e => { aiLoading = null; aiErr = "تعذر تجهيز الكاميرا الذكية، تأكد من الإنترنت"; progress(); });
+  })().catch(e => { aiLoading = null; aiErr = "تعذر تجهيز الكاميرا الذكية، تأكد من الإنترنت"; progress(); setTimeout(() => { if (!ai) brain(); }, Math.min(20000, 4000 * ++aiTry)); });   // النت رجع؟ نكمل وحدنا، بدل أن تبقى الغرفة تنتظر
 }
 // ننظر إلى مربع وسط الصورة فقط، فنرى الشخص البعيد بوضوح أكبر
 function look() {
@@ -93,7 +93,7 @@ function shirt(b) {
 const like = (a, b) => a.reduce((s, k, i) => s + Math.min(k, b[i]), 0);
 // من الذي في مرمى التصويب؟
 function target(L) {
-  if (!L.box || !S) return null; const foes = S.players.filter(p => p.on && p.id !== myId);
+  if (!L.box || !S) return null; const foes = S.players.filter(p => p.on && !p.wait && p.id !== myId);
   if (foes.length === 1) return foes[0].id;
   const s = shirt(L.box); if (!s) return null; const r = foes.filter(p => p.sig).map(p => [like(p.sig, s.v), p.id]).sort((a, b) => b[0] - a[0]);
   return r[0] && r[0][0] > .4 && (!r[1] || r[0][0] - r[1][0] > .08) ? r[0][1] : null;
@@ -109,14 +109,14 @@ function home() {
   V.innerHTML = `<div class="card"><div class="hero"><img class="d" src="laser/d.webp" alt=""><i></i><img class="g" src="laser/r.webp" alt=""></div>
     ${inv ? "" : `<ol class="how"><li>هاتفك مسدس ليزر. صوّب الكاميرا على صاحبك واضغط «طاخ!».</li><li>الحيطان والكنب درع حقيقي: إذا لم تره الكاميرا، لن يُصاب.</li><li>اختبئ قليلاً وترجع صحتك.</li></ol>`}
     <input id="name" maxlength="15" placeholder="اسمك" aria-label="اسمك" value="${esc(load("name") || "")}">
-    ${inv ? `<button id="join">ادخل المعركة ${esc(c)}</button>` : `<button id="make">أنشئ معركة مع أصحابك</button><button id="solo" class="alt">تدرّب وحدك ضد الدرونز${b ? " (رقمك " + b + ")" : ""}</button>`}
+    ${inv ? `<button id="join">ادخل المعركة ${esc(c)}</button>` : `<button id="make">أنشئ معركة مع أصحابك</button><div class="jrow"><input id="cd" maxlength="90" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="كود الغرفة" aria-label="كود الغرفة"><button id="jn" class="alt">ادخل</button></div><button id="solo" class="alt">تدرّب وحدك ضد الدرونز${b ? " (رقمك " + b + ")" : ""}</button>`}
     <p class="warn">⚠️ العبوا في مكان مفتوح وآمن، بعيداً عن الدرج والشارع والزجاج، ولا تركض وعينك على الشاشة. صورة الكاميرا تبقى في هاتفك ولا تُرسل لأحد.</p></div>` + back;
   const go = f => async () => {
     myName = $("name").value.trim(); if (!myName) return msg("اكتب اسمك أولاً"); if (!window.Peer) return msg("لم يتم تحميل مكتبة الاتصال، تأكد من الإنترنت وحدّث الصفحة");
     keep("name", myName); Sfx.on(); motion(); msg("اسمح بالكاميرا لتلعب..."); const bs = V.querySelectorAll("button"); bs.forEach(b => b.disabled = true);
     if (!await camera()) { bs.forEach(b => b.disabled = false); return; } msg(""); brain(); f();
   };
-  if ($("make")) $("make").onclick = go(host); if ($("join")) $("join").onclick = go(() => { code = c; guest(); });
+  if ($("make")) $("make").onclick = go(host); if ($("jn")) { const f = () => { const k = Back.clean($("cd").value), pg = Back.where(k); if (pg && pg !== "laser.html") return location.href = pg + "#" + k; if (!pg) return msg("اكتب كود الغرفة"); go(() => { code = k; guest(); })(); }; $("jn").onclick = f; $("cd").onkeydown = e => { if (e.key === "Enter") f(); }; } if ($("join")) $("join").onclick = go(() => { code = c; guest(); });
   if ($("solo")) $("solo").onclick = async () => { Sfx.on(); motion(); await camera(); msg(""); drones(); };
 }
 
@@ -137,7 +137,8 @@ function onGuest(c, m) {
   if (!m || typeof m !== "object") return;
   if (m.t === "join") {
     if (Kick.refuse(m, c)) return; const id = String(m.id).slice(0, 30), p = who(id); if (!p && players.filter(p => p.on).length >= 12) return c.send({full: 1});
-    conns.set(c, id); if (p) p.on = true; else players.push(fresh(id, String(m.name).slice(0, 15))); push(); return Voice.sync();
+    conns.set(c, id); if (p) p.on = true; else players.push(Object.assign(fresh(id, String(m.name || "؟").slice(0, 15)), {wait: G.phase === "count" || G.phase === "play"}));   // من وصل والمعركة شغالة يدخل التالية: قميصه لم يُمسح بعد
+    push(); return Voice.sync();
   }
   const id = conns.get(c); if (!id) return; if (m.t === "vo") return Voice.set(id, m.on === true); act(id, m);
 }
@@ -147,7 +148,7 @@ function act(id, m) {
   if (m.t === "sig") { const q = who(m.of); if (q && q !== p && Array.isArray(m.v) && m.v.length === 15 && Array.isArray(m.c)) { q.sig = m.v.map(Number); q.col = m.c.slice(0, 3).map(n => Math.max(0, Math.min(255, Number(n) | 0))); push(); } return; }
   if (m.t === "hit") {
     const g = Object.prototype.hasOwnProperty.call(GUNS, m.w) && GUNS[m.w], q = who(m.to);
-    if (!g || G.phase !== "play" || !q || q === p || !q.on || p.dead || q.dead || now < q.inv || now - (p.shot || 0) < g.gap * .7) return;
+    if (!g || G.phase !== "play" || !q || q === p || !q.on || p.wait || q.wait || p.dead || q.dead || now < q.inv || now - (p.shot || 0) < g.gap * .7) return;
     p.shot = now; const dmg = Math.round(g.dmg * (m.h ? 1.5 : 1)); q.hp -= dmg; q.hurt = now; const kill = q.hp <= 0;
     if (kill) { q.hp = 0; q.dead = now + 5000; q.d++; p.k++; } cast({ev: [p.id, q.id, dmg, !!m.h, kill]}); push();
   }
@@ -157,7 +158,7 @@ let beat = 0;
 function tick() {
   const now = Date.now();
   if (G.phase === "count" && now >= G.end) { G.phase = "play"; G.end = now + G.mins * 6e4; players.forEach(p => p.inv = 0); return push(); }
-  if (G.phase !== "play") return; if (now >= G.end || players.filter(p => p.on).length < 2) { G.phase = "end"; return push(); }
+  if (G.phase !== "play") return; if (now >= G.end || players.filter(p => p.on && !p.wait).length < 2) { G.phase = "end"; return push(); }
   let ch = false; players.forEach(p => { if (p.dead && now >= p.dead) { p.dead = 0; p.hp = 100; p.inv = now + 3000; ch = true; } else if (!p.dead && p.hp < 100 && now - p.hurt > 6000) p.hp = Math.min(100, p.hp + 2); });
   if (ch || ++beat % 3 === 0) push();
 }
@@ -167,10 +168,10 @@ function start() {
     const u = on.filter(p => !p.sig); if (u.length) return msg("امسحوا لون قميص: " + u.map(p => p.name).join("، "));
     for (let i = 0; i < on.length; i++) for (let j = 0; j < i; j++) if (like(on[i].sig, on[j].sig) > .72) return msg("قميص " + on[i].name + " يشبه قميص " + on[j].name + "، غيّروا أحدهما ثم امسحوه من جديد");
   }
-  players = on; players.forEach(p => Object.assign(p, {hp: 100, k: 0, d: 0, dead: 0, inv: 0, hurt: 0})); G.phase = "count"; G.end = Date.now() + 6000; push();
+  players = on; players.forEach(p => Object.assign(p, {hp: 100, k: 0, d: 0, dead: 0, inv: 0, hurt: 0, wait: false})); G.phase = "count"; G.end = Date.now() + 6000; push();
 }
 function push() {
-  const now = Date.now(), s = {phase: G.phase, mins: G.mins, left: Math.max(0, G.end - now), players: players.filter(p => !p.kicked).map(p => ({id: p.id, name: p.name, on: p.on, pct: p.pct, hp: Math.round(p.hp), k: p.k, d: p.d, dead: p.dead ? Math.max(1, p.dead - now) : 0, inv: now < p.inv, sig: p.sig, col: p.col}))};
+  const now = Date.now(), s = {phase: G.phase, mins: G.mins, left: Math.max(0, G.end - now), players: players.filter(p => !p.kicked).map(p => ({id: p.id, name: p.name, on: p.on, pct: p.pct, hp: Math.round(p.hp), k: p.k, d: p.d, dead: p.dead ? Math.max(1, p.dead - now) : 0, inv: now < p.inv, wait: !!p.wait, sig: p.sig, col: p.col}))};
   conns.forEach((i, c) => { if (c.open) c.send(s); }); render(s);
 }
 function guest() {
@@ -196,18 +197,18 @@ const me = () => S && S.players.find(p => p.id === myId) || {};
 function list(s) {
   const need = s.players.filter(p => p.on).length > 2;
   return s.players.slice().sort((a, b) => b.k - a.k || a.d - b.d).map((p, i) => {
-    let r = s.phase === "end" ? `${p.k} إصابة قاضية | خسر ${p.d}` : !p.on ? "غادر" : p.pct < 100 ? "يجهّز " + p.pct + "%" : need && !p.sig ? (p.id === myId ? "دع صاحبك يمسح قميصك" : "ينقص لون القميص") : "جاهز ✓";
+    let r = s.phase === "end" ? `${p.k} إصابة قاضية | خسر ${p.d}` : !p.on ? "غادر" : s.phase !== "lobby" && !p.wait ? `${p.k} إصابة قاضية | خسر ${p.d}` : p.wait ? "ينتظر الجولة القادمة" : p.pct < 100 ? "يجهّز " + p.pct + "%" : need && !p.sig ? (p.id === myId ? "دع صاحبك يمسح قميصك" : "ينقص لون القميص") : "جاهز ✓";
     if (s.phase === "lobby" && need && p.on && p.id !== myId) r = `<button class="mini alt" data-scan="${esc(p.id)}">${p.sig ? "أعد المسح" : "امسح قميصه"}</button>`;
     return `<div class="row"><b>${s.phase === "end" ? (["🥇", "🥈", "🥉"][i] || i + 1) + " " : ""}${esc(p.name)}${Voice.has(p.id) ? " 🎙️" : ""}${p.col && need ? `<i class="sw" style="background:rgb(${p.col.map(Number).join()})"></i>` : ""}${Kick.btn(p.id)}</b><span>${r}</span></div>`;
   }).join("");
 }
 function render(s) {
-  const was = ph; S = s; endAt = Date.now() + s.left; ph = s.phase; const live = s.phase === "count" || s.phase === "play";
+  const was = ph; S = s; endAt = Date.now() + s.left; ph = s.phase; const live = (s.phase === "count" || s.phase === "play") && !me().wait;
   if (live) { if ($("arena").hidden || mode !== "room") { arena(true, "room"); setGun(gun); $("feed").innerHTML = ""; } if (was === "count" && ph === "play") { Sfx.play("go"); banner("ابدأ! 🔥", "", 1200); } hud(); if (was === ph) return; }
   else if (mode !== "scan") arena(false);
   if (was === ph && $("list")) { $("list").innerHTML = list(s); return; } msg("");
-  if (s.phase === "lobby" || live) V.innerHTML = `<div class="card center"><p>كود المعركة</p><div class="code">${esc(code)}</div><button id="share">أرسل الرابط عبر واتساب</button><button id="more" class="alt">تطبيقات أخرى أو نسخ الرابط</button>${guns()}
-    ${isHost ? `<label style="display:block;font-weight:700;margin-top:10px">مدة المعركة<select id="mn">${[2, 3, 5, 8].map(n => `<option value="${n}"${n === s.mins ? " selected" : ""}>${n} دقائق</option>`).join("")}</select></label><button id="go">ابدأ المعركة</button>` : `<p class="muted">ننتظر صاحب الغرفة ليبدأ</p>`}
+  if (s.phase !== "end") V.innerHTML = `<div class="card center"><p>كود المعركة</p><div class="code">${esc(code)}</div><button id="share">أرسل الرابط عبر واتساب</button><button id="more" class="alt">تطبيقات أخرى أو نسخ الرابط</button>${guns()}
+    ${isHost ? `<label style="display:block;font-weight:700;margin-top:10px">مدة المعركة<select id="mn">${[2, 3, 5, 8].map(n => `<option value="${n}"${n === s.mins ? " selected" : ""}>${n} دقائق</option>`).join("")}</select></label><button id="go">ابدأ المعركة</button>` : `<p class="muted">${me().wait ? "ستلعب من الجولة القادمة" : "ننتظر صاحب الغرفة ليبدأ"}</p>`}
     <p class="warn">لاعبان: العبوا مباشرة. 3 إلى 12 لاعباً: كل واحد يلبس لوناً مختلفاً، ثم امسحوا قمصان بعض من القائمة.</p></div><div class="card" id="list">${list(s)}</div><p class="links"><a href="./">خروج</a></p>`;
   if (s.phase === "end") {
     const a = s.players.slice().sort((x, y) => y.k - x.k || x.d - y.d), w = a[0], tie = a[1] && a[1].k === w.k && a[1].d === w.d;
@@ -216,11 +217,11 @@ function render(s) {
   }
   bindGuns(); const link = location.origin + location.pathname + "#" + code, on = (i, f) => { if ($(i)) $(i).onclick = f; };
   const tell = async (t, u) => { try { if (navigator.share) return await navigator.share({text: tr(t), url: u}); await navigator.clipboard.writeText(tr(t) + "\n" + u); msg("تم النسخ، الصقه في أي تطبيق"); } catch (e) { if (e.name !== "AbortError") msg(u); } };
-  on("go", start); on("lob", () => { G.phase = "lobby"; push(); }); on("share", () => window.open("https://wa.me/?text=" + encodeURIComponent(tr("تعال لمعركة ليزر! الكود " + code) + "\n" + link), "_blank")); on("more", () => tell("تعال لمعركة ليزر! الكود " + code, link));
+  on("go", start); on("lob", () => { G.phase = "lobby"; players = players.filter(p => p.on); players.forEach(p => { p.wait = false; }); push(); }); on("share", () => window.open("https://wa.me/?text=" + encodeURIComponent(tr("تعال لمعركة ليزر! الكود " + code) + "\n" + link), "_blank")); on("more", () => tell("تعال لمعركة ليزر! الكود " + code, link));
   on("shr", () => tell("لعبت «طاخ طيخ»، هاتفك يصير مسدس ليزر. تتحداني؟", location.origin + location.pathname)); if ($("mn")) $("mn").onchange = () => { G.mins = +$("mn").value; push(); };
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-scan]"); if (b) scan(b.dataset.scan); });
-Kick.after = () => { if (G.phase === "play" && players.filter(p => p.on).length < 2) G.phase = "end"; push(); Voice.sync(); };
+Kick.after = () => { if (G.phase === "play" && players.filter(p => p.on && !p.wait).length < 2) G.phase = "end"; push(); Voice.sync(); };
 
 // ====== الساحة ======
 let mode = "", raf = 0, W = 0, H = 0, dpr = 1, lock = null, kick = 0, shake = 0, sway = [0, 0], beams = [], bits = [], nums = [], hurtA = 0, hmA = 0, prevG = null, bt = 0;
@@ -235,7 +236,7 @@ addEventListener("resize", () => { if (mode) size(); });
 function banner(t, s, ms) { $("big").innerHTML = t ? esc(t) + (s ? `<small>${esc(s)}</small>` : "") : ""; clearTimeout(bt); if (ms) bt = setTimeout(() => { $("big").innerHTML = ""; }, ms); }
 function note(t) { const p = document.createElement("p"); p.textContent = t; $("feed").prepend(p); while ($("feed").children.length > 4) $("feed").lastChild.remove(); setTimeout(() => p.remove(), 5000); }
 function spark(px, py, n, c, v) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, s = v * (.3 + Math.random()); bits.push({x: px, y: py, vx: Math.cos(a) * s, vy: Math.sin(a) * s - v * .3, l: 1, d: 1.4 + Math.random() * 2, r: 1 + Math.random() * 2.6, c}); } }
-const alive = () => mode === "solo" ? D && D.hp > 0 && !D.over : mode === "room" && S && S.phase === "play" && !me().dead;
+const alive = () => mode === "solo" ? D && D.hp > 0 && !D.over : mode === "room" && S && S.phase === "play" && !me().dead && !me().wait;
 function reload() { const g = GUNS[gun]; if (relEnd || ammo === g.mag) return; relEnd = performance.now() + g.rel; Sfx.play("rel"); buzz(20); }
 function shoot() {
   const now = performance.now(), g = GUNS[gun]; if (!alive() || relEnd || now - lastShot < g.gap) return;
@@ -258,7 +259,7 @@ function event([by, to, n, head, kill]) {
 function ammoUI() { $("am").innerHTML = relEnd ? "<small>تعبئة...</small>" : `${ammo}<small> / ${GUNS[gun].mag}</small>`; }
 function hpUI(h) { $("hp").firstElementChild.textContent = "❤️ " + h; const i = $("hp").querySelector("i"); i.style.width = h + "%"; i.style.background = h > 55 ? "#35d07f" : h > 25 ? "#ffb020" : "#ff3b30"; }
 function hud() {
-  const m = me(); hpUI(m.hp == null ? 100 : m.hp); $("sc").innerHTML = S.players.slice().sort((a, b) => b.k - a.k).map(p => `<span class="${p.id === myId ? "me" : ""}${p.dead || !p.on ? " x" : ""}">${esc(p.name)} ${p.k}</span>`).join("");
+  const m = me(); hpUI(m.hp == null ? 100 : m.hp); $("sc").innerHTML = S.players.filter(p => !p.wait).sort((a, b) => b.k - a.k).map(p => `<span class="${p.id === myId ? "me" : ""}${p.dead || !p.on ? " x" : ""}">${esc(p.name)} ${p.k}</span>`).join("");
   if (m.dead) banner("طحت! اختبئ", "ترجع بعد " + Math.ceil(m.dead / 1000), 0); else if (m.inv) banner("رجعت!", "محمي 3 ثوانٍ", 900); if (m.dead) { ammo = GUNS[gun].mag; relEnd = 0; }
 }
 let pt = 0, cd = 0;
