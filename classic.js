@@ -2,10 +2,12 @@
 // الأحكام كلها عند صاحب الغرفة، وكل هاتف يستلم ما يحق له رؤيته فقط
 const PP = {
   by: id => players.find(p => p.id === id), on: id => { const p = PP.by(id); return !!(p && p.on && !p.kicked); }, name: id => (PP.by(id) || {name: "؟"}).name,
-  bots(n) { if (!solo) { players = players.filter(p => !p.bot); return; } ["مشمش", "فستق", "كوكي"].slice(0, n).forEach((x, i) => { if (!players.some(p => p.id === "bot" + i)) players.push({id: "bot" + i, name: x, bot: 1, on: true, score: 0, pts: 0}); }); },
+  bots(n) { if (!solo) { players = players.filter(p => !p.bot); return; } (LN < 0 ? ["مشمش", "فستق", "كوكي"] : ["Mishmish", "Fustuq", "Cookie"]).slice(0, n).forEach((x, i) => { if (!players.some(p => p.id === "bot" + i)) players.push({id: "bot" + i, name: x, bot: 1, on: true, score: 0, pts: 0}); }); },
   // من يغيب عن دوره مرتين نلعب عنه بسرعة حتى لا ينتظره أحد
   wait: id => { const p = PP.by(id); return p && p.afk > 1 ? 1500 : (G.secs || 20) * 1000; },
   stop(t) { G.phase = "end"; G.nx = 0; R = null; push(); if (t) msg(t); },
+  // شلة كبيرة: أسماؤهم في صندوق قصير، ونُظهر صاحب الدور فيه
+  seek: e => { const b = e && e.parentNode; if (b && b.scrollHeight > b.clientHeight) b.scrollTop = e.offsetTop - b.clientHeight / 2 + e.offsetHeight / 2; },
   medal: i => ["🥇", "🥈", "🥉"][i] || i + 1
 };
 
@@ -85,7 +87,7 @@ const Ludo = (() => {
     const c = s.ch, mine = c.who === myId, f = s.phase, k = Math.max(0, c.mc), g = c.C.map(x => x ? x.tk.length : 0).join("") + c.mc; lastKey = ""; lastPh = f + s.round + "ludo"; Mod.clock(s);
     if (!$("lb") || sig !== g) {
       sig = g; turnK = (3 - k + 4) % 4; shown = {}; c.C.forEach((x, a) => { if (x) x.tk.forEach((p, i) => { shown["" + a + i] = p; }); }); seen = c.last ? c.last.s : 0; rolled = c.rolls;
-      Mod.shell(s, "ludo", `<div class="top"><span id="lw"></span><span id="clock2"></span></div><div id="lb" dir="ltr">${board()}${Object.keys(shown).map(a => `<button type="button" class="lt" id="t${a}" data-tk="${a}" style="--k:${CO[a[0]]}" aria-label="قطعة ${+a[1] + 1}" disabled>${SH[a[0]]}</button>`).join("")}${[0, 1, 2, 3].map(a => `<small class="ln" id="n${a}"></small>`).join("")}</div><div class="ld"><button type="button" id="die" aria-label="ارمِ النرد">${face(c.die || 6)}</button><p id="lm" role="status"></p></div>`);
+      Mod.shell(s, "ludo", `<div class="top"><span id="lw"></span><span id="clock2"></span></div><div id="lb" dir="ltr">${board()}${Object.keys(shown).map(a => `<button type="button" class="lt" id="t${a}" data-tk="${a}" style="--k:${CO[a[0]]}" aria-label="${tr("قطعة")} ${+a[1] + 1}" disabled>${SH[a[0]]}</button>`).join("")}${[0, 1, 2, 3].map(a => `<small class="ln" id="n${a}"></small>`).join("")}</div><div class="ld"><button type="button" id="die" aria-label="ارمِ النرد">${face(c.die || 6)}</button><p id="lm" role="status"></p></div>`);
       V.firstElementChild.classList.add("ldc"); scrollTo(0, 0); $("die").onclick = () => { if (S.phase === "roll" && S.ch.who === myId) { $("die").disabled = true; Mod.send("r"); } };
       V.querySelectorAll("[data-tk]").forEach(b => b.onclick = () => { V.querySelectorAll("[data-tk]").forEach(x => { x.disabled = true; }); Mod.send("m", +b.dataset.tk[1]); }); settle();
     }
@@ -109,7 +111,7 @@ const Ludo = (() => {
 // ====== آخر ورقة ======
 const Last = (() => {
   const CO = ["#d9433a", "#158a86", "#e8a20c", "#6a45b8"], SH = ["★", "●", "▲", "■"], CN = ["أحمر", "تركواز", "ذهبي", "بنفسجي"], W = 4;
-  function deck() { const d = [], n = players.length > 7 ? 2 : 1; for (let z = 0; z < n; z++) for (let c = 0; c < 4; c++) { d.push([c, "0"]); for (let i = 0; i < 2; i++) [..."123456789SRD"].forEach(v => d.push([c, v])); d.push([W, "W"], [W, "F"]); } return mix(d).map((x, k) => ({c: x[0], v: x[1], k})); }
+  function deck() { const d = [], n = Math.max(players.length > 7 ? 2 : 1, Math.ceil(players.length * (G.total || 7) / 80)); for (let z = 0; z < n; z++) for (let c = 0; c < 4; c++) { d.push([c, "0"]); for (let i = 0; i < 2; i++) [..."123456789SRD"].forEach(v => d.push([c, v])); d.push([W, "W"], [W, "F"]); } return mix(d).map((x, k) => ({c: x[0], v: x[1], k})); }
   const top = () => R.pile[R.pile.length - 1], hand = id => R.h.get(id) || [], ev = (t, id, x) => { R.ev = {s: ++R.seq, t, id, n: PP.name(id), x}; };
   function take(id, n) { const h = hand(id); for (let i = 0; i < n; i++) { if (!R.deck.length) { const t = R.pile.pop(); R.deck = mix(R.pile); R.pile = [t]; } if (!R.deck.length) break; h.push(R.deck.pop()); } if (R.un && R.un.id === id && h.length > 1) R.un = null; }
   const ok = c => R.pend ? c.v === "F" || c.v === "D" && R.pk === "D" : c.c === W || c.c === R.col || c.v === top().v;
@@ -151,7 +153,7 @@ const Last = (() => {
     s.ch = {who, nm: PP.name(who), top: top(), col: R.col, dir: R.dir, pend: R.pend, dr: me ? R.dr : -1, ev: R.ev, un: R.un ? {id: R.un.id, n: PP.name(R.un.id)} : null, h: hand(id).slice().sort((a, b) => a.c - b.c || (a.v < b.v ? -1 : 1)).map(c => ({...c, ok: me && ok(c) && (R.dr < 0 || R.dr === c.k) ? 1 : 0})), pl: R.ids.filter(PP.on).map(x => ({id: x, n: PP.name(x), c: hand(x).length}))};
   }
   // ====== الشاشة ======
-  const sym = v => ({S: "⊘", R: "⇄", D: "+2", W: "🎨", F: "+4"})[v] || v, nameOf = c => (c.c < 4 ? CN[c.c] + " " : "") + ({S: "تخطّي", R: "عكس", D: "+2", W: "غيّر اللون", F: "+4"}[c.v] || c.v);
+  const sym = v => ({S: "⊘", R: "⇄", D: "+2", W: "🎨", F: "+4"})[v] || v, nameOf = c => (c.c < 4 ? tr(CN[c.c]) + " " : "") + tr({S: "تخطّي", R: "عكس", D: "+2", W: "غيّر اللون", F: "+4"}[c.v] || c.v);
   const card = (c, a, tag) => `<${tag || "button"} ${tag ? "" : 'type="button" '}class="cd${c.c === W ? " wd" : ""}${a || ""}" style="--k:${c.c === W ? "#262233" : CO[c.c]}"${tag ? "" : ` data-k="${c.k}" aria-label="${nameOf(c)}"${c.ok ? "" : " disabled"}`}><u>${c.c === W ? "✦" : SH[c.c]}</u><span>${sym(c.v)}</span></${tag || "button"}>`;
   let html0 = "", evs = 0, told = -1, wild = null, unAt = 0;
   const say = e => !e ? "" : {skip: `<b>${esc(e.x)}</b> <span>راح دوره ⊘</span>`, rev: "<span>انعكس الدور ⇄</span>", col: `<b>${esc(e.n)}</b> <span>اختار</span> <span style="color:${CO[e.x]}">${SH[e.x]} ${CN[e.x]}</span>`, take: `<b>${esc(e.n)}</b> <span>سحب</span> ${e.x} 😱`, draw: `<b>${esc(e.n)}</b> <span>سحب ورقة</span>`, say: `<b>${esc(e.n)}</b>: <span>آخر ورقة! ☝️</span>`, catch: `<b>${esc(e.n)}</b> <span>مسك</span> <b>${esc(e.x)}</b> +2 😂`}[e.t] || "";
@@ -169,7 +171,7 @@ ${wild != null ? `<div class="cw2"><p class="q">اختر اللون</p>${CO.map(
       V.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { const x = c.h.find(y => y.k === +b.dataset.k); if (!x) return; if (x.c === W) { wild = x.k; return screen({...S, nx: Math.max(0, fastNx - Date.now())}); } off(); Mod.send("p", {k: x.k, c: 0}); });
       V.querySelectorAll("[data-w2]").forEach(b => b.onclick = () => { const k = wild; wild = null; off(); Mod.send("p", {k, c: +b.dataset.w2}); });
     }
-    if (nw) { evs = c.ev.s; const t = c.ev.t; Snd.play(t === "take" || t === "catch" ? "lose" : t === "say" ? "guess" : t === "skip" || t === "rev" ? "boing" : "pop", 3); } if (me && told !== s.round) { told = s.round; buzz([30, 50, 30]); }
+    PP.seek(V.querySelector(".cp .on")); if (nw) { evs = c.ev.s; const t = c.ev.t; Snd.play(t === "take" || t === "catch" ? "lose" : t === "say" ? "guess" : t === "skip" || t === "rev" ? "boing" : "pop", 3); } if (me && told !== s.round) { told = s.round; buzz([30, 50, 30]); }
   }
   const off = () => V.querySelectorAll("[data-k],#dk,[data-w2]").forEach(b => { b.disabled = true; });
   const over = s => !s.res ? "" : `<div class="big-ic">🃏</div><h2>${esc(s.res[0][0])} 🏆</h2><div class="mv end">${s.res.map((x, i) => `<span>${PP.medal(i)} ${esc(x[0])}: ${x[1]} 🂠</span>`).join("")}</div>`;
@@ -205,7 +207,7 @@ const Code = (() => {
   let bare = 0;
   function tick() {
     if (!R || !R.cap || G.phase === "lobby" || G.phase === "end") return; const now = Date.now();
-    if (G.phase !== "cend") { if (side(0).length < 2 || side(1).length < 2) { if (!bare) bare = now; if (now - bare > 20000) { bare = 0; return PP.stop("نقص لاعبين من فريق، فانتهت اللعبة"); } } else bare = 0; [0, 1].forEach(t => { const c = R.cap[t]; if (PP.on(c) && tm(c) === t) { R.gone = R.gone && R.gone[0] === t ? null : R.gone; return; } if (!R.gone || R.gone[0] !== t) { R.gone = [t, now]; return; } const l = side(t); if (now - R.gone[1] > 8000 && l.length) { R.cap[t] = l[0].id; R.gone = null; push(); } }); }
+    if (G.phase !== "cend") { if (side(0).length < 2 || side(1).length < 2) { if (!bare) bare = now; if (now - bare > 20000) { bare = 0; return PP.stop("نقص لاعبين من فريق، فانتهت اللعبة"); } } else bare = 0; [0, 1].forEach(t => { const c = R.cap[t]; R.gone = R.gone || [0, 0]; if (PP.on(c) && tm(c) === t) { R.gone[t] = 0; return; } if (!R.gone[t]) { R.gone[t] = now; return; } const l = side(t); if (now - R.gone[t] > 8000 && l.length) { R.cap[t] = l[0].id; R.gone[t] = 0; push(); } }); }
     if (now < G.nx) return; if (G.phase === "clue" || G.phase === "gs") return flip(); if (G.day < G.total) round(); else { G.day = 0; PP.stop(); }
   }
   function view(s, id) {

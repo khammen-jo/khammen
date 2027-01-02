@@ -13,7 +13,7 @@ const Seen = (() => {
 })();
 // اختيار من قائمة: ما لم يُشاهد أولاً، وعندما تنتهي القائمة تبدأ من جديد
 function pickNew(kind, list, text) {
-  const id = x => kind + ":" + text(x), left = list.filter(x => !Seen.has(id(x))); if (!left.length) { Seen.forget(list.map(id)); return list[Math.floor(Math.random() * list.length)]; }
+  const id = x => kind + ":" + text(x), left = list.filter(x => !Seen.has(id(x)) && !Seen.has("q:" + text(x))); if (!left.length) { Seen.forget(list.flatMap(x => [id(x), "q:" + text(x)])); return list[Math.floor(Math.random() * list.length)]; }
   return left[Math.floor(Math.random() * left.length)];
 }
 // أندرويد 4 لا يرسم الأعلام، فنتجاوز أسئلتها
@@ -31,6 +31,8 @@ const Bank = (() => {
   const attr = (key, q, f = 1, get = x => x[f]) => () => { const l = d[key], i = at(l), x = l[i], a = get(x); return a && [x[0], q(x), a, wrong(a, l.map(get), i)]; };
   const back = (key, q, get = x => x[1]) => () => { const l = d[key], i = at(l), x = l[i], a = get(x), o = l.filter(y => get(y) !== a).map(y => y[0]); return a && !q(a).includes(x[0]) && [a + ">" + x[0], q(a), x[0], wrong(x[0], o, Math.min(i, o.length - 1))]; };
   const near = c => d.c.filter(y => y !== c && (!c[4] || y[4] === c[4]));
+  // المهنة في ويكي بيانات ليست دائماً سبب الشهرة (داروين «فيلسوف» وهوديني «فيلسوف»)، فنسأل عن هؤلاء فقط
+  const FAMED = new Set("كارل ماركس|لودفيج فان بيتهوفن|فولفغانغ أماديوس موزارت|فنسنت فان خوخ|بابلـو بيكـاسو|يوهان سباستيان باخ|فولتير|سلفادور دالي|نيكولو مكيافيلي|نيل آرمسترونغ|جون لوك|توما الأكويني|رامبرانت|ريخارد فاغنر|يوري جاجارين|جان بول سارتر|فريدا كاهلو|فريدريك شوبان|رفائيل|جورج فيلهلم فريدريش هيغل|بيتر إليتش تشايكوفسكي|فرانثيسكو غويا|يوهان غوتنبرغ|هنري ماتيس|آندي وارهول|جوزيبي فيردي|باروخ سبينوزا|هوكوساي|أرتور شوبنهاور|بيتر بول روبنس|فرانز شوبرت|سورين كيركغور|دييغو بيلاثكيث|إيغور سترافينسكي|أنطونيو فيفالدي|جورج فريدريك هاندل|مونتسكيو|يوهانس برامس|جوزيف هايدن|كلود مونيه|ديفيد هيوم|فيلهلم كونراد رونتغن|غوستاف مالر|أنتونين دفورجاك|جون ستيوارت مل|دنيس ديدرو|مارتن هايدغر|جاكومو بوتشيني|كارل ساغان|بول سيزان|هنري برجسون|بول غوغان|جيمس بريسكوت جول|جان أوغست دومينيك آنغر|هكتور بيرليوز|جوزيف فورييه|كلود ديبوسي|روبرت شومان|ج. روبرت أوبنهايمر|ميشال فوكو|فرانز ليست|ليوناردو فيبوناتشي|ديلاكروا|تيخو براهي|إدفارت مونك|إدغار ديغا|جاكسون بولوك|إدوارد مانيه|إبكتيتوس|إل غريكو|تشاندراشيكارا رامان|يوهانس فيرمير|كارافاجيو|أوغوست رينوار|ساندرو بوتيتشيلي|جورج كانتور|أندريه ساخاروف|بيير دي فيرما|جورج بيركلي|كارل بنز|إيدفارد جريج|سرينفاسا أينجار رامانجن|تيتيان|غوستاف كليمت|جيرمي بنثام|جواكينو روسيني|موريس رافيل|إدوين هابل|ألبرت ميكلسون|روبرت ميليكان|جون فوربس ناش|دميتري شوستاكوفيتش|خوان ميرو|جورج بيزيه|جاك أوفنباخ|بيلا بارتوك|جان سيبيليوس|فاسيلي كاندينسكي|مارك شاغال|يورغن هابرماس|أفلوطين|بيتر زيمن|جاك دريدا|شارل أوغستان دي كولوم|لويس دي بروي|نيكولاي لوباتشيفسكي|جوتو دي بوندوني|جيمس تشادويك|إيفاريست غالوا|بول كلي|نيلز هنريك أبيل|أنري تولوز لوترك|رينيه ماغريت|جورجيا أوكيف|فلهلم فيين|ستيفن واينبرج|بيتر هيغز|جاك لوي دافيد".split("|"));
   const JOBS = ["فيزيائي", "كيميائي", "عالم رياضيات", "مخترع", "عالم فلك", "رائد فضاء", "رسام", "مؤلف موسيقي", "فيلسوف"], land = l => x => cn(x[l]);
   const T = {
     cap: [5, () => { const i = at(d.c), c = d.c[i]; return c[2] && c[2] !== c[1] && [c[1], `ما عاصمة ${c[1]}؟`, c[2], wrong(c[2], near(c).map(y => y[2]))]; }],
@@ -47,13 +49,15 @@ const Bank = (() => {
     game: [4, attr("game", x => `أي شركة طوّرت لعبة «${x[0]}»؟`)], gamey: [3, () => { const x = d.game[at(d.game)]; return x[2] < new Date().getFullYear() && [x[0], `في أي سنة صدرت لعبة «${x[0]}»؟`, String(x[2]), years(x[2])]; }],
     ser: [2, () => { const x = d.series[at(d.series)]; return x[2] && [x[0], `في أي سنة بدأ مسلسل «${x[0]}»؟`, String(x[2]), years(x[2])]; }],
     sym: [2, attr("elem", x => `ما الرمز الكيميائي لعنصر ${x[0]}؟`)], symr: [2, () => { const i = at(d.elem), x = d.elem[i]; return [x[0], `أي عنصر رمزه ${x[1]}؟`, x[0], wrong(x[0], d.elem.map(y => y[0]), i)]; }], num: [1, () => { const x = d.elem[at(d.elem)]; return [x[0], `ما العدد الذري لعنصر ${x[0]}؟`, String(x[2]), wrong(String(x[2]), d.elem.slice(Math.max(0, x[2] - 8), x[2] + 8).map(y => String(y[2])))]; }],
-    job: [3, () => { const x = d.per[at(d.per)]; return x[1].length === 1 && x[2] < 1940 && [x[0], `بماذا اشتهر ${x[0]}؟`, x[1][0], sh(JOBS.filter(j => j !== x[1][0])).slice(0, 3)]; }],
+    job: [3, () => { const x = d.per[at(d.per)]; return FAMED.has(x[0]) && x[1].length === 1 && x[2] < 1940 && [x[0], `بماذا اشتهر ${x[0]}؟`, x[1][0], sh(JOBS.filter(j => j !== x[1][0])).slice(0, 3)]; }],
     nob: [2, () => { const x = d.nobel[at(d.nobel)]; return [x[0], `في أي مجال فاز ${x[0]} بجائزة نوبل؟`, x[1], sh(["الفيزياء", "الكيمياء", "الطب", "الأدب", "السلام"].filter(j => j !== x[1])).slice(0, 3)]; }],
     vol: [1, attr("volcano", x => `في أي بلد يقع بركان ${x[0].replace(/^بركان /, "")}؟`, 1, land(1))], war: [2, () => { const x = d.war[at(d.war)]; return [x[0], `في أي سنة كانت ${x[0]}؟`, String(x[1]), years(x[1])]; }]
   };
   const bag = Object.entries(T).flatMap(([k, t]) => Array(t[0]).fill(k)); let lastK = "";
+  // الجواب مكتوب في السؤال نفسه: «أي عمل كتبه أبقراط؟» قسم أبقراط
+  const given = (q, a) => { const t = flat(q); return flat(a).split(" ").map(w => w.replace(/^(ال|لل)/, "")).some(w => w.length > 3 && !/^(نادي|مدينه|جمهوريه|فيلم|لوحه|شركه|الولايات|جنوب|شمال)$/.test(w) && t.includes(w)); };
   function trivia() {
-    for (let t = 0; t < 300; t++) { const k = bag[r(bag.length)]; if (k === lastK && t < 60) continue; if (NOFLAG && k.startsWith("flag")) continue; const x = T[k][1](); if (!x || !x[2] || x[3].length < 3) continue; const id = k + ":" + x[0]; if (Seen.has(id)) continue; lastK = k; const o = sh([x[2], ...x[3].slice(0, 3)]); return {id, q: x[1], o, c: o.indexOf(x[2]), e: x[4]}; }
+    for (let t = 0; t < 300; t++) { const k = bag[r(bag.length)]; if (k === lastK && t < 60) continue; if (NOFLAG && k.startsWith("flag")) continue; const x = T[k][1](); if (!x || !x[2] || x[3].length < 3 || !x[4] && given(x[1], x[2])) continue; const id = k + ":" + x[0]; if (Seen.has(id) || !x[4] && !String(x[0]).includes(">") && Seen.has("q:" + x[1])) continue; lastK = k; const o = sh([x[2], ...x[3].slice(0, 3)]); return {id, q: x[1], o, c: o.indexOf(x[2]), e: x[4]}; }
     return null;
   }
   // أعلى ولا أقل: كل زوجين سؤال جديد، والمجموع بالملايين
