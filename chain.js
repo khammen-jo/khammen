@@ -161,5 +161,5 @@ const Rx = (() => {
 // ====== نجوم السهرة: تتجمع مع كل لعبة في نفس الغرفة ======
 const Night = (() => {
   const m = new Map(); function add() { if (solo || pub || G.nt || G.phase !== "end") return; G.nt = 1; const give = (id, n) => m.set(id, (m.get(id) || 0) + n); if (TM(gid) && G.sc) { const [a, b] = G.sc; if (a !== b) players.forEach(p => { if (p.on && p.tm === (a > b ? 0 : 1)) give(p.id, 2); }); return; } const v = [...new Set(players.filter(p => p.score > 0).map(p => p.score))].sort((a, b) => b - a).slice(0, 3); players.forEach(p => { const i = v.indexOf(p.score); if (i >= 0) give(p.id, 3 - i); }); }
-  return {add, of: id => m.get(id) || 0, html: s => { const l = s.players.filter(p => p.nt).sort((a, b) => b.nt - a.nt).slice(0, 5); return l.length ? `<div class="ngt"><b>⭐ نجوم السهرة</b>${l.map((p, i) => `<span>${["🥇", "🥈", "🥉"][i] || ""} ${esc(p.name)} <em>${p.nt}</em></span>`).join("")}</div>` : ""; }};
+  return {add, of: id => m.get(id) || 0, html: s => { const l = s.players.filter(p => p.nt).sort((a, b) => b.nt - a.nt).slice(0, 5); return l.length ? `<div class="ngt"><b>⭐ نجوم السهرة</b>${l.map(p => `<span>${["🥇", "🥈", "🥉"][l.findIndex(q => q.nt === p.nt)] || ""} ${esc(p.name)} <em>${p.nt}</em></span>`).join("")}</div>` : ""; }};
 })();
