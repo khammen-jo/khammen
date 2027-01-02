@@ -4,6 +4,9 @@ const Hop = (() => {
   // المفتاح، الصفحة، الإعداد، الرمز، أكثر عدد، أقل عدد، الأسماء (بدون ترجمة = للعربية فقط)
   const L = [
     ["flip","flip.html","","🥤",10,2,["نطنط","Flip Hop","Saute-Bouteille","Salta Botella","Şişe Zıpla"]],
+    ["pigeon","crowd.html","g=pigeon","🕊️",10,2,["حمام السطح","Rooftop Pigeons","Pigeons du toit","Palomas del tejado","Çatı Güvercinleri"]],
+    ["cop","crowd.html","g=cop","🕵️",10,2,["الحرامي بالزحمة","Thief in the Crowd","Voleur dans la foule","Ladrón en la multitud","Kalabalıktaki Hırsız"]],
+    ["climb","climb.html","","🧗",10,2,["تسلّقها","Climb It","Grimpe !","¡Escálalo!","Tırman"]],
     ["haysa","party.html","","🎉",12,2,["هيصة","Haysa","Haysa","Haysa","Haysa"]],
     ["lap","race.html","g=lap","🤪",12,2,["سباق المجانين","Crazy Race","Course de fous","Carrera Loquísima","Çılgın Yarış"]],
     ["ball","ball.html","","⚽",12,2,["كورة السيارات","Car Football","Foot en voiture","Fútbol de autos","Araba Futbolu"]],
