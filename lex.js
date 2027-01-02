@@ -41,5 +41,6 @@ const Judge = (() => {
   const fields = l => KEYS.filter(k => pool(k, l).length);
   // جواب صحيح لم يكتبه أحد ولم نعرضه من قبل، من الكلمات المعروفة أولاً
   function sample(k, l, used) { const a = pool(k, l).slice(0, k === "land" ? 99 : 16), f = a.filter(x => ![...used].some(u => u && near(u, key(x))) && !Seen.has("sol:" + x)), p = f.length ? f : a, x = p[Math.floor(Math.random() * p.length)]; if (x) Seen.add("sol:" + x); return x || ""; }
-  return {KEYS, FL, name: k => FL[KEYS.indexOf(k)], key, letterOk, near, check, fields, sample};
+  const known = (k, w) => { init(); return has(k, w); };
+  return {known, KEYS, FL, name: k => FL[KEYS.indexOf(k)], key, letterOk, near, check, fields, sample};
 })();

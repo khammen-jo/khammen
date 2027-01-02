@@ -195,21 +195,21 @@ const CATS = (() => {
 ~شو اسم هاللحن؟|بحيرة البجع`],
     riddle: ["ألغاز", "🧩", "#b8860b", `
 شيء كلما أخذت منه كبر، ما هو؟|الحفرة|الصندوق|البالون|الجبل
-له أسنان ولا يعض، ما هو؟|المشط|السمك|المنشار الصدئ|الحذاء
-يسمع بلا أذن ويتكلم بلا لسان، ما هو؟|الهاتف|الكتاب|الجرس|المرآة
+له أسنان ولا يعض، ما هو؟|المشط|السمك|القطة|الحذاء
+يسمع بلا أذن ويتكلم بلا لسان، ما هو؟|الهاتف|الكتاب|الطاولة|المرآة
 يمشي بلا أرجل ويبكي بلا عيون، ما هو؟|السحاب|النهر|الريح|القمر
 له عين واحدة ولا يرى، ما هو؟|الإبرة|المفتاح|الباب|الخاتم
 شيء إذا لمسته صاح، ما هو؟|الجرس|الماء|الحجر|الورق
-بيت بلا أبواب ولا شبابيك، ما هو؟|البيضة|القبر|الخيمة|الكهف
+بيت بلا أبواب ولا شبابيك، ما هو؟|البيضة|المدرسة|القصر|الفندق
 كلما زاد نقص، ما هو؟|العمر|المال|العلم|الوزن
 ما الشيء الذي تراه في الليل 3 مرات وفي النهار مرة؟|حرف اللام|القمر|النوم|الظل
 أخت خالك وليست خالتك، من هي؟|أمك|عمتك|جدتك|بنت خالك
-يخترق الزجاج ولا يكسره، ما هو؟|الضوء|الهواء|الماء|الصوت العالي
+يخترق الزجاج ولا يكسره، ما هو؟|الضوء|الهواء|الماء|الحجر
 أب وابنه وجد وحفيد في سيارة، أقل عدد للركاب؟|3|4|2|5
 كم مرة تستطيع طرح 5 من 25؟|مرة واحدة|5 مرات|4 مرات|لا نهاية
-ما الشيء الذي يكتب ولا يقرأ؟|القلم|الكتاب|المعلم|الطابعة
+ما الشيء الذي يكتب ولا يقرأ؟|القلم|الكتاب|المعلم|الممحاة
 لك وحدك ويستعمله غيرك أكثر منك، ما هو؟|اسمك|هاتفك|سريرك|ظلك
-تفتحه الأرض ولا تغلقه، ويبتلع كل شيء ولا يشبع، ما هو؟|البحر|القبر|البئر|الوادي
+تفتحه الأرض ولا تغلقه، ويبتلع كل شيء ولا يشبع، ما هو؟|البحر|الشباك|السماء|الوادي
 طبيب أعطاك 3 حبوب، حبة كل نصف ساعة. كم تحتاج لتنهيها؟|ساعة|ساعة ونصف|ساعتان|نصف ساعة
 ما العدد التالي: 2، 6، 12، 20، ...؟|30|28|32|26
 سعر المضرب والكرة 11 ديناراً، والمضرب أغلى بـ10. بكم الكرة؟|نصف دينار|دينار|ديناران|10 دنانير
@@ -246,14 +246,15 @@ const CATS = (() => {
   const C0 = {};
   Object.entries(RAW).forEach(([k, [n, i, c, t]]) => { const l = t.trim().split("\n").map(x => { const p = x.split("|"), m = p[0].split("~"); return {e: m.length > 1 ? m[0] : "", q: m[m.length - 1], a: p[1], w: p.slice(2)}; }); C0[k] = {n, i, c, l}; });
   const bank = (l0, l1) => B => B.slice(l0, l1), LV = [[0, 32], [32, 85], [85, 165]];
-  const geo = f => lv => { if (!Bank.ready()) return null; const [a, b] = LV[lv], l = Bank.d.c.slice(a, b).filter(c => c[2] && c[2] !== c[1] && !c[2].includes(c[1])), fr = l.filter(c => !Seen.has("k" + f + ":" + c[1])), c = one(fr.length ? fr : l), nr = mix(Bank.d.c.slice(0, 165).filter(y => y !== c && y[2] && (!c[4] || y[4] === c[4]))), pk = nr.length > 3 ? nr : mix(Bank.d.c.filter(y => y !== c && y[2])); const id = "k" + f + ":" + c[1]; return f === "flag" ? {id, q: "علم أي بلد هذا؟", e: String.fromCodePoint(...[...c[0]].map(z => 127397 + z.charCodeAt(0))), a: c[1], w: pk.slice(0, 3).map(y => y[1])} : {id, q: `ما عاصمة ${c[1]}؟`, a: c[2], w: pk.slice(0, 3).map(y => y[2])}; };
+  const geo = f => lv => { if (!Bank.ready()) return null; const [a, b] = LV[lv], l = Bank.d.c.slice(a, b).filter(c => c[2] && c[2] !== c[1] && !c[2].includes(c[1])), fr = l.filter(c => !Seen.has("k" + f + ":" + c[1]) && (f === "flag" || !Seen.has(`q:ما عاصمة ${c[1]}؟`))), c = one(fr.length ? fr : l), nr = mix(Bank.d.c.slice(0, 165).filter(y => y !== c && y[2] && (!c[4] || y[4] === c[4]))), pk = nr.length > 3 ? nr : mix(Bank.d.c.filter(y => y !== c && y[2])); const id = "k" + f + ":" + c[1]; return f === "flag" ? {id, q: "علم أي بلد هذا؟", e: String.fromCodePoint(...[...c[0]].map(z => 127397 + z.charCodeAt(0))), a: c[1], w: pk.slice(0, 3).map(y => y[1])} : {id, q: `ما عاصمة ${c[1]}؟`, a: c[2], w: pk.slice(0, 3).map(y => y[2])}; };
   const O = {
-    gen: {n: "معلومات عامة", i: "🧠", c: "#5a52d5", get(lv) { const n = Math.ceil(TRIVIA.length / 3), l = TRIVIA.filter(x => !Seen.has("trivia:" + x[0])), z = lv === 2 && Bank.ready() && Bank.trivia(); if (z) return {id: z.id, q: z.q, e: z.e, a: z.o[z.c], w: z.o.filter((_, i) => i !== z.c)}; const x = one(l.length ? l : TRIVIA); return {id: "trivia:" + x[0], q: x[0], a: x[1], w: x.slice(2)}; }},
+    gen: {n: "معلومات عامة", i: "🧠", c: "#5a52d5", get(lv) { const n = Math.ceil(TRIVIA.length / 3), l = TRIVIA.filter(x => !Seen.has("trivia:" + x[0]) && !Seen.has("q:" + x[0])), z = lv === 2 && Bank.ready() && Bank.trivia(); if (z) return {id: z.id, q: z.q, e: z.e, a: z.o[z.c], w: z.o.filter((_, i) => i !== z.c)}; const x = one(l.length ? l : TRIVIA); return {id: "trivia:" + x[0], q: x[0], a: x[1], w: x.slice(2)}; }},
     cap: {n: "العواصم", i: "🏛️", c: "#2f6fd0", get: geo("cap")}, flag: {n: "أعلام الدول", i: "🚩", c: "#d95a1e", get: geo("flag")}
   };
   Object.entries(C0).forEach(([k, c]) => { O[k] = {n: c.n, i: c.i, c: c.c, get(lv) {
+    // الخيارات الغلط من نفس النوع: سيارة مع سيارات، ومطربة مع مطربات
     const n = c.l.length, s = Math.floor(n * lv / 3), e = Math.floor(n * (lv + 1) / 3), id = x => "k" + k + ":" + (c.l.filter(y => y.q === x.q).length > 1 ? x.a : x.q); let l = c.l.slice(s, e).filter(x => !Seen.has(id(x))); if (!l.length) l = c.l.filter(x => !Seen.has(id(x))); if (!l.length) { Seen.forget(c.l.map(id)); l = c.l.slice(s, e); }
-    const x = one(l), w = x.w.length ? x.w : mix(c.l.filter(y => y.a !== x.a)).slice(0, 3).map(y => y.a); return {id: id(x), q: x.q, e: x.e, a: x.a, w, tn: k === "tune" ? tune(x.a) : null}; }}; });
+    const x = one(l), k1 = q => q.split(" ").slice(0, /^من /.test(q) ? 2 : 1).join(" "), ot = mix(c.l.filter(y => y.a !== x.a)), w = x.w.length ? x.w : [...ot.filter(y => k1(y.q) === k1(x.q)), ...ot.filter(y => k1(y.q) !== k1(x.q))].slice(0, 3).map(y => y.a);  return {id: id(x), q: x.q, e: x.e, a: x.a, w, tn: k === "tune" ? tune(x.a) : null}; }}; });
   return O;
 })();
 const Cats = (() => {

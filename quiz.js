@@ -13,7 +13,7 @@ const Seen = (() => {
 })();
 // اختيار من قائمة: ما لم يُشاهد أولاً، وعندما تنتهي القائمة تبدأ من جديد
 function pickNew(kind, list, text) {
-  const id = x => kind + ":" + text(x), left = list.filter(x => !Seen.has(id(x))); if (!left.length) { Seen.forget(list.map(id)); return list[Math.floor(Math.random() * list.length)]; }
+  const id = x => kind + ":" + text(x), left = list.filter(x => !Seen.has(id(x)) && !Seen.has("q:" + text(x))); if (!left.length) { Seen.forget(list.flatMap(x => [id(x), "q:" + text(x)])); return list[Math.floor(Math.random() * list.length)]; }
   return left[Math.floor(Math.random() * left.length)];
 }
 // أندرويد 4 لا يرسم الأعلام، فنتجاوز أسئلتها
@@ -52,8 +52,10 @@ const Bank = (() => {
     vol: [1, attr("volcano", x => `في أي بلد يقع بركان ${x[0].replace(/^بركان /, "")}؟`, 1, land(1))], war: [2, () => { const x = d.war[at(d.war)]; return [x[0], `في أي سنة كانت ${x[0]}؟`, String(x[1]), years(x[1])]; }]
   };
   const bag = Object.entries(T).flatMap(([k, t]) => Array(t[0]).fill(k)); let lastK = "";
+  // الجواب مكتوب في السؤال نفسه: «أي عمل كتبه أبقراط؟» قسم أبقراط
+  const given = (q, a) => { const t = flat(q); return flat(a).split(" ").map(w => w.replace(/^(ال|لل)/, "")).some(w => w.length > 3 && !/^(نادي|مدينه|جمهوريه|فيلم|لوحه|شركه|الولايات|جنوب|شمال)$/.test(w) && t.includes(w)); };
   function trivia() {
-    for (let t = 0; t < 300; t++) { const k = bag[r(bag.length)]; if (k === lastK && t < 60) continue; if (NOFLAG && k.startsWith("flag")) continue; const x = T[k][1](); if (!x || !x[2] || x[3].length < 3) continue; const id = k + ":" + x[0]; if (Seen.has(id)) continue; lastK = k; const o = sh([x[2], ...x[3].slice(0, 3)]); return {id, q: x[1], o, c: o.indexOf(x[2]), e: x[4]}; }
+    for (let t = 0; t < 300; t++) { const k = bag[r(bag.length)]; if (k === lastK && t < 60) continue; if (NOFLAG && k.startsWith("flag")) continue; const x = T[k][1](); if (!x || !x[2] || x[3].length < 3 || !x[4] && given(x[1], x[2])) continue; const id = k + ":" + x[0]; if (Seen.has(id) || !x[4] && !String(x[0]).includes(">") && Seen.has("q:" + x[1])) continue; lastK = k; const o = sh([x[2], ...x[3].slice(0, 3)]); return {id, q: x[1], o, c: o.indexOf(x[2]), e: x[4]}; }
     return null;
   }
   // أعلى ولا أقل: كل زوجين سؤال جديد، والمجموع بالملايين
