@@ -39,7 +39,8 @@ const Back = (() => {
   const inRoom = () => get(() => S) && get(() => peer && !peer.destroyed) && !get(() => solo) && !get(() => pub) && /^[A-Z0-9]{4,10}$/.test(get(() => code) || ""), key = () => page === "play.html" ? get(() => gid || S.game) : page === "party.html" ? get(() => (isHost ? G.mode === "surv" : S.sv)) ? "surv" : "haysa" : page === "race.html" || page === "crowd.html" ? get(() => G.mode) : page.replace(".html", "");
   function note(up) {
     if (!inRoom()) return; const k = key(), g = get(() => Hop.L.find(x => x[0] === k)) || [], h = get(() => isHost) === true, c = get(() => code);
-    if (get(() => Hop.leaving)) return; ls(KEY, {p: page, k, c, g: get(() => S.g) || 0, id: get(() => myId), n: get(() => myName) || "", h, o: get(() => S.players.filter(p => p.on && !p.bot && p.id !== myId).length) || 0, i: g[3] || "🎮", t: g[6] ? g[6][L] || g[6][0] : "", old: [...new Set(old)].filter(x => x !== c).slice(-6), at: Date.now(), tab, up}); ss("kh-in", c);
+    if (get(() => Hop.leaving)) return; const r0 = h ? null : last(); if (r0 && r0.h && r0.up && r0.tab !== tab && Date.now() - r0.at < 2500) return ss("kh-in", c);   // صفحة صاحب الغرفة مفتوحة بنفس المتصفح: لا نمحو سجلها
+    ls(KEY, {p: page, k, c, g: get(() => S.g) || 0, id: get(() => myId), n: get(() => myName) || "", h, o: get(() => S.players.filter(p => p.on && !p.bot && p.id !== myId).length) || 0, i: g[3] || "🎮", t: g[6] ? g[6][L] || g[6][0] : "", old: [...new Set(old)].filter(x => x !== c).slice(-6), at: Date.now(), tab, up}); ss("kh-in", c);
     if (h && !back) { keepAll(); const s = snap(); if (s) ls("kh-snap", {c, at: Date.now(), ...s}); }
   }
   setInterval(() => note(1), 1000); addEventListener("pagehide", () => { note(0); if (STAY.includes(page) && inRoom() && get(() => isHost)) get(() => conns.forEach((_, c) => c.close())); });   // نخبر الباقين فوراً حتى يبدأوا بالرجوع document.addEventListener("visibilitychange", () => note(1));

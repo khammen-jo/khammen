@@ -282,7 +282,7 @@ function home() {
   const one = `<div class="card"><p class="sec">العب الآن</p><button id="solo">العب وحدك</button>${best ? `<p class="muted center">أفضل نتيجة لك: ${best}</p>` : ""}
     <button id="day" class="alt">تحدي اليوم ${done ? "✓ " + d.score : "🔥"}</button><p class="muted center">${done ? "عد غداً لسلع جديدة" : "5 سلع نفسها للجميع، ومحاولة واحدة"}${d.streak > 1 && (done || d.date === today(-1)) ? " | " + d.streak + " أيام متتالية" : ""}</p></div>`;
   const rooms = `<div class="card"><p class="sec">مع أصحابك</p>
-    <input id="name" maxlength="15" placeholder="اسمك">
+    <input id="name" maxlength="15" placeholder="اسمك" value="${esc(load("name") || "")}">
     <input id="code" maxlength="90" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="كود الغرفة" value="${esc(c)}">
     <button id="join">ادخل الغرفة</button>
     <button id="make" class="alt">أنشئ غرفة جديدة</button></div>`;
@@ -291,7 +291,7 @@ function home() {
   $("view").innerHTML = lg + (c ? rooms + one : pick + one + rooms) + `<p style="color:#cfe3de;text-align:center;font-size:14px">الأسعار تقديرية والصور توضيحية وللتسلية فقط</p><p style="text-align:center"><a href="https://www.instagram.com/khammen.game/" target="_blank" rel="noopener" style="display:inline-block;margin:14px 0 6px;padding:12px 20px;border-radius:12px;background:#ffd166;color:#0f3d3e;font-weight:700;text-decoration:none">تابعنا على انستغرام</a><br><a href="how.html" style="color:#ffd166;display:inline-block;padding:8px">طريقة اللعب</a><a href="contact.html" style="color:#ffd166;display:inline-block;padding:8px">تواصل معنا</a><a href="privacy.html" style="color:#ffd166;display:inline-block;padding:8px">الخصوصية</a><a href="credits.html" style="color:#ffd166;display:inline-block;padding:8px">حقوق الصور</a></p>`;
   const go = f => () => {
     myName = $("name").value.trim();
-    if (!myName) return msg("اكتب اسمك أولاً");
+    if (!myName) return msg("اكتب اسمك أولاً"); keep("name", myName);
     if (!window.Peer) return msg("لم يتم تحميل مكتبة الاتصال، تأكد من الإنترنت وحدّث الصفحة");
     f();
   };
@@ -305,7 +305,7 @@ function home() {
     solo = daily = true; ROUNDS = 5; SECONDS = 30; CAT = "all"; MKT = "us"; alone(); start();
   };
   $("join").onclick = go(() => {
-    code = Back.clean($("code").value); keep("name", myName);
+    code = Back.clean($("code").value);
     if (Back.where(code) && Back.where(code) !== "price.html") return location.href = Back.where(code) + "#" + code;
     if (code.length !== 5) return msg("الكود من 5 خانات");
     guest();
@@ -354,7 +354,7 @@ function host() {
       if ([...conns.values()].includes(id)) return;
       const p = players.find(p => p.id === id);
       if (p) p.on = false;
-      push(); Voice.sync();
+      if (!allIn()) push(); Voice.sync();
     });
   });
   peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
@@ -369,8 +369,9 @@ function onGuest(c, m) {
   if (m.t === "join") {
     if (Kick.refuse(m, c)) return;
     const id = String(m.id).slice(0, 30);
-    conns.set(c, id);
     const p = players.find(p => p.id === id);
+    if (!(p && p.on) && players.filter(p => p.on).length >= 20) return c.send({full: 1});
+    conns.set(c, id);
     if (p) p.on = true;
     else players.push({id, name: String(m.name).slice(0, 15), score: 0, pts: 0, on: true});
     push(); Voice.sync();
@@ -382,8 +383,10 @@ function takeGuess(id, v) {
   const p = players.find(p => p.id === id);
   if (G.phase !== "guess" || !p || p.guess != null || !(v > 0 && v < 1e12)) return;
   p.guess = v;
-  if (players.every(p => !p.on || p.guess != null)) reveal(); else push();
+  if (!allIn()) push();
 }
+// كل الموجودين خمّنوا؟ نكشف السعر، حتى لو كان آخر واحد نفكر معه قد خرج
+function allIn() { if (G.phase !== "guess" || !players.some(p => p.on) || !players.every(p => !p.on || p.guess != null)) return false; reveal(); return true; }
 function start() {
   const pool = ITEMS.filter(i => price(i, MKT) && (CAT === "all" || i.c === CAT)).map(i => ({...i, p: price(i, MKT)}));
   deck = pool.filter(i => !used.has(i.img));         // لا نكرر سلعة حتى تنتهي القائمة
@@ -462,7 +465,7 @@ function connect() {
   if (conn) conn.close();
   const c = conn = peer.connect(PRE + code, {reliable: true});
   c.on("open", () => { msg(""); c.send({t: "join", id: myId, name: myName, dev: Kick.dev}); Voice.tell(); });
-  c.on("data", s => { if (c !== conn || Kick.got(s)) return; if (s.vo) Voice.got(s.vo); else render(s); });
+  c.on("data", s => { if (c !== conn || Kick.got(s)) return; if (s.full) { clearInterval(retry); peer.destroy(); S = null; lastKey = ""; home(); return msg("الغرفة مكتملة"); } if (s.vo) Voice.got(s.vo); else render(s); });
   c.on("close", () => { if (c === conn) msg("انقطع الاتصال، نحاول العودة..."); });
 }
 function sendGuess() {
@@ -596,7 +599,7 @@ setInterval(() => {
   lastTick = l;
 }, 250);
 home();
-Kick.after = () => { if (G.phase === "guess" && players.some(p => p.on) && players.every(p => !p.on || p.guess != null)) reveal(); else push(); Voice.sync(); };
+Kick.after = () => { if (!allIn()) push(); Voice.sync(); };
 Exit.set(() => S && (S.phase === "guess" || S.phase === "reveal" || !solo && S.phase === "lobby"), () => solo ? "" : isHost ? "أنت صاحب الغرفة، وإذا خرجت تنتهي للجميع" : "ستخرج من الغرفة، ويمكنك العودة بنفس الرابط");
 addEventListener("load", () => setTimeout(() => { const q = document.createElement("script"); q.src = "qrcode.js?v=8"; document.head.append(q); }, 1200));
 </script>

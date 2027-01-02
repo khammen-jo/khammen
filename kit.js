@@ -29,11 +29,11 @@ Kick.after = id => { conns.forEach((i, c) => { if (i === id) conns.delete(c); })
 function fromGuest(c, m) {
   if (!m || typeof m !== "object") return; saw.set(c, Date.now());
   if (m.t === "join") {
-    if (!pub && Kick.refuse(m, c)) return; const id = String(m.id).slice(0, 30); let p = players.find(p => p.id === id); if (p && p.kicked) return; conns.forEach((i, o) => { if (i === id && o !== c) { conns.delete(o); try { o.send({dup: 1}); } catch (e) {} setTimeout(() => o.close(), 400); } });
+    if (!pub && Kick.refuse(m, c)) return; const id = String(m.id).slice(0, 30); let p = players.find(p => p.id === id); if (p && p.kicked) return; if (pub && id === myId) return c.send({full: 1}); conns.forEach((i, o) => { if (i === id && o !== c) { conns.delete(o); try { o.send({dup: 1}); } catch (e) {} setTimeout(() => o.close(), 400); } });
     const nm = pub ? nick(id) : String(m.name || "؟").slice(0, 15); if (p) p.on = true; else { if (!BUSY()) players = players.filter(p => p.on); if (players.length >= GM.MAX) { const k = players.findIndex(p => !p.on); if (k < 0) return c.send({full: 1}); players.splice(k, 1); } p = mkP(id, nm); players.push(p); } if (GM.joined) GM.joined(p);
     conns.set(c, id); push(); return Voice.sync();
   }
-  const id = conns.get(c); if (!id) return; if (m.t === "p") return c.send({hb: m.c, h: now()}); if (m.t === "vo") return Voice.set(id, m.on === true); if (m.t === "e" && EMO[m.k]) return react(id, m.k | 0); GM.fromGuest(id, m, c);
+  const id = conns.get(c); if (!id) return; if (m.t === "p") return c.send({hb: m.c, h: now()}); if (m.t === "vo") return Voice.set(id, m.on === true); if (m.t === "e" && EMO[m.k]) { if (Date.now() - (c.emo || 0) < 500) return; c.emo = Date.now(); return react(id, m.k | 0); } GM.fromGuest(id, m, c);
 }
 function react(id, k) { conns.forEach((_, c) => { if (c.open) c.send({e: [id, k]}); }); fly(id, k); }
 function guest() {

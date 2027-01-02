@@ -36,7 +36,12 @@ const Kick = (() => {
   try { dev = localStorage.getItem("kh-dev"); if (!dev) localStorage.setItem("kh-dev", dev = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)); } catch (e) {}
   const api = {dev, bad, after: () => {},
     btn: id => typeof isHost !== "undefined" && isHost && id !== myId && !(typeof pub !== "undefined" && pub) && players.some(p => p.id === id && p.on) ? `<button type="button" class="kick${ask === id ? " sure" : ""}" data-kick="${esc(id)}" aria-label="${ask === id ? "تأكيد الطرد" : "طرد"}">${ask === id ? "طرد؟" : "✕"}</button>` : "",
-    refuse: (m, c) => { const id = String(m.id).slice(0, 30), d = String(m.dev || "").slice(0, 60); if (bad.has(id) || d && bad.has(d)) { c.send({kick: 1}); return true; } if (d) devs.set(id, d); return typeof Back !== "undefined" && Back.claim(m, c); },
+    refuse: (m, c) => {
+      const id = String(m.id).slice(0, 30), d = String(m.dev || "").slice(0, 60); if (c.pid && c.pid !== id) return true;   // كل اتصال لاعب واحد، فلا يملأ أحد الغرفة بأسماء وهمية
+      // صاحب الغرفة فتح رابطها بصفحة ثانية نسخت هويته: نعطي الصفحة الثانية هوية جديدة، وإلا خرج هو من لعبته حين تُغلق
+      if (typeof isHost !== "undefined" && isHost && id === myId) { c.send({as: Math.random().toString(36).slice(2)}); return true; }
+      if (bad.has(id) || d && bad.has(d)) { c.send({kick: 1}); return true; } if (d) devs.set(id, d); if (typeof Back !== "undefined" && Back.claim(m, c)) return true; c.pid = id; return false;
+    },
     got: m => {
       if (!m || !m.kick) return false; clearInterval(retry); S = null; const p = peer; conn = null; if (p) p.destroy();
       $("view").innerHTML = '<div class="card center"><p class="big-ic">🚪</p><h2>أخرجك صاحب الغرفة</h2><button id="kh" type="button">الصفحة الرئيسية</button></div>'; $("kh").onclick = () => location.replace("./"); msg(""); return true;
