@@ -43,7 +43,7 @@ const Kick = (() => {
       if (bad.has(id) || d && bad.has(d)) { c.send({kick: 1}); return true; } if (d) devs.set(id, d); if (typeof Back !== "undefined" && Back.claim(m, c)) return true; c.pid = id; return false;
     },
     got: m => {
-      if (!m || !m.kick) return false; clearInterval(retry); S = null; const p = peer; conn = null; if (p) p.destroy();
+      if (!m || !m.kick) return false; clearInterval(retry); S = null; const p = peer; conn = null; if (typeof Voice !== "undefined") Voice.quit(); if (p) p.destroy();
       $("view").innerHTML = '<div class="card center"><p class="big-ic">🚪</p><h2>أخرجك صاحب الغرفة</h2><button id="kh" type="button">الصفحة الرئيسية</button></div>'; $("kh").onclick = () => location.replace("./"); msg(""); return true;
     }};
   document.addEventListener("click", e => {

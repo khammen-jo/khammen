@@ -139,7 +139,7 @@
         listen(r.t + "/" + key, async (h, d) => { const m = await unlock(r.k, d); if (m.c !== key) return; if (m.k === "x") return pipe.hub() && pipe.hub() !== h ? 0 : pipe.end(); if (m.k === "ok") return pipe.start(h); if (pipe.hub() === h) pipe.data(m); });
         const again = setInterval(() => { if (over || pipe.open || stopped) return clearInterval(again); pipe.dial(); }, 1500);
       }, ONLY || slowNet ? 0 : WAIT);
-      t2 = setTimeout(() => { if (!over && !live && !stopped && typeof msg === "function" && !(typeof pub !== "undefined" && pub)) msg("الاتصال بطيء، نحاول مرة أخرى..."); }, 5500);
+      t2 = setTimeout(() => { if (!over && !live && !stopped && typeof msg === "function" && !(typeof isHost !== "undefined" && isHost) && !(typeof pub !== "undefined" && pub)) msg("الاتصال بطيء، نحاول مرة أخرى..."); }, 5500);
       return f;
     };
     p.destroy = () => { if (!stopped) { stopped = true; clearInterval(tick); clearInterval(guard); [...pipes.values()].forEach(c => c.close()); const h = hubs; if (h) setTimeout(() => h.forEach(x => x.stop()), 200); } destroy(); };

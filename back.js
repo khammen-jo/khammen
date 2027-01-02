@@ -15,7 +15,7 @@ const Back = (() => {
 
   // ====== قبل اللعبة: هل هذا لاعب راجع؟ ======
   const tab = ss("kh-tab") || Math.random().toString(36).slice(2); ss("kh-tab", tab);
-  const typed = clean(location.hash), auto0 = !!ss("auto"), hop0 = !!ss("kh-hop");
+  const go0 = !!ss("kh-go"); ss("kh-go", null); const typed = clean(location.hash), auto0 = !!ss("auto"), hop0 = !!ss("kh-hop");
   if (typed && !auto0 && !hop0 && where(typed) && where(typed) !== page) { location.replace(where(typed) + "#" + typed); return api; }
   if (typed && where(typed) && typed !== location.hash.slice(1)) history.replaceState(null, "", location.pathname + location.search + "#" + typed);
   // مسح باركود غرفة ثانية والصفحة مفتوحة: المتصفح يغيّر آخر الرابط فقط، فندخلها نحن
@@ -51,7 +51,7 @@ const Back = (() => {
   api.save = keepAll; api.fresh = () => bank.clear(); api.had = (id, ...ks) => { const b = bank.get(id), o = {}; if (b) ks.forEach(k => { if (b[k] != null) o[k] = b[k]; }); return o; };
   // رجع من متصفح ثاني بنفس الاسم، ومكانه القديم فاضي: نعطيه مكانه
   api.claim = (m, c) => { const id = String(m.id).slice(0, 30), nm = String(m.name || "").slice(0, 15).trim(); if (m.as || !nm || nm === "؟" || bank.has(id) || real().some(p => p.id === id)) return false; const on = new Set(real().filter(p => p.on).map(p => p.id)), q = real().filter(p => !p.on && p.name === nm).map(p => p.id).concat([...bank].filter(([i, b]) => b.name === nm).map(([i]) => i)).find(i => !on.has(i) && i !== get(() => myId)); if (!q || real().some(p => p.on && p.name === nm)) return false; c.send({as: q}); return true; };
-  api.as = id => { if (typeof id !== "string" || id.length > 30 || get(() => isHost)) return; const c = get(() => code), r = {p: page, k: key(), c, g: 0, id, n: get(() => myName) || "", h: false, o: 1, old, at: Date.now(), tab, up: 0}; ss("id", id); ss("kh-in", c); ls(KEY, r); get(() => Exit.set(() => false)); location.replace(location.pathname + location.search + "#" + c); location.reload(); };
+  api.as = id => { if (typeof id !== "string" || id.length > 30 || get(() => isHost)) return; const c = get(() => code), r = {p: page, k: key(), c, g: 0, id, n: get(() => myName) || "", h: false, o: 1, old, at: Date.now(), tab, up: 0}; ss("kh-go", "1"); ss("id", id); ss("kh-in", c); ls(KEY, r); get(() => Exit.set(() => false)); location.replace(location.pathname + location.search + "#" + c); location.reload(); };
 
   // ====== نسخة من حالة اللعبة عند صاحبها، لتكمل إذا انقطع هو ======
   const pl = ks => real().map(p => { const o = {id: p.id, name: p.name, on: p.on}; ks.forEach(k => { if (p[k] !== undefined) o[k] = p[k]; }); return o; }), cut = (o, ks) => ks.reduce((r, k) => { r[k] = o[k]; return r; }, {});
@@ -99,7 +99,7 @@ const Back = (() => {
     const K = get(() => Kick); if (K) { const g0 = K.got; K.got = m => { const r = g0(m); if (r) api.drop(); return r; }; }
     if (want) setTimeout(want === "host" ? open : join, 60);
     // فتح الباركود واسمه محفوظ عندنا: يدخل الغرفة مباشرة بدون أي ضغطة. الليزر يحتاج ضغطة للكاميرا
-    else if (typed && where(typed) === page && !auto0 && !hop0 && page !== "laser.html" && !(rec && rec.c === typed) && ls("kh-name")) { const t0 = Date.now(), t = setInterval(() => { if (Date.now() - t0 > 12000 || get(() => S) || get(() => peer)) return clearInterval(t); const b = btn("join"), e = document.getElementById("name"); if (!b || !e || !window.Peer) return; clearInterval(t); if (!e.value) e.value = ls("kh-name"); b.click(); }, 60); }
+    else if (typed && where(typed) === page && !auto0 && !hop0 && page !== "laser.html" && (go0 || !(rec && rec.c === typed)) && ls("kh-name")) { const t0 = Date.now(), t = setInterval(() => { if (Date.now() - t0 > 12000 || get(() => S) || get(() => peer)) return clearInterval(t); const b = btn("join"), e = document.getElementById("name"); if (!b || !e || !window.Peer) return; clearInterval(t); if (!e.value) e.value = ls("kh-name"); b.click(); }, 60); }
   });
   return api;
 })();

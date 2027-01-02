@@ -1,6 +1,6 @@
 // ====== الأصوات: كلها مولّدة هنا، بدون مقاطع لأحد ======
 const Snd = (() => {
-  let c, out, mus, muted = false, low = false, rolls = []; const V = {m: 1, s: 1}; try { Object.assign(V, JSON.parse(localStorage.getItem("kh-vol")) || {}); } catch (e) {} const vol = () => muted ? 0 : (low ? .26 : .5) * V.s, mvol = () => muted ? 0 : .5 * V.m;   // أصوات اللعبة تهدأ حتى يُسمع الكلام
+  let c, out, mus, muted = false, low = false, rolls = []; const V = {m: 1, s: 1}; try { Object.assign(V, JSON.parse(localStorage.getItem("kh-vol")) || {}); } catch (e) {} ["m", "s"].forEach(k => { if (!(V[k] >= 0 && V[k] <= 1)) V[k] = 1; }); const vol = () => muted ? 0 : (low ? .26 : .5) * V.s, mvol = () => muted ? 0 : .5 * V.m;   // أصوات اللعبة تهدأ حتى يُسمع الكلام
   try { muted = localStorage.getItem("mute") === "1"; } catch (e) {}
   function on() {
     if (!c) {
