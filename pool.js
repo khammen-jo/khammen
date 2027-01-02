@@ -21,9 +21,9 @@ function shoot(id, m) {
   const w = PP.run(B0, sh), r = Rules.judge(G, w), me = players.find(p => p.id === id); if (r.foul) me.fouls = (me.fouls || 0) + 1; else me.pots = (me.pots || 0) + r.pots.length; sh.B = B0; after(r, sh, wall(w.t) * 1000 + 900, id);
 }
 function after(r, sh, wait, by) {
-  G.sh = sh; G.B = r.B; G.own = r.own; G.brk = false; G.shotN++; G.note = {foul: r.foul, t: r.note, pots: r.pots, by, tm: G.team, n: G.shotN}; G.hand = 0;
+  G.sh = sh; G.B = r.B; G.own = r.own; if (sh) G.brk = false; G.shotN++; G.note = {foul: r.foul, t: r.note, pots: r.pots, by, tm: G.team, n: G.shotN}; G.hand = 0;
   if (r.win >= 0) { G.wins[r.win]++; G.w = r.win; G.phase = "res"; G.dl = now() + wait + 6000; return push(); }
-  if (!r.again) { G.team = 1 - G.team; G.who = nextWho(G.team); if (r.foul) { G.hand = 1; if (!G.B[0][2]) { let z = PP.HEAD, x = 0; for (let k = 0; k < 60 && !PP.free(G.B, x, z, false); k++) { x = (k % 2 ? -1 : 1) * Math.ceil(k / 2) * .03 % .55; if (k > 35) z -= .05; } G.B[0] = [x, z, 1]; } } }
+  if (!r.again) { G.team = 1 - G.team; G.who = nextWho(G.team); if (r.foul) { G.hand = G.brk ? 2 : 1; if (!G.B[0][2]) { let z = PP.HEAD, x = 0; for (let k = 0; k < 60 && !PP.free(G.B, x, z, false); k++) { x = (k % 2 ? -1 : 1) * Math.ceil(k / 2) * .03 % .55; if (k > 35) z -= .05; } G.B[0] = [x, z, 1]; } } }
   else if (!(players.find(p => p.id === G.who) || {}).on) G.who = nextWho(G.team);
   G.dl = now() + wait + G.sec * 1000; push();
 }
@@ -163,7 +163,7 @@ function adopt(s) {
   const was = D; D = s; $("arena").classList.remove("busy"); const nt = s.note, fresh = nt && (!was || was.shotN !== s.shotN) && nt.n === s.shotN; me.p = 0; me.pull = 0; me.a = me.b = 0; dot(); if (s.phase === "play") { const wp = s.players.find(p => p.id === s.who); if (wp) PV.setCue(wp.q); if (!was || was.who !== s.who || was.fr !== s.fr) { stepT = now(); chalkAt = now() + 700; } else if (Math.random() < .3) chalkAt = now() + 500; me.x = s.B[0][0]; me.z = s.B[0][1]; const y = best(s); setAng(y); see.at = 0; } show(); hud(); Snd.mood(s.phase === "play" ? "" : "lobby");
   const turn = s.who === myId ? "دورك!" : "", who = s.who === myId ? "" : nameOf(s.who);
   if (s.phase === "play") {
-    if (was && was.fr === s.fr && fresh) { const set = nt.t === "set", mineT = (s.players.find(p => p.id === myId) || {}).tm, g = set && mineT != null ? s.own[mineT] : 0; toast(nt.foul || (g ? g === 1 ? "إلكم السادة (1-7)" : "إلكم المخططة (9-15)" : nt.t && !set ? nt.t : nt.pots.length ? "دخلت! 🎯" : turn || ""), nt.foul ? turn ? "دورك، وحط البيضاء وين ما بدك" : "" : g && turn ? turn : "", 2600); if (nt.foul) Snd.play("buzz"); else if (nt.pots.length) Snd.play("claps", 0, 6); }
+    if (was && was.fr === s.fr && fresh) { const set = nt.t === "set", mineT = (s.players.find(p => p.id === myId) || {}).tm, g = set && mineT != null ? s.own[mineT] : 0; toast(nt.foul || (g ? g === 1 ? "إلكم السادة (1-7)" : "إلكم المخططة (9-15)" : nt.t && !set ? nt.t : nt.pots.length ? "دخلت! 🎯" : turn || ""), nt.foul ? turn ? s.hand === 2 ? "دورك تكسر!" : "دورك، وحط البيضاء وين ما بدك" : "" : g && turn ? turn : "", 2600); if (nt.foul) Snd.play("buzz"); else if (nt.pots.length) Snd.play("claps", 0, 6); }
     else if (!was || was.fr !== s.fr) toast(turn ? "دورك تكسر!" : "بداية الشوط", s.n > 1 ? "الشوط " + s.fr : "", 2600); if (turn) { buzz([60, 50, 60]); Snd.play("tick", 3); }
   }
   over();
