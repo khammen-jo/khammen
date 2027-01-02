@@ -21,9 +21,9 @@ function shoot(id, m) {
   const w = PP.run(B0, sh), r = Rules.judge(G, w), me = players.find(p => p.id === id); if (r.foul) me.fouls = (me.fouls || 0) + 1; else me.pots = (me.pots || 0) + r.pots.length; sh.B = B0; after(r, sh, wall(w.t) * 1000 + 900, id);
 }
 function after(r, sh, wait, by) {
-  G.sh = sh; G.B = r.B; G.own = r.own; G.brk = false; G.shotN++; G.note = {foul: r.foul, t: r.note, pots: r.pots, by, tm: G.team, n: G.shotN}; G.hand = 0;
+  G.sh = sh; G.B = r.B; G.own = r.own; if (sh) G.brk = false; G.shotN++; G.note = {foul: r.foul, t: r.note, pots: r.pots, by, tm: G.team, n: G.shotN}; G.hand = 0;
   if (r.win >= 0) { G.wins[r.win]++; G.w = r.win; G.phase = "res"; G.dl = now() + wait + 6000; return push(); }
-  if (!r.again) { G.team = 1 - G.team; G.who = nextWho(G.team); if (r.foul) { G.hand = 1; if (!G.B[0][2]) { let z = PP.HEAD, x = 0; for (let k = 0; k < 60 && !PP.free(G.B, x, z, false); k++) { x = (k % 2 ? -1 : 1) * Math.ceil(k / 2) * .03 % .55; if (k > 35) z -= .05; } G.B[0] = [x, z, 1]; } } }
+  if (!r.again) { G.team = 1 - G.team; G.who = nextWho(G.team); if (r.foul) { G.hand = G.brk ? 2 : 1; if (!G.B[0][2]) { let z = PP.HEAD, x = 0; for (let k = 0; k < 60 && !PP.free(G.B, x, z, false); k++) { x = (k % 2 ? -1 : 1) * Math.ceil(k / 2) * .03 % .55; if (k > 35) z -= .05; } G.B[0] = [x, z, 1]; } } }
   else if (!(players.find(p => p.id === G.who) || {}).on) G.who = nextWho(G.team);
   G.dl = now() + wait + G.sec * 1000; push();
 }
